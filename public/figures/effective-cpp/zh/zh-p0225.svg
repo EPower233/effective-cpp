@@ -1,0 +1,55 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="285 85 141 104" width="296" height="218" role="img" lang="zh-CN">
+  <title>InputFile 和 OutputFile 虚继承 File，IOFile 继承二者</title><style id="meyers-dark">
+@media (prefers-color-scheme: dark) {
+  path[fill="#000000"] { fill: #e4edf6; }
+  path[fill="#ff0000"] { fill: #ff998e; }
+  rect[fill="white"] { fill: #1b1e24; }
+  text[fill="#000000"] { fill: #e4edf6; }
+  text[fill="#ff0000"] { fill: #ff998e; }
+}
+</style>
+  <rect x="285" y="85" width="141" height="104" fill="white" />
+  <path d="M332.760 163.898h46.200v0.480h-46.200Z" fill="#000000" fill-rule="nonzero" />
+  <path d="M378.480 164.138h0.480v18.240h-0.480Z" fill="#000000" fill-rule="nonzero" />
+  <path d="M332.520 181.898h46.200v0.480h-46.200Z" fill="#000000" fill-rule="nonzero" />
+  <path d="M332.520 163.898h0.480v18.240h-0.480Z" fill="#000000" fill-rule="nonzero" />
+  <path d="M292.260 127.898h53.700v0.480h-53.700Z" fill="#000000" fill-rule="nonzero" />
+  <path d="M345.480 128.138h0.480v18.240h-0.480Z" fill="#000000" fill-rule="nonzero" />
+  <path d="M292.020 145.898h53.700v0.480h-53.700Z" fill="#000000" fill-rule="nonzero" />
+  <path d="M292.020 127.898h0.480v18.240h-0.480Z" fill="#000000" fill-rule="nonzero" />
+  <path d="M362.340 127.898h56.460v0.480h-56.460Z" fill="#000000" fill-rule="nonzero" />
+  <path d="M418.320 128.138h0.480v18.240h-0.480Z" fill="#000000" fill-rule="nonzero" />
+  <path d="M362.100 145.898h56.460v0.480h-56.460Z" fill="#000000" fill-rule="nonzero" />
+  <path d="M362.100 127.898h0.480v18.240h-0.480Z" fill="#000000" fill-rule="nonzero" />
+  <path d="M328.440 152.738L326.760 155.198L326.520 155.378L326.400 155.258L319.560 146.858L319.020 146.138L319.800 146.438L330.000 149.918L330.300 150.038L330.120 150.278L329.880 150.398L319.680 146.918L319.800 146.438L319.920 146.498L326.760 154.898L326.400 155.258L326.400 154.958L328.080 152.498" fill="#000000" fill-rule="nonzero" />
+  <path d="M330.120 150.278L328.440 152.738L328.080 152.498L329.760 150.038" fill="#000000" fill-rule="nonzero" />
+  <path d="M328.620 152.558L328.440 152.438L328.140 152.858L328.320 152.978" fill="#000000" fill-rule="nonzero" />
+  <path d="M345.000 163.958L345.180 164.078L344.880 164.498L344.700 164.378" fill="#000000" fill-rule="nonzero" />
+  <path d="M328.620 152.558L328.320 152.978L344.700 164.378L345.000 163.958" fill="#000000" fill-rule="nonzero" />
+  <path d="M332.760 91.898h40.740v0.480h-40.740Z" fill="#000000" fill-rule="nonzero" />
+  <path d="M373.020 92.138h0.480v18.240h-0.480Z" fill="#000000" fill-rule="nonzero" />
+  <path d="M332.520 109.898h40.740v0.480h-40.740Z" fill="#000000" fill-rule="nonzero" />
+  <path d="M332.520 91.898h0.480v18.240h-0.480Z" fill="#000000" fill-rule="nonzero" />
+  <path d="M333.000 117.218L331.200 114.878L331.080 114.578L331.260 114.518L341.280 110.498L342.120 110.198L341.580 110.918L335.220 119.618L335.040 119.798L334.860 119.558L334.860 119.258L341.220 110.558L341.580 110.918L341.520 110.978L331.500 114.998L331.260 114.518L331.560 114.638L333.360 116.978" fill="#ff0000" fill-rule="nonzero" />
+  <path d="M334.860 119.558L333.000 117.218L333.360 116.978L335.220 119.318" fill="#ff0000" fill-rule="nonzero" />
+  <path d="M333.180 117.458L333.360 117.338L333.060 116.978L332.880 117.098" fill="#ff0000" fill-rule="nonzero" />
+  <path d="M319.200 128.318L319.020 128.438L318.720 128.078L318.900 127.958" fill="#ff0000" fill-rule="nonzero" />
+  <path d="M333.180 117.458L332.880 117.098L318.900 127.958L319.200 128.318" fill="#ff0000" fill-rule="nonzero" />
+  <path d="M373.440 116.618L371.760 119.078L371.520 119.258L371.400 119.138L364.500 110.858L363.960 110.198L364.740 110.438L375.000 113.798L375.300 113.918L375.120 114.158L374.880 114.278L364.620 110.918L364.740 110.438L364.860 110.498L371.760 118.778L371.400 119.138L371.400 118.838L373.080 116.378" fill="#ff0000" fill-rule="nonzero" />
+  <path d="M375.120 114.158L373.440 116.618L373.080 116.378L374.760 113.918" fill="#ff0000" fill-rule="nonzero" />
+  <path d="M373.620 116.438L373.440 116.318L373.200 116.738L373.380 116.858" fill="#ff0000" fill-rule="nonzero" />
+  <path d="M390.600 127.958L390.780 128.078L390.540 128.498L390.360 128.378" fill="#ff0000" fill-rule="nonzero" />
+  <path d="M373.620 116.438L373.380 116.858L390.360 128.378L390.600 127.958" fill="#ff0000" fill-rule="nonzero" />
+  <path d="M381.300 153.098L379.500 150.698L379.380 150.398L379.560 150.338L389.640 146.498L390.480 146.198L389.940 146.918L383.400 155.498L383.220 155.678L383.040 155.438L383.040 155.138L389.580 146.558L389.940 146.918L389.880 146.978L379.800 150.818L379.560 150.338L379.860 150.458L381.660 152.858" fill="#000000" fill-rule="nonzero" />
+  <path d="M383.040 155.438L381.300 153.098L381.660 152.858L383.400 155.198" fill="#000000" fill-rule="nonzero" />
+  <path d="M381.420 153.278L381.600 153.158L381.300 152.798L381.120 152.918" fill="#000000" fill-rule="nonzero" />
+  <path d="M366.840 164.318L366.660 164.438L366.360 164.078L366.540 163.958" fill="#000000" fill-rule="nonzero" />
+  <path d="M381.420 153.278L381.120 152.918L366.540 163.958L366.840 164.318" fill="#000000" fill-rule="nonzero" />
+  <text x="299.700" y="139.838" font-family="Georgia, Times New Roman, serif" font-size="10.529" fill="#000000" textLength="38.648" lengthAdjust="spacingAndGlyphs" xml:space="preserve">InputFile</text>
+  <text x="367.080" y="139.838" font-family="Georgia, Times New Roman, serif" font-size="10.529" fill="#000000" textLength="46.831" lengthAdjust="spacingAndGlyphs" xml:space="preserve">OutputFile</text>
+  <text x="345.540" y="104.618" font-family="Georgia, Times New Roman, serif" font-size="10.529" fill="#000000" textLength="15.1" lengthAdjust="spacingAndGlyphs" xml:space="preserve">File</text>
+  <text x="392" y="120.398" font-family="Georgia, Times New Roman, serif" font-size="9.011" fill="#ff0000" textLength="27.5" lengthAdjust="spacingAndGlyphs" xml:space="preserve">{virtual}</text>
+  <text x="288.2" y="120.398" font-family="Georgia, Times New Roman, serif" font-size="9.011" fill="#ff0000" textLength="29.057" lengthAdjust="spacingAndGlyphs" xml:space="preserve">{virtual}</text>
+  <text x="343.380" y="175.838" font-family="Georgia, Times New Roman, serif" font-size="10.529" fill="#000000" textLength="24.825" lengthAdjust="spacingAndGlyphs" xml:space="preserve">IOFile</text>
+</svg>

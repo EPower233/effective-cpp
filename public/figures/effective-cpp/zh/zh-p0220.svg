@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 180" width="440" height="180" role="img" aria-labelledby="title desc" lang="zh-CN">
+  <title id="title">Widget、WidgetTimer 与 Timer 的类关系</title>
+  <desc id="desc">Widget 通过成员 timer 组合一个 WidgetTimer 对象。WidgetTimer 公有继承 Timer。</desc>
+  <style>
+    svg { color: #151515 }
+    @media (prefers-color-scheme: dark) { svg { color: #ededed } }
+    text { fill: currentColor; font: bold 23px "Times New Roman", "Liberation Serif", serif; text-anchor: middle }
+  </style>
+  <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="miter">
+    <rect x="10" y="112" width="158" height="56"/>
+    <rect x="250" y="112" width="180" height="56"/>
+    <rect x="261" y="12" width="158" height="56"/>
+    <path d="M340 112V83M340 68l-8 15h16Z"/>
+    <path d="M190 140H250"/>
+    <path d="M168 140l11-7 11 7-11 7Z" fill="currentColor"/>
+  </g>
+  <text x="89" y="148">Widget</text>
+  <text x="340" y="148">WidgetTimer</text>
+  <text x="340" y="48">Timer</text>
+</svg>

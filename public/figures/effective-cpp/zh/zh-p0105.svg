@@ -1,0 +1,44 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="136 89 255 59" width="510" height="118" role="img" lang="zh-CN">
+  <title>单一对象与对象数组的内存布局</title><style id="meyers-dark">
+@media (prefers-color-scheme: dark) {
+  path[fill="#000000"] { fill: #e4edf6; }
+  path[fill="#ff0000"] { fill: #ff998e; }
+  rect[fill="white"] { fill: #1b1e24; }
+  text[fill="#000000"] { fill: #e4edf6; }
+  text[fill="#ff0000"] { fill: #ff998e; }
+}
+</style>
+  <rect x="136" y="89" width="255" height="59" fill="white" />
+  <path d="M222.420 122.558h45.240v0.480h-45.240Z" fill="#000000" fill-rule="nonzero" />
+  <path d="M267.180 122.798h0.480v18.240h-0.480Z" fill="#000000" fill-rule="nonzero" />
+  <path d="M222.180 140.558h45.240v0.480h-45.240Z" fill="#000000" fill-rule="nonzero" />
+  <path d="M222.180 122.558h0.480v18.240h-0.480Z" fill="#000000" fill-rule="nonzero" />
+  <path d="M267.420 122.558h45.300v0.480h-45.300Z" fill="#000000" fill-rule="nonzero" />
+  <path d="M312.240 122.798h0.480v18.240h-0.480Z" fill="#000000" fill-rule="nonzero" />
+  <path d="M267.180 140.558h45.300v0.480h-45.300Z" fill="#000000" fill-rule="nonzero" />
+  <path d="M267.180 122.558h0.480v18.240h-0.480Z" fill="#000000" fill-rule="nonzero" />
+  <path d="M312.480 122.558h45.240v0.480h-45.240Z" fill="#000000" fill-rule="nonzero" />
+  <path d="M357.240 122.798h0.480v18.240h-0.480Z" fill="#000000" fill-rule="nonzero" />
+  <path d="M312.240 140.558h45.240v0.480h-45.240Z" fill="#000000" fill-rule="nonzero" />
+  <path d="M312.240 122.558h0.480v18.240h-0.480Z" fill="#000000" fill-rule="nonzero" />
+  <path d="M357.480 122.558h26.940v0.480h-26.940Z" fill="#000000" fill-rule="nonzero" />
+  <path d="M357.240 140.558h26.940v0.480h-26.940Z" fill="#000000" fill-rule="nonzero" />
+  <path d="M357.240 122.558h0.480v18.240h-0.480Z" fill="#000000" fill-rule="nonzero" />
+  <path d="M195.420 122.558h27.240v0.480h-27.240Z" fill="#ff0000" fill-rule="nonzero" />
+  <path d="M222.180 122.798h0.480v18.240h-0.480Z" fill="#ff0000" fill-rule="nonzero" />
+  <path d="M195.180 140.558h27.240v0.480h-27.240Z" fill="#ff0000" fill-rule="nonzero" />
+  <path d="M195.180 122.558h0.480v18.240h-0.480Z" fill="#ff0000" fill-rule="nonzero" />
+  <path d="M195.420 95.918h45.240v0.480h-45.240Z" fill="#000000" fill-rule="nonzero" />
+  <path d="M240.180 96.158h0.480v18.240h-0.480Z" fill="#000000" fill-rule="nonzero" />
+  <path d="M195.180 113.918h45.240v0.480h-45.240Z" fill="#000000" fill-rule="nonzero" />
+  <path d="M195.180 95.918h0.480v18.240h-0.480Z" fill="#000000" fill-rule="nonzero" />
+  <text x="230.280" y="135.278" font-family="Arial, sans-serif" font-size="10.5" fill="#000000" textLength="29.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve">Object</text>
+  <text x="275.280" y="135.278" font-family="Arial, sans-serif" font-size="10.5" fill="#000000" textLength="29.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve">Object</text>
+  <text x="320.280" y="135.278" font-family="Arial, sans-serif" font-size="10.5" fill="#000000" textLength="29.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve">Object</text>
+  <text x="366.720" y="132.518" font-family="Arial, sans-serif" font-size="10.5" fill="#000000" textLength="6.493" lengthAdjust="spacingAndGlyphs" xml:space="preserve">...</text>
+  <text x="206.040" y="135.278" font-family="Arial, sans-serif" font-size="10.5" fill="#ff0000" textLength="5.827" lengthAdjust="spacingAndGlyphs" xml:space="preserve">n</text>
+  <text x="203.280" y="108.638" font-family="Arial, sans-serif" font-size="10.5" fill="#000000" textLength="29.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve">Object</text>
+  <text x="142" y="108.8" fill="#000000" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="10.5">单一对象</text>
+  <text x="142" y="135.4" fill="#000000" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="10.5">对象数组</text>
+</svg>

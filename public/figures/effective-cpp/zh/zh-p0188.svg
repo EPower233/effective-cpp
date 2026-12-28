@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="380" height="225" viewBox="0 0 380 225" role="img" aria-labelledby="title description" lang="zh-CN">
+  <title id="title">Base 与 Derived 的作用域</title>
+  <desc id="description">Derived 的作用域嵌套在 Base 作用域内。Derived 声明了 mf1 和 mf4。</desc>
+  <style>
+    rect { stroke-width: 1.6; stroke: #334e63; fill: #f9fbfd }
+    .inner { stroke: #17667c; fill: #e5f3f6 }
+    text { font: 16px "Microsoft YaHei", "PingFang SC", sans-serif; fill: #162935 }
+    .heading { font-size: 17px; font-weight: 700 }
+    .symbol { font-family: Consolas, monospace; font-size: 18px }
+    .emphasis { font-weight: 700; fill: #b0271d }
+    @media (prefers-color-scheme: dark) {
+      rect { stroke: #aac2d1; fill: #172530 }
+      .inner { stroke: #85c7dd; fill: #1a3946 }
+      text { fill: #eef6fb }
+      .emphasis { fill: #ffad98 }
+    }
+  </style>
+  <rect x="2" y="2" width="376" height="221" rx="5"/>
+  <text x="20" y="34" class="heading">Base 的作用域</text>
+  <text x="25" y="79"><tspan class="symbol">x</tspan>（成员变量）</text>
+  <text x="25" y="114"><tspan class="symbol">mf1</tspan>（1 个函数）</text>
+  <text x="25" y="149"><tspan class="symbol">mf2</tspan>（1 个函数）</text>
+  <text x="25" y="184"><tspan class="symbol">mf3</tspan>（1 个函数）</text>
+  <rect class="inner" x="178" y="49" width="184" height="158" rx="4"/>
+  <text x="194" y="79" class="heading">Derived 的作用域</text>
+  <text x="199" y="114"><tspan class="symbol">mf1</tspan>（1 个函数）</text>
+  <text x="199" y="149"><tspan class="symbol">mf4</tspan>（1 个函数）</text>
+</svg>

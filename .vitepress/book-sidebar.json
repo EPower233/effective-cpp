@@ -1,0 +1,343 @@
+[
+  {
+    "text": "目录",
+    "link": "/zh/",
+    "items": [
+      {
+        "text": "Effective C++ 中文版（第三版）",
+        "link": "/zh/front-matter"
+      },
+      {
+        "text": "版权与出版信息",
+        "link": "/zh/copyright"
+      },
+      {
+        "text": "Effective C++ 第三版赢得的赞誉",
+        "link": "/zh/reviews"
+      },
+      {
+        "text": "书名与题献",
+        "link": "/zh/title-pages"
+      },
+      {
+        "text": "译序",
+        "link": "/zh/translator"
+      },
+      {
+        "text": "中英简繁术语对照",
+        "link": "/zh/glossary"
+      },
+      {
+        "text": "序言",
+        "link": "/zh/preface"
+      },
+      {
+        "text": "致谢",
+        "link": "/zh/acknowledgments"
+      },
+      {
+        "text": "目录",
+        "link": "/zh/contents"
+      },
+      {
+        "text": "导读",
+        "link": "/zh/introduction"
+      },
+      {
+        "text": "第 1 章 让自己习惯 C++",
+        "link": "/zh/chapter-01",
+        "items": [
+          {
+            "text": "条款 01 视 C++ 为一个语言联邦",
+            "link": "/zh/item-01"
+          },
+          {
+            "text": "条款 02 尽量以 const，enum，inline 替换 #define",
+            "link": "/zh/item-02"
+          },
+          {
+            "text": "条款 03 尽可能使用 const",
+            "link": "/zh/item-03"
+          },
+          {
+            "text": "条款 04 确定对象被使用前已先被初始化",
+            "link": "/zh/item-04"
+          }
+        ],
+        "collapsed": true
+      },
+      {
+        "text": "第 2 章 构造／析构／赋值运算",
+        "link": "/zh/chapter-02",
+        "items": [
+          {
+            "text": "条款 05 了解 C++ 默默编写并调用哪些函数",
+            "link": "/zh/item-05"
+          },
+          {
+            "text": "条款 06 若不想使用编译器自动生成的函数，就该明确拒绝",
+            "link": "/zh/item-06"
+          },
+          {
+            "text": "条款 07 为多态基类声明 virtual 析构函数",
+            "link": "/zh/item-07"
+          },
+          {
+            "text": "条款 08 别让异常逃离析构函数",
+            "link": "/zh/item-08"
+          },
+          {
+            "text": "条款 09 绝不在构造和析构过程中调用 virtual 函数",
+            "link": "/zh/item-09"
+          },
+          {
+            "text": "条款 10 令 operator= 返回一个 reference to *this",
+            "link": "/zh/item-10"
+          },
+          {
+            "text": "条款 11 在 operator= 中处理“自我赋值”",
+            "link": "/zh/item-11"
+          },
+          {
+            "text": "条款 12 复制对象时勿忘其每一个成分",
+            "link": "/zh/item-12"
+          }
+        ],
+        "collapsed": true
+      },
+      {
+        "text": "第 3 章 资源管理",
+        "link": "/zh/chapter-03",
+        "items": [
+          {
+            "text": "条款 13 以对象管理资源",
+            "link": "/zh/item-13"
+          },
+          {
+            "text": "条款 14 在资源管理类中小心 copying 行为",
+            "link": "/zh/item-14"
+          },
+          {
+            "text": "条款 15 在资源管理类中提供对原始资源的访问",
+            "link": "/zh/item-15"
+          },
+          {
+            "text": "条款 16 成对使用 new 和 delete 时要采取相同形式",
+            "link": "/zh/item-16"
+          },
+          {
+            "text": "条款 17 以独立语句将 newed 对象置入智能指针",
+            "link": "/zh/item-17"
+          }
+        ],
+        "collapsed": true
+      },
+      {
+        "text": "第 4 章 设计与声明",
+        "link": "/zh/chapter-04",
+        "items": [
+          {
+            "text": "条款 18 让接口容易被正确使用，不易被误用",
+            "link": "/zh/item-18"
+          },
+          {
+            "text": "条款 19 设计 class 犹如设计 type",
+            "link": "/zh/item-19"
+          },
+          {
+            "text": "条款 20 宁以 pass-by-reference-to-const 替换 pass-by-value",
+            "link": "/zh/item-20"
+          },
+          {
+            "text": "条款 21 必须返回对象时，别妄想返回其 reference",
+            "link": "/zh/item-21"
+          },
+          {
+            "text": "条款 22 将成员变量声明为 private",
+            "link": "/zh/item-22"
+          },
+          {
+            "text": "条款 23 宁以 non-member、non-friend 替换 member 函数",
+            "link": "/zh/item-23"
+          },
+          {
+            "text": "条款 24 若所有参数皆需类型转换，请为此采用 non-member 函数",
+            "link": "/zh/item-24"
+          },
+          {
+            "text": "条款 25 考虑写出一个不抛异常的 swap 函数",
+            "link": "/zh/item-25"
+          }
+        ],
+        "collapsed": true
+      },
+      {
+        "text": "第 5 章 实现",
+        "link": "/zh/chapter-05",
+        "items": [
+          {
+            "text": "条款 26 尽可能延后变量定义式的出现时间",
+            "link": "/zh/item-26"
+          },
+          {
+            "text": "条款 27 尽量少做转型动作",
+            "link": "/zh/item-27"
+          },
+          {
+            "text": "条款 28 避免返回 handles 指向对象内部成分",
+            "link": "/zh/item-28"
+          },
+          {
+            "text": "条款 29 为“异常安全”而努力是值得的",
+            "link": "/zh/item-29"
+          },
+          {
+            "text": "条款 30 透彻了解 inlining 的里里外外",
+            "link": "/zh/item-30"
+          },
+          {
+            "text": "条款 31 将文件间的编译依存关系降至最低",
+            "link": "/zh/item-31"
+          }
+        ],
+        "collapsed": true
+      },
+      {
+        "text": "第 6 章 继承与面向对象设计",
+        "link": "/zh/chapter-06",
+        "items": [
+          {
+            "text": "条款 32 确定你的 public 继承塑模出 is-a 关系",
+            "link": "/zh/item-32"
+          },
+          {
+            "text": "条款 33 避免遮掩继承而来的名称",
+            "link": "/zh/item-33"
+          },
+          {
+            "text": "条款 34 区分接口继承和实现继承",
+            "link": "/zh/item-34"
+          },
+          {
+            "text": "条款 35 考虑 virtual 函数以外的其他选择",
+            "link": "/zh/item-35"
+          },
+          {
+            "text": "条款 36 绝不重新定义继承而来的 non-virtual 函数",
+            "link": "/zh/item-36"
+          },
+          {
+            "text": "条款 37 绝不重新定义继承而来的缺省参数值",
+            "link": "/zh/item-37"
+          },
+          {
+            "text": "条款 38 通过复合塑模出 has-a 或“根据某物实现出”",
+            "link": "/zh/item-38"
+          },
+          {
+            "text": "条款 39 明智而审慎地使用 private 继承",
+            "link": "/zh/item-39"
+          },
+          {
+            "text": "条款 40 明智而审慎地使用多重继承",
+            "link": "/zh/item-40"
+          }
+        ],
+        "collapsed": true
+      },
+      {
+        "text": "第 7 章 模板与泛型编程",
+        "link": "/zh/chapter-07",
+        "items": [
+          {
+            "text": "条款 41 了解隐式接口和编译期多态",
+            "link": "/zh/item-41"
+          },
+          {
+            "text": "条款 42 了解 typename 的双重意义",
+            "link": "/zh/item-42"
+          },
+          {
+            "text": "条款 43 学习处理模板化基类内的名称",
+            "link": "/zh/item-43"
+          },
+          {
+            "text": "条款 44 将与参数无关的代码抽离 templates",
+            "link": "/zh/item-44"
+          },
+          {
+            "text": "条款 45 运用成员函数模板接受所有兼容类型",
+            "link": "/zh/item-45"
+          },
+          {
+            "text": "条款 46 需要类型转换时请为模板定义非成员函数",
+            "link": "/zh/item-46"
+          },
+          {
+            "text": "条款 47 请使用 traits classes 表现类型信息",
+            "link": "/zh/item-47"
+          },
+          {
+            "text": "条款 48 认识 template 元编程",
+            "link": "/zh/item-48"
+          }
+        ],
+        "collapsed": true
+      },
+      {
+        "text": "第 8 章 定制 new 和 delete",
+        "link": "/zh/chapter-08",
+        "items": [
+          {
+            "text": "条款 49 了解 new-handler 的行为",
+            "link": "/zh/item-49"
+          },
+          {
+            "text": "条款 50 了解 new 和 delete 的合理替换时机",
+            "link": "/zh/item-50"
+          },
+          {
+            "text": "条款 51 编写 new 和 delete 时需固守常规",
+            "link": "/zh/item-51"
+          },
+          {
+            "text": "条款 52 写了 placement new 也要写 placement delete",
+            "link": "/zh/item-52"
+          }
+        ],
+        "collapsed": true
+      },
+      {
+        "text": "第 9 章 杂项讨论",
+        "link": "/zh/chapter-09",
+        "items": [
+          {
+            "text": "条款 53 不要轻忽编译器的警告",
+            "link": "/zh/item-53"
+          },
+          {
+            "text": "条款 54 让自己熟悉包括 TR1 在内的标准程序库",
+            "link": "/zh/item-54"
+          },
+          {
+            "text": "条款 55 让自己熟悉 Boost",
+            "link": "/zh/item-55"
+          }
+        ],
+        "collapsed": true
+      },
+      {
+        "text": "附录 A 本书之外",
+        "link": "/zh/appendix-a"
+      },
+      {
+        "text": "附录 B 新旧版条款对映",
+        "link": "/zh/appendix-b"
+      },
+      {
+        "text": "索引",
+        "link": "/zh/index-terms"
+      }
+    ]
+  }
+]
