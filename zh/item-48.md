@@ -75,9 +75,7 @@ void advance(std::list<int>::iterator& iter, int d)
 }
 ```
 
-）
-
-问题出在我所强调的那一行代码使用了+=操作符，那便是尝试在一个 `list`&lt;`int`&gt;：:`iterator` 身上使用+=，但 `list`&lt;`int`&gt;:：`iterator` 是 bidirectional 迭代器（见[条款 47](./item-47.md)），并不支持+=。只有 random access 迭代器才支持+=。此刻我们知道绝不会执行起+=那一行，因为测试 `typeid` 的那一行总是会因为 `list`&lt;`int`&gt;：：iterators 而失败，但编译器必须确保所有源码都有效，纵使是不会执行起来的代码！而当 `iter` 不是 random access 迭代器时"`iter`+=d”无效。与此对比的是 traits-based TMP 解法，其针对不同类型而进行的代码，被拆分为不同的函数，每个函数所使用的操作（操作符）都可施行于该函数所对付的类型。
+问题出在我所强调的那一行代码使用了+=操作符，那便是尝试在一个 `list`&lt;`int`&gt;::`iterator` 身上使用+=，但 `list`&lt;`int`&gt;:：`iterator` 是 bidirectional 迭代器（见[条款 47](./item-47.md)），并不支持+=。只有 random access 迭代器才支持+=。此刻我们知道绝不会执行起+=那一行，因为测试 `typeid` 的那一行总是会因为 `list`&lt;`int`&gt;：：iterators 而失败，但编译器必须确保所有源码都有效，纵使是不会执行起来的代码！而当 `iter` 不是 random access 迭代器时"`iter`+=d”无效。与此对比的是 traits-based TMP 解法，其针对不同类型而进行的代码，被拆分为不同的函数，每个函数所使用的操作（操作符）都可施行于该函数所对付的类型。
 
 TMP 已被证明是个“图灵完全”（Turing-complete）机器，意思是它的威力大到足以计算任何事物。使用 TMP 你可以声明变量、执行循环、编写及调用函数·但这般构件相对于“正常的”C++ 对应物看起来很是不同，例如[条款 47](./item-47.md) 展示的 TMP `if`...`else` 条件句是籍由 templates 和其特化体表现出来。不过那毕竟是汇编语言层级的 TMP。针对 TMP 而设计的程序库（例如 Boost'sMPL，见[条款 55](./item-55.md)）提供更高层级的语法一一尽管目前还不足以让你误以为那是“正常的”C++。
 

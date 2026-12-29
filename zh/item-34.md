@@ -140,9 +140,10 @@ protected:
 };
 
 void Airplane::defaultFly(const Airport& destination)
+{
+  缺省行为，将飞机飞至指定的目的地。
+}
 ```
-
-缺省行为，将飞机飞至指定的目的地。
 
 请注意，`Airplane`::`fly` 已被改为一个 pure `virtual` 函数，只提供飞行接口。其缺省行为也出现在 `Airplane` `class` 中，但此次系以独立函数 `defaultFly` 的姿态出现。若想使用缺省实现（例如 `ModelA` 和 `ModelB`），可以在其 `fly` 函数中对 `defaultFly` 做一个 `inline` 调用（但请注意[条款 30](./item-30.md) 所言，`inline` 函数和 `virtual` 函数之间的交互关系）：
 

@@ -3,11 +3,9 @@
   <title>Shape 及其派生类 Rectangle 和 Circle</title><style id="meyers-dark">
 @media (prefers-color-scheme: dark) {
   path[fill="#000000"] { fill: #e4edf6; }
-  rect[fill="white"] { fill: #1b1e24; }
   text[fill="#000000"] { fill: #e4edf6; }
 }
 </style>
-  <rect x="180" y="201" width="157" height="78" fill="white" />
   <path d="M258.480 237.218L255.180 237.218L255.240 236.918L258.240 226.538L258.480 225.698L258.720 226.538L261.660 236.918L261.720 237.218L261.420 237.218L261.180 237.038L258.240 226.658L258.720 226.538L258.720 226.658L255.720 237.038L255.240 236.918L255.480 236.738L258.480 236.738" fill="#000000" fill-rule="nonzero" />
   <path d="M258.480 236.738h2.940v0.480h-2.940Z" fill="#000000" fill-rule="nonzero" />
   <path d="M258.240 236.978h0.480v0.240h-0.480Z" fill="#000000" fill-rule="nonzero" />

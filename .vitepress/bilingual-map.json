@@ -147,5 +147,338 @@
     "/en/book-index": "/zh/index-terms",
     "/en/front-matter": "/zh/front-matter"
   },
-  "fragments": {}
+  "fragments": {
+    "/zh/acknowledgments": {
+      "致谢": "acknowledgments"
+    },
+    "/zh/appendix-a": {
+      "附录-a-本书之外": "appendix-a-beyond-effective-c",
+      "《more-effective-c-》目录": "contents-of-more-effective-c",
+      "basics": "basics",
+      "operators": "operators",
+      "exceptions": "exceptions",
+      "efficiency": "efficiency",
+      "techniques": "techniques",
+      "miscellany": "miscellany",
+      "《effective-stl》目录": "contents-of-effective-stl",
+      "chapter-1-containers": "chapter-1-containers",
+      "chapter-2-vector-and-string": "chapter-2-vector-and-string",
+      "chapter-3-associative-containers": "chapter-3-associative-containers",
+      "chapter-4-iterators": "chapter-4-iterators",
+      "chapter-5-algorithms": "chapter-5-algorithms",
+      "chapter-6-functors-functor-classes-functions-etc": "chapter-6-functors-functor-classes-functions-etc",
+      "chapter-7-programming-with-the-stl": "chapter-7-programming-with-the-stl"
+    },
+    "/zh/appendix-b": {
+      "附录-b-新旧版条款对映": "appendix-b-item-mappings-between-second-and-third-editions",
+      "第二版映射至第三版": "second-edition-to-third-edition",
+      "第三版映射至第二版": "third-edition-to-second-edition"
+    },
+    "/zh/chapter-01": {
+      "第-1-章-让自己习惯-c": "chapter-1-accustoming-yourself-to-c"
+    },
+    "/zh/chapter-02": {
+      "第-2-章-构造-析构-赋值运算": "chapter-2-constructors-destructors-and-assignment-operators"
+    },
+    "/zh/chapter-03": {
+      "第-3-章-资源管理": "chapter-3-resource-management"
+    },
+    "/zh/chapter-04": {
+      "第-4-章-设计与声明": "chapter-4-designs-and-declarations"
+    },
+    "/zh/chapter-05": {
+      "第-5-章-实现": "chapter-5-implementations"
+    },
+    "/zh/chapter-06": {
+      "第-6-章-继承与面向对象设计": "chapter-6-inheritance-and-object-oriented-design"
+    },
+    "/zh/chapter-07": {
+      "第-7-章-模板与泛型编程": "chapter-7-templates-and-generic-programming"
+    },
+    "/zh/chapter-08": {
+      "第-8-章-定制-new-和-delete": "chapter-8-customizing-new-and-delete"
+    },
+    "/zh/chapter-09": {
+      "第-9-章-杂项讨论": "chapter-9-miscellany"
+    },
+    "/zh/front-matter": {
+      "effective-c-中文版-第三版": "effective-c-•-third-edition"
+    },
+    "/zh/index-terms": {
+      "索引": "index",
+      "before-a": "before-a",
+      "a": "a",
+      "b": "b",
+      "c": "c",
+      "d": "d",
+      "e": "e",
+      "f": "f",
+      "g": "g",
+      "h": "h",
+      "i": "i",
+      "j": "j",
+      "k": "k",
+      "l": "l",
+      "m": "m",
+      "n": "n",
+      "o": "o",
+      "p": "p",
+      "r": "r",
+      "s": "s",
+      "t": "t",
+      "u": "u",
+      "v": "v",
+      "w": "w",
+      "x": "x"
+    },
+    "/zh/introduction": {
+      "导读": "introduction",
+      "术语-terminology": "terminology",
+      "命名习惯-naming-conventions": "naming-conventions",
+      "关于线程-threadingconsideration": "threading-considerations",
+      "tr1-和-boost": "tr1-and-boost"
+    },
+    "/zh/item-01": {
+      "条款-01-视-c-为一个语言联邦": "item-1-view-c-as-a-federation-of-languages",
+      "请记住": "things-to-remember"
+    },
+    "/zh/item-02": {
+      "条款-02-尽量以-const-enum-inline-替换-define": "item-2-prefer-consts-enums-and-inlines-to-35-defines",
+      "请记住": "things-to-remember"
+    },
+    "/zh/item-03": {
+      "条款-03-尽可能使用-const": "item-3-use-const-whenever-possible",
+      "const-成员函数": "const-member-functions",
+      "在-const-和-non-const-成员函数中避免重复": "avoiding-duplication-in-const-and-non-const-member-functions",
+      "请记住": "things-to-remember"
+    },
+    "/zh/item-04": {
+      "条款-04-确定对象被使用前已先被初始化": "item-4-make-sure-that-objects-are-initialized-before-they-re-used",
+      "请记住": "things-to-remember"
+    },
+    "/zh/item-05": {
+      "条款-05-了解-c-默默编写并调用哪些函数": "item-5-know-what-functions-c-silently-writes-and-calls",
+      "请记住": "things-to-remember"
+    },
+    "/zh/item-06": {
+      "条款-06-若不想使用编译器自动生成的函数-就该明确拒绝": "item-6-explicitly-disallow-the-use-of-compiler-generated-functions-you-do-not-want",
+      "请记住": "things-to-remember"
+    },
+    "/zh/item-07": {
+      "条款-07-为多态基类声明-virtual-析构函数": "item-7-declare-destructors-virtual-in-polymorphic-base-classes",
+      "请记住": "things-to-remember"
+    },
+    "/zh/item-08": {
+      "条款-08-别让异常逃离析构函数": "item-8-prevent-exceptions-from-leaving-destructors",
+      "请记住": "things-to-remember"
+    },
+    "/zh/item-09": {
+      "条款-09-绝不在构造和析构过程中调用-virtual-函数": "item-9-never-call-virtual-functions-during-construction-or-destruction",
+      "请记住": "things-to-remember"
+    },
+    "/zh/item-10": {
+      "条款-10-令-operator-返回一个-reference-to-this": "item-10-have-assignment-operators-return-a-reference-to-42-this",
+      "请记住": "things-to-remember"
+    },
+    "/zh/item-11": {
+      "条款-11-在-operator-中处理-自我赋值": "item-11-handle-assignment-to-self-in-operator",
+      "请记住": "things-to-remember"
+    },
+    "/zh/item-12": {
+      "条款-12-复制对象时勿忘其每一个成分": "item-12-copy-all-parts-of-an-object",
+      "请记住": "things-to-remember"
+    },
+    "/zh/item-13": {
+      "条款-13-以对象管理资源": "item-13-use-objects-to-manage-resources",
+      "请记住": "things-to-remember"
+    },
+    "/zh/item-14": {
+      "条款-14-在资源管理类中小心-copying-行为": "item-14-think-carefully-about-copying-behavior-in-resource-managing-classes",
+      "请记住": "things-to-remember"
+    },
+    "/zh/item-15": {
+      "条款-15-在资源管理类中提供对原始资源的访问": "item-15-provide-access-to-raw-resources-in-resource-managing-classes",
+      "请记住": "things-to-remember"
+    },
+    "/zh/item-16": {
+      "条款-16-成对使用-new-和-delete-时要采取相同形式": "item-16-use-the-same-form-in-corresponding-uses-of-new-and-delete",
+      "fig-zh-item-16-zh-p0105": "fig-en-item-16-p104-1",
+      "请记住": "things-to-remember"
+    },
+    "/zh/item-17": {
+      "条款-17-以独立语句将-newed-对象置入智能指针": "item-17-store-newed-objects-in-smart-pointers-in-standalone-statements",
+      "请记住": "things-to-remember"
+    },
+    "/zh/item-18": {
+      "条款-18-让接口容易被正确使用-不易被误用": "item-18-make-interfaces-easy-to-use-correctly-and-hard-to-use-incorrectly",
+      "请记住": "things-to-remember"
+    },
+    "/zh/item-19": {
+      "条款-19-设计-class-犹如设计-type": "item-19-treat-class-design-as-type-design",
+      "请记住": "things-to-remember"
+    },
+    "/zh/item-20": {
+      "条款-20-宁以-pass-by-reference-to-const-替换-pass-by-value": "item-20-prefer-pass-by-reference-to-const-to-pass-by-value",
+      "请记住": "things-to-remember"
+    },
+    "/zh/item-21": {
+      "条款-21-必须返回对象时-别妄想返回其-reference": "item-21-don-t-try-to-return-a-reference-when-you-must-return-an-object",
+      "请记住": "things-to-remember"
+    },
+    "/zh/item-22": {
+      "条款-22-将成员变量声明为-private": "item-22-declare-data-members-private",
+      "请记住": "things-to-remember"
+    },
+    "/zh/item-23": {
+      "条款-23-宁以-non-member、non-friend-替换-member-函数": "item-23-prefer-non-member-non-friend-functions-to-member-functions",
+      "请记住": "things-to-remember"
+    },
+    "/zh/item-24": {
+      "条款-24-若所有参数皆需类型转换-请为此采用-non-member-函数": "item-24-declare-non-member-functions-when-type-conversions-should-apply-to-all-parameters",
+      "请记住": "things-to-remember"
+    },
+    "/zh/item-25": {
+      "条款-25-考虑写出一个不抛异常的-swap-函数": "item-25-consider-support-for-a-non-throwing-swap",
+      "请记住": "things-to-remember"
+    },
+    "/zh/item-26": {
+      "条款-26-尽可能延后变量定义式的出现时间": "item-26-postpone-variable-definitions-as-long-as-possible",
+      "请记住": "things-to-remember"
+    },
+    "/zh/item-27": {
+      "条款-27-尽量少做转型动作": "item-27-minimize-casting",
+      "请记住": "things-to-remember"
+    },
+    "/zh/item-28": {
+      "条款-28-避免返回-handles-指向对象内部成分": "item-28-avoid-returning-handles-to-object-internals",
+      "请记住": "things-to-remember"
+    },
+    "/zh/item-29": {
+      "条款-29-为-异常安全-而努力是值得的": "item-29-strive-for-exception-safe-code",
+      "请记住": "things-to-remember"
+    },
+    "/zh/item-30": {
+      "条款-30-透彻了解-inlining-的里里外外": "item-30-understand-the-ins-and-outs-of-inlining",
+      "请记住": "things-to-remember"
+    },
+    "/zh/item-31": {
+      "条款-31-将文件间的编译依存关系降至最低": "item-31-minimize-compilation-dependencies-between-files",
+      "请记住": "things-to-remember"
+    },
+    "/zh/item-32": {
+      "条款-32-确定你的-public-继承塑模出-is-a-关系": "item-32-make-sure-public-inheritance-models-is-a",
+      "fig-zh-item-32-zh-p0184": "fig-en-item-32-p183-1",
+      "请记住": "things-to-remember"
+    },
+    "/zh/item-33": {
+      "条款-33-避免遮掩继承而来的名称": "item-33-avoid-hiding-inherited-names",
+      "fig-zh-item-33-zh-p0187": "fig-en-item-33-p186-1",
+      "fig-zh-item-33-zh-p0188": "fig-en-item-33-p187-1",
+      "fig-zh-item-33-zh-p0189": "fig-en-item-33-p188-1",
+      "fig-zh-item-33-zh-p0190": "fig-en-item-33-p189-1",
+      "请记住": "things-to-remember"
+    },
+    "/zh/item-34": {
+      "条款-34-区分接口继承和实现继承": "item-34-differentiate-between-inheritance-of-interface-and-inheritance-of-implementation",
+      "请记住": "things-to-remember"
+    },
+    "/zh/item-35": {
+      "条款-35-考虑-virtual-函数以外的其他选择": "item-35-consider-alternatives-to-virtual-functions",
+      "藉由-non-virtual-interface-手法实现-template-method-模式": "the-template-method-pattern-via-the-non-virtual-interface-idiom",
+      "藉由-function-pointers-实现-strategy-模式": "the-strategy-pattern-via-function-pointers",
+      "藉由-tr1-function-完成-strategy-模式": "the-strategy-pattern-via-tr1-function",
+      "古典的-strategy-模式": "the-classic-strategy-pattern",
+      "fig-zh-item-35-zh-p0207": "fig-en-item-35-p206-1",
+      "摘要": "summary",
+      "请记住": "things-to-remember"
+    },
+    "/zh/item-36": {
+      "条款-36-绝不重新定义继承而来的-non-virtual-函数": "item-36-never-redefine-an-inherited-non-virtual-function",
+      "请记住": "things-to-remember"
+    },
+    "/zh/item-37": {
+      "条款-37-绝不重新定义继承而来的缺省参数值": "item-37-never-redefine-a-function-s-inherited-default-parameter-value",
+      "fig-zh-item-37-zh-p0212": "fig-en-item-37-p211-1",
+      "请记住": "things-to-remember"
+    },
+    "/zh/item-38": {
+      "条款-38-通过复合塑模出-has-a-或-根据某物实现出": "item-38-model-has-a-or-is-implemented-in-terms-of-through-composition",
+      "请记住": "things-to-remember"
+    },
+    "/zh/item-39": {
+      "条款-39-明智而审慎地使用-private-继承": "item-39-use-private-inheritance-judiciously",
+      "fig-zh-item-39-zh-p0220": "fig-en-item-39-p219-1",
+      "请记住": "things-to-remember"
+    },
+    "/zh/item-40": {
+      "条款-40-明智而审慎地使用多重继承": "item-40-use-multiple-inheritance-judiciously",
+      "fig-zh-item-40-zh-p0224": "fig-en-item-40-p223-1",
+      "fig-zh-item-40-zh-p0225": "fig-en-item-40-p224-1",
+      "fig-zh-item-40-zh-p0229": "fig-en-item-40-p228-1",
+      "请记住": "things-to-remember"
+    },
+    "/zh/item-41": {
+      "条款-41-了解隐式接口和编译期多态": "item-41-understand-implicit-interfaces-and-compile-time-polymorphism",
+      "请记住": "things-to-remember"
+    },
+    "/zh/item-42": {
+      "条款-42-了解-typename-的双重意义": "item-42-understand-the-two-meanings-of-typename",
+      "请记住": "things-to-remember"
+    },
+    "/zh/item-43": {
+      "条款-43-学习处理模板化基类内的名称": "item-43-know-how-to-access-names-in-templatized-base-classes",
+      "请记住": "things-to-remember"
+    },
+    "/zh/item-44": {
+      "条款-44-将与参数无关的代码抽离-templates": "item-44-factor-parameter-independent-code-out-of-templates",
+      "请记住": "things-to-remember"
+    },
+    "/zh/item-45": {
+      "条款-45-运用成员函数模板接受所有兼容类型": "item-45-use-member-function-templates-to-accept-all-compatible-types",
+      "请记住": "things-to-remember"
+    },
+    "/zh/item-46": {
+      "条款-46-需要类型转换时请为模板定义非成员函数": "item-46-define-non-member-functions-inside-templates-when-type-conversions-are-desired",
+      "请记住": "things-to-remember"
+    },
+    "/zh/item-47": {
+      "条款-47-请使用-traits-classes-表现类型信息": "item-47-use-traits-classes-for-information-about-types",
+      "请记住": "things-to-remember"
+    },
+    "/zh/item-48": {
+      "条款-48-认识-template-元编程": "item-48-be-aware-of-template-metaprogramming",
+      "请记住": "things-to-remember"
+    },
+    "/zh/item-49": {
+      "条款-49-了解-new-handler-的行为": "item-49-understand-the-behavior-of-the-new-handler",
+      "请记住": "things-to-remember"
+    },
+    "/zh/item-50": {
+      "条款-50-了解-new-和-delete-的合理替换时机": "item-50-understand-when-it-makes-sense-to-replace-new-and-delete",
+      "请记住": "things-to-remember"
+    },
+    "/zh/item-51": {
+      "条款-51-编写-new-和-delete-时需固守常规": "item-51-adhere-to-convention-when-writing-new-and-delete",
+      "请记住": "things-to-remember"
+    },
+    "/zh/item-52": {
+      "条款-52-写了-placement-new-也要写-placement-delete": "item-52-write-placement-delete-if-you-write-placement-new",
+      "请记住": "things-to-remember"
+    },
+    "/zh/item-53": {
+      "条款-53-不要轻忽编译器的警告": "item-53-pay-attention-to-compiler-warnings",
+      "请记住": "things-to-remember"
+    },
+    "/zh/item-54": {
+      "条款-54-让自己熟悉包括-tr1-在内的标准程序库": "item-54-familiarize-yourself-with-the-standard-library-including-tr1",
+      "请记住": "things-to-remember"
+    },
+    "/zh/item-55": {
+      "条款-55-让自己熟悉-boost": "item-55-familiarize-yourself-with-boost",
+      "请记住": "things-to-remember"
+    },
+    "/zh/preface": {
+      "序言": "preface"
+    }
+  }
 }

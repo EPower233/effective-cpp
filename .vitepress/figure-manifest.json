@@ -1,7 +1,7 @@
 {
-  "version": 1,
+  "version": 2,
   "policy": "explicit-raster",
-  "source_inventory_evidence": "以章清单、Markdown 图片引用、转换脚本及图件目录为核对依据。只覆盖本次转入章节的图片，未断言所有底本图版均已识别。EPUB 使用节序号并记录原始图名。",
+  "source_inventory_evidence": "以双语章节清单、转换记录、转入图件和实际网页逐处对录。覆盖已转入的章节图片及首页封面复用，不推断底本未入稿的插图或已转为原生排版的内容。",
   "source_figures": [
     {
       "id": "fig-en-collection-collection-cover",
@@ -9,7 +9,9 @@
       "page": 1,
       "locator_unit": "physical-pdf-page",
       "label": "Book cover",
-      "locator": "原版封面"
+      "locator": "原版封面",
+      "input_asset_sha256": "6fa05df78900bbdde675da8a9503d28b026ba2c6ac797fde5329668993daa92b",
+      "content": "cover"
     },
     {
       "id": "fig-en-front-matter-cover",
@@ -17,7 +19,9 @@
       "page": 14,
       "locator_unit": "physical-pdf-page",
       "label": "Book cover",
-      "locator": "原版封面"
+      "locator": "原版封面",
+      "input_asset_sha256": "65a074962bcfa4f632bf24813dae23be490e582cfbe3a0007921a85583712165",
+      "content": "cover"
     },
     {
       "id": "fig-en-front-matter-series",
@@ -25,7 +29,9 @@
       "page": 18,
       "locator_unit": "physical-pdf-page",
       "label": "Addison-Wesley Professional Computing Series",
-      "locator": "Addison-Wesley Professional Computing Series"
+      "locator": "Addison-Wesley Professional Computing Series",
+      "input_asset_sha256": "ed0ec74f6f5a03aafb8b7271580054695125ab01af563eeb4fa11ae75efd8943",
+      "content": "original"
     },
     {
       "id": "fig-en-front-matter-persephone",
@@ -33,7 +39,9 @@
       "page": 23,
       "locator_unit": "physical-pdf-page",
       "label": "Persephone",
-      "locator": "Persephone"
+      "locator": "Persephone",
+      "input_asset_sha256": "27361bfe07010b8ce17950cfb52286ceec9ffb9b188638116afb4379e8985dc5",
+      "content": "photo"
     },
     {
       "id": "fig-en-item-16-p104-1",
@@ -41,7 +49,9 @@
       "page": 104,
       "locator_unit": "physical-pdf-page",
       "label": "Object · ... · n · Single · Array",
-      "locator": "转换脚本所标示的底本物理页及该页图序"
+      "locator": "转换脚本所标示的底本物理页及该页图序",
+      "input_asset_sha256": "8a927500f68bf5118c52f10c1c6f8bc250aec59400d0f0d34fcf248e297ffa85",
+      "content": "diagram"
     },
     {
       "id": "fig-en-item-32-p183-1",
@@ -49,7 +59,9 @@
       "page": 183,
       "locator_unit": "physical-pdf-page",
       "label": "Square · Rectangle · ?",
-      "locator": "转换脚本所标示的底本物理页及该页图序"
+      "locator": "转换脚本所标示的底本物理页及该页图序",
+      "input_asset_sha256": "709dd546e6dfee822245b27ca29cd1f9767413abf92dd7363efb692082060411",
+      "content": "diagram"
     },
     {
       "id": "fig-en-item-33-p186-1",
@@ -57,7 +69,9 @@
       "page": 186,
       "locator_unit": "physical-pdf-page",
       "label": "Global scope · someFunc · ’s scope · x",
-      "locator": "转换脚本所标示的底本物理页及该页图序"
+      "locator": "转换脚本所标示的底本物理页及该页图序",
+      "input_asset_sha256": "196ab8977120a933af36da2a182e58ebf2ba05a991c40d5b727f34efba68ea42",
+      "content": "diagram"
     },
     {
       "id": "fig-en-item-33-p187-1",
@@ -65,7 +79,9 @@
       "page": 187,
       "locator_unit": "physical-pdf-page",
       "label": "Base · ’s scope · Derived · mf1 (1 function) · x (data member) · mf2 (1 function) · mf3 (1 function) · mf4 (1 function)",
-      "locator": "转换脚本所标示的底本物理页及该页图序"
+      "locator": "转换脚本所标示的底本物理页及该页图序",
+      "input_asset_sha256": "3c76bd5717ee37e771b60a1c5efe7bc0c9703d46ab6e8a300f23d00cd1be3d1f",
+      "content": "diagram"
     },
     {
       "id": "fig-en-item-33-p188-1",
@@ -73,7 +89,9 @@
       "page": 188,
       "locator_unit": "physical-pdf-page",
       "label": "Base · ’s scope · Derived · mf1 (1 function) · x (data member) · mf1 ( · 2 · functions) · mf2 (1 function) · mf3 ( · mf3 (1 function) · mf4 (1 functio",
-      "locator": "转换脚本所标示的底本物理页及该页图序"
+      "locator": "转换脚本所标示的底本物理页及该页图序",
+      "input_asset_sha256": "45d8d42d50b7fe8fe9e1b19bdaf4331f54d35a1df6db076885c557d91421662e",
+      "content": "diagram"
     },
     {
       "id": "fig-en-item-33-p189-1",
@@ -81,7 +99,9 @@
       "page": 189,
       "locator_unit": "physical-pdf-page",
       "label": "Base · ’s scope · Derived · mf1 ( · 2 · functions) · x (data member) · mf1 (2 functions) · mf2 (1 function) · mf3 (2 functions) · mf3 ( · mf4 (1 funct",
-      "locator": "转换脚本所标示的底本物理页及该页图序"
+      "locator": "转换脚本所标示的底本物理页及该页图序",
+      "input_asset_sha256": "6727ae28d2e3ab097845ba59d0de84e8972145620de001ca6405433164a5f561",
+      "content": "diagram"
     },
     {
       "id": "fig-en-item-35-p206-1",
@@ -89,7 +109,9 @@
       "page": 206,
       "locator_unit": "physical-pdf-page",
       "label": "GameCharacter · EvilBadGuy · EyeCandyCharacter · ... · HealthCalcFunc · SlowHealthLoser · FastHealthLoser",
-      "locator": "转换脚本所标示的底本物理页及该页图序"
+      "locator": "转换脚本所标示的底本物理页及该页图序",
+      "input_asset_sha256": "a1b81e00f90934676bcfd43c7ba1d3c3a4fe3e001563448a7f13e7f547475fb8",
+      "content": "diagram"
     },
     {
       "id": "fig-en-item-37-p211-1",
@@ -97,7 +119,9 @@
       "page": 211,
       "locator_unit": "physical-pdf-page",
       "label": "Shape · Rectangle · Circle",
-      "locator": "转换脚本所标示的底本物理页及该页图序"
+      "locator": "转换脚本所标示的底本物理页及该页图序",
+      "input_asset_sha256": "59614b9e304392a58fd6f39320a213ae8fc8ca9adbd0ae3bd7b9cf7eb3cac585",
+      "content": "diagram"
     },
     {
       "id": "fig-en-item-39-p219-1",
@@ -105,7 +129,9 @@
       "page": 219,
       "locator_unit": "physical-pdf-page",
       "label": "Timer · Widget · WidgetTimer",
-      "locator": "转换脚本所标示的底本物理页及该页图序"
+      "locator": "转换脚本所标示的底本物理页及该页图序",
+      "input_asset_sha256": "b08d7ed557cc5aa4246a21d777b25028df83e21d3711eb6691b3ae64ddfadac7",
+      "content": "diagram"
     },
     {
       "id": "fig-en-item-40-p223-1",
@@ -113,7 +139,9 @@
       "page": 223,
       "locator_unit": "physical-pdf-page",
       "label": "InputFile · OutputFile · File · IOFile",
-      "locator": "转换脚本所标示的底本物理页及该页图序"
+      "locator": "转换脚本所标示的底本物理页及该页图序",
+      "input_asset_sha256": "b6ef13acec01eaf728b75931a39cdb457fb5152c438bd41677c47c653d22381a",
+      "content": "diagram"
     },
     {
       "id": "fig-en-item-40-p224-1",
@@ -121,7 +149,9 @@
       "page": 224,
       "locator_unit": "physical-pdf-page",
       "label": "InputFile · OutputFile · File · {virtual} · IOFile",
-      "locator": "转换脚本所标示的底本物理页及该页图序"
+      "locator": "转换脚本所标示的底本物理页及该页图序",
+      "input_asset_sha256": "6d2101d1033080f0bf15a4f6268d1dc9d64de2602b31776e8d5cc5f136aa8427",
+      "content": "diagram"
     },
     {
       "id": "fig-en-item-40-p228-1",
@@ -129,7 +159,9 @@
       "page": 228,
       "locator_unit": "physical-pdf-page",
       "label": "CPerson · IPerson · PersonInfo · {private}",
-      "locator": "转换脚本所标示的底本物理页及该页图序"
+      "locator": "转换脚本所标示的底本物理页及该页图序",
+      "input_asset_sha256": "3d7061670fb7e036db3ae75bd7ef2e19a23904f56c921149fb55cf104e3b6d12",
+      "content": "diagram"
     },
     {
       "id": "fig-zh-front-matter-cover",
@@ -137,7 +169,9 @@
       "page": 1,
       "locator_unit": "physical-pdf-page",
       "label": "Effective C++ 中文版第三版封面",
-      "locator": "原版封面"
+      "locator": "原版封面",
+      "input_asset_sha256": "b214abbcad7d87fadfb32dc95cfce722c4dfcc4707aa7afbfcf826e80087f0f9",
+      "content": "cover"
     },
     {
       "id": "fig-zh-title-pages-persephone",
@@ -145,7 +179,9 @@
       "page": 12,
       "locator_unit": "physical-pdf-page",
       "label": "Persephone，1995–2004",
-      "locator": "Persephone"
+      "locator": "Persephone",
+      "input_asset_sha256": "93e45708af5b3c048a8fdf0416d4ca71eb15d7b322c8f26ab98af8d177859021",
+      "content": "photo"
     },
     {
       "id": "fig-zh-item-16-zh-p0105",
@@ -153,7 +189,9 @@
       "page": 105,
       "locator_unit": "physical-pdf-page",
       "label": "单一对象与对象数组的内存布局",
-      "locator": "中文扫描页按宽 1680 像素定位，第 105 物理页纵向区间 [194, 378)，已核对 work/regions.json 中的页码、节名和纵向位置。按 p0105-figure-0194-0378.png 重绘为 zh-p0105.svg"
+      "locator": "中文扫描页按宽 1680 像素定位，第 105 物理页纵向区间 [194, 378)，已核对 work/regions.json 中的页码、节名和纵向位置。按 p0105-figure-0194-0378.png 重绘为 zh-p0105.svg",
+      "input_asset_sha256": "ccded7444005457bb9d71133c0d1d2d660646b16eb49c209011416e14b290f41",
+      "content": "diagram"
     },
     {
       "id": "fig-zh-item-32-zh-p0184",
@@ -161,7 +199,9 @@
       "page": 184,
       "locator_unit": "physical-pdf-page",
       "label": "Rectangle 与 Square 的继承关系",
-      "locator": "中文扫描页按宽 1680 像素定位，第 184 物理页纵向区间 [1504, 1742)，已核对 work/regions.json 中的页码、节名和纵向位置。按 p0184-figure-1504-1742.png 重绘为 zh-p0184.svg"
+      "locator": "中文扫描页按宽 1680 像素定位，第 184 物理页纵向区间 [1504, 1742)，已核对 work/regions.json 中的页码、节名和纵向位置。按 p0184-figure-1504-1742.png 重绘为 zh-p0184.svg",
+      "input_asset_sha256": "40ead286ffe50f829c2c765a5914b688be1d31ca5f91bd7189e2d2b504150442",
+      "content": "diagram"
     },
     {
       "id": "fig-zh-item-33-zh-p0187",
@@ -169,7 +209,9 @@
       "page": 187,
       "locator_unit": "physical-pdf-page",
       "label": "全局作用域与 someFunc 的局部作用域",
-      "locator": "中文扫描页按宽 1680 像素定位，第 187 物理页纵向区间 [1046, 1320)，已核对 work/regions.json 中的页码、节名和纵向位置。按 p0187-figure-1046-1320.png 重绘为 zh-p0187.svg"
+      "locator": "中文扫描页按宽 1680 像素定位，第 187 物理页纵向区间 [1046, 1320)，已核对 work/regions.json 中的页码、节名和纵向位置。按 p0187-figure-1046-1320.png 重绘为 zh-p0187.svg",
+      "input_asset_sha256": "201b99237912c711da02ffe3f650a9760a8adb508b49bc07af2ad07203449519",
+      "content": "diagram"
     },
     {
       "id": "fig-zh-item-33-zh-p0188",
@@ -177,7 +219,9 @@
       "page": 188,
       "locator_unit": "physical-pdf-page",
       "label": "Base 和 Derived 的作用域及代码",
-      "locator": "中文扫描页按宽 1680 像素定位，第 188 物理页纵向区间 [202, 756)，已核对 work/regions.json 中的页码、节名和纵向位置。按 p0188-figure-0202-0756.png 重绘为 zh-p0188.svg，图后附原生代码"
+      "locator": "中文扫描页按宽 1680 像素定位，第 188 物理页纵向区间 [202, 756)，已核对 work/regions.json 中的页码、节名和纵向位置。按 p0188-figure-0202-0756.png 重绘为 zh-p0188.svg，图后附原生代码",
+      "input_asset_sha256": "5af9439711c00ffa1096bd4a83478217e5c2b80ecdae449c060e7933f482be0b",
+      "content": "diagram"
     },
     {
       "id": "fig-zh-item-33-zh-p0189",
@@ -185,7 +229,9 @@
       "page": 189,
       "locator_unit": "physical-pdf-page",
       "label": "Derived 的同名成员遮掩基类成员",
-      "locator": "中文扫描页按宽 1680 像素定位，第 189 物理页纵向区间 [634, 1276)，已核对 work/regions.json 中的页码、节名和纵向位置。按 p0189-figure-0634-1276.png 重绘为 zh-p0189.svg，图后附原生代码"
+      "locator": "中文扫描页按宽 1680 像素定位，第 189 物理页纵向区间 [634, 1276)，已核对 work/regions.json 中的页码、节名和纵向位置。按 p0189-figure-0634-1276.png 重绘为 zh-p0189.svg，图后附原生代码",
+      "input_asset_sha256": "9ff079219b7e3074415eae7f2089ed5abe8ae486e721357ad9eaa139b6d92a13",
+      "content": "diagram"
     },
     {
       "id": "fig-zh-item-33-zh-p0190",
@@ -193,7 +239,9 @@
       "page": 190,
       "locator_unit": "physical-pdf-page",
       "label": "使用 using 声明引入基类成员",
-      "locator": "中文扫描页按宽 1680 像素定位，第 190 物理页纵向区间 [854, 1600)，已核对 work/regions.json 中的页码、节名和纵向位置。按 p0190-figure-0854-1600.png 重绘为 zh-p0190.svg，图后附原生代码"
+      "locator": "中文扫描页按宽 1680 像素定位，第 190 物理页纵向区间 [854, 1600)，已核对 work/regions.json 中的页码、节名和纵向位置。按 p0190-figure-0854-1600.png 重绘为 zh-p0190.svg，图后附原生代码",
+      "input_asset_sha256": "c20a3059c48ef3ce24be0e753e0c2c514bb2d20905c99f97d1aab984fe124380",
+      "content": "diagram"
     },
     {
       "id": "fig-zh-item-35-zh-p0207",
@@ -201,7 +249,9 @@
       "page": 207,
       "locator_unit": "physical-pdf-page",
       "label": "游戏角色与健康计算策略的继承关系",
-      "locator": "中文扫描页按宽 1680 像素定位，第 207 物理页纵向区间 [430, 766)，已核对 work/regions.json 中的页码、节名和纵向位置。按 p0207-figure-0430-0766.png 重绘为 zh-p0207.svg"
+      "locator": "中文扫描页按宽 1680 像素定位，第 207 物理页纵向区间 [430, 766)，已核对 work/regions.json 中的页码、节名和纵向位置。按 p0207-figure-0430-0766.png 重绘为 zh-p0207.svg",
+      "input_asset_sha256": "e2479e0c6880f24c214759e17fe91e572e6ec7e22217b0a460f07b8ded10731b",
+      "content": "diagram"
     },
     {
       "id": "fig-zh-item-37-zh-p0212",
@@ -209,7 +259,9 @@
       "page": 212,
       "locator_unit": "physical-pdf-page",
       "label": "Shape 以及 Rectangle 和 Circle",
-      "locator": "中文扫描页按宽 1680 像素定位，第 212 物理页纵向区间 [810, 1056)，已核对 work/regions.json 中的页码、节名和纵向位置。按 p0212-figure-0810-1056.png 重绘为 zh-p0212.svg"
+      "locator": "中文扫描页按宽 1680 像素定位，第 212 物理页纵向区间 [810, 1056)，已核对 work/regions.json 中的页码、节名和纵向位置。按 p0212-figure-0810-1056.png 重绘为 zh-p0212.svg",
+      "input_asset_sha256": "d1ba13858e144d5c0b2a805b4bc575c3c946cad0d99c23409413c2ede51ddf12",
+      "content": "diagram"
     },
     {
       "id": "fig-zh-item-39-zh-p0220",
@@ -217,7 +269,9 @@
       "page": 220,
       "locator_unit": "physical-pdf-page",
       "label": "Widget、WidgetTimer 与 Timer 的关系及代码",
-      "locator": "中文扫描页按宽 1680 像素定位，第 220 物理页纵向区间 [1002, 1372)，已核对 work/regions.json 中的页码、节名和纵向位置。按 p0220-figure-1002-1372.png 重绘为 zh-p0220.svg，图后附原生代码"
+      "locator": "中文扫描页按宽 1680 像素定位，第 220 物理页纵向区间 [1002, 1372)，已核对 work/regions.json 中的页码、节名和纵向位置。按 p0220-figure-1002-1372.png 重绘为 zh-p0220.svg，图后附原生代码",
+      "input_asset_sha256": "c7d8b4f3912281a532492ab1181a32102d859e2880cf4b4a4464f49e0cf0f68d",
+      "content": "diagram"
     },
     {
       "id": "fig-zh-item-40-zh-p0224",
@@ -225,7 +279,9 @@
       "page": 224,
       "locator_unit": "physical-pdf-page",
       "label": "File 经 InputFile 和 OutputFile 形成菱形继承",
-      "locator": "中文扫描页按宽 1680 像素定位，第 224 物理页纵向区间 [968, 1284)，已核对 work/regions.json 中的页码、节名和纵向位置。按 p0224-figure-0968-1284.png 重绘为 zh-p0224.svg，图后附原生代码"
+      "locator": "中文扫描页按宽 1680 像素定位，第 224 物理页纵向区间 [968, 1284)，已核对 work/regions.json 中的页码、节名和纵向位置。按 p0224-figure-0968-1284.png 重绘为 zh-p0224.svg，图后附原生代码",
+      "input_asset_sha256": "ff3851f32b71bd6d12806d7465719de98cb310c811fb7a83a24dcd8e9b89c2f4",
+      "content": "diagram"
     },
     {
       "id": "fig-zh-item-40-zh-p0225",
@@ -233,7 +289,9 @@
       "page": 225,
       "locator_unit": "physical-pdf-page",
       "label": "以 virtual 继承共享 File 基类",
-      "locator": "中文扫描页按宽 1680 像素定位，第 225 物理页纵向区间 [264, 572)，已核对 work/regions.json 中的页码、节名和纵向位置。按 p0225-figure-0264-0572.png 重绘为 zh-p0225.svg，图后附原生代码"
+      "locator": "中文扫描页按宽 1680 像素定位，第 225 物理页纵向区间 [264, 572)，已核对 work/regions.json 中的页码、节名和纵向位置。按 p0225-figure-0264-0572.png 重绘为 zh-p0225.svg，图后附原生代码",
+      "input_asset_sha256": "1d1c67f7dfb1b339e72877e55dee6a7a1e75669b3108b3f57a93100215cf2fd2",
+      "content": "diagram"
     },
     {
       "id": "fig-zh-item-40-zh-p0229",
@@ -241,7 +299,20 @@
       "page": 229,
       "locator_unit": "physical-pdf-page",
       "label": "CPerson 公有继承 IPerson、私有继承 PersonInfo",
-      "locator": "中文扫描页按宽 1680 像素定位，第 229 物理页纵向区间 [730, 1002)，已核对 work/regions.json 中的页码、节名和纵向位置。按 p0229-figure-0730-1002.png 重绘为 zh-p0229.svg"
+      "locator": "中文扫描页按宽 1680 像素定位，第 229 物理页纵向区间 [730, 1002)，已核对 work/regions.json 中的页码、节名和纵向位置。按 p0229-figure-0730-1002.png 重绘为 zh-p0229.svg",
+      "input_asset_sha256": "ba5b3416a24f18afda5d8f9c91e3f2516062f2d62ff84080f56278b9ce29e38b",
+      "content": "diagram"
+    },
+    {
+      "id": "home-cover",
+      "document": "Effective C++ Digital Collection · Effective C++ English edition",
+      "page": 14,
+      "locator_unit": "physical-pdf-page",
+      "label": "Book cover（首页复用）",
+      "locator": "原版封面",
+      "input_asset_sha256": "65a074962bcfa4f632bf24813dae23be490e582cfbe3a0007921a85583712165",
+      "content": "cover",
+      "reuse_of": "fig-en-front-matter-cover"
     }
   ],
   "dispositions": [
@@ -291,8 +362,9 @@
       "fragment": "fig-en-item-16-p104-1",
       "kind": "svg",
       "asset": "figures/effective-cpp/en/p104-1.svg",
-      "evidence": "转换脚本所标示的底本物理页及该页图序。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
-      "sha256": "3d8473d6823bb47d5affc5c21294ef595b64042f49ff545d02b65c1d6898e530"
+      "evidence": "转换脚本所标示的底本物理页及该页图序。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。修订后的图件与成品同路径文件逐字节一致。",
+      "sha256": "7b6e7e411a8189911ca135e20165ce24ddd283e1dc0d9c8ff0fe525b45318ad4",
+      "previous_asset_sha256": "3d8473d6823bb47d5affc5c21294ef595b64042f49ff545d02b65c1d6898e530"
     },
     {
       "id": "fig-en-item-32-p183-1",
@@ -300,8 +372,9 @@
       "fragment": "fig-en-item-32-p183-1",
       "kind": "svg",
       "asset": "figures/effective-cpp/en/p183-1.svg",
-      "evidence": "转换脚本所标示的底本物理页及该页图序。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
-      "sha256": "e6514e7d2252773f40761357043105f701d7837b76d3042ca56f5d37a1171bbc"
+      "evidence": "转换脚本所标示的底本物理页及该页图序。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。修订后的图件与成品同路径文件逐字节一致。",
+      "sha256": "f985fbc2cb538bb8394761c17e778237d53528abde89bb0f1fe8cea0b0e41aac",
+      "previous_asset_sha256": "e6514e7d2252773f40761357043105f701d7837b76d3042ca56f5d37a1171bbc"
     },
     {
       "id": "fig-en-item-33-p186-1",
@@ -309,8 +382,9 @@
       "fragment": "fig-en-item-33-p186-1",
       "kind": "svg",
       "asset": "figures/effective-cpp/en/p186-1.svg",
-      "evidence": "转换脚本所标示的底本物理页及该页图序。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
-      "sha256": "ef499c53203ff2d302193abae341b0f65153326b00d46d87a000a857805a0f64"
+      "evidence": "转换脚本所标示的底本物理页及该页图序。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。修订后的图件与成品同路径文件逐字节一致。",
+      "sha256": "a57dbe54fc536c17ccdbc2a846c67b89c4101e4388812249ba433895e4aa65ce",
+      "previous_asset_sha256": "ef499c53203ff2d302193abae341b0f65153326b00d46d87a000a857805a0f64"
     },
     {
       "id": "fig-en-item-33-p187-1",
@@ -318,8 +392,9 @@
       "fragment": "fig-en-item-33-p187-1",
       "kind": "svg",
       "asset": "figures/effective-cpp/en/p187-1.svg",
-      "evidence": "转换脚本所标示的底本物理页及该页图序。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
-      "sha256": "8c47951ce8e7b6d4a620c41f7e565ca2ec1e2d9e81d1bccf486aea87dafbd8e1"
+      "evidence": "转换脚本所标示的底本物理页及该页图序。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。修订后的图件与成品同路径文件逐字节一致。",
+      "sha256": "3f40f52ffbc9f506488114567cd242f0aab42aeb41cbfbedbb249ad1d7218d04",
+      "previous_asset_sha256": "8c47951ce8e7b6d4a620c41f7e565ca2ec1e2d9e81d1bccf486aea87dafbd8e1"
     },
     {
       "id": "fig-en-item-33-p188-1",
@@ -327,8 +402,9 @@
       "fragment": "fig-en-item-33-p188-1",
       "kind": "svg",
       "asset": "figures/effective-cpp/en/p188-1.svg",
-      "evidence": "转换脚本所标示的底本物理页及该页图序。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
-      "sha256": "a9de042325a87e685a319669dd4ed419e304a418dc27bec7faf4eb3f9d0613f4"
+      "evidence": "转换脚本所标示的底本物理页及该页图序。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。修订后的图件与成品同路径文件逐字节一致。",
+      "sha256": "5c0c915e9ac37078a1988dea158cce2756a3202a2ee6de470559e8fa5f854819",
+      "previous_asset_sha256": "a9de042325a87e685a319669dd4ed419e304a418dc27bec7faf4eb3f9d0613f4"
     },
     {
       "id": "fig-en-item-33-p189-1",
@@ -336,8 +412,9 @@
       "fragment": "fig-en-item-33-p189-1",
       "kind": "svg",
       "asset": "figures/effective-cpp/en/p189-1.svg",
-      "evidence": "转换脚本所标示的底本物理页及该页图序。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
-      "sha256": "9471435c4dcc45ac29fb13d0c5aa7ef89cfcc10cbe8cca0b84e453807a45eb5b"
+      "evidence": "转换脚本所标示的底本物理页及该页图序。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。修订后的图件与成品同路径文件逐字节一致。",
+      "sha256": "939aceb98aa69208c54cd1aba131d8723df1816d296c93967820dea0c782f949",
+      "previous_asset_sha256": "9471435c4dcc45ac29fb13d0c5aa7ef89cfcc10cbe8cca0b84e453807a45eb5b"
     },
     {
       "id": "fig-en-item-35-p206-1",
@@ -345,8 +422,9 @@
       "fragment": "fig-en-item-35-p206-1",
       "kind": "svg",
       "asset": "figures/effective-cpp/en/p206-1.svg",
-      "evidence": "转换脚本所标示的底本物理页及该页图序。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
-      "sha256": "fbb0e71ecbac05f1f311997ee84ff2929bf2937750da2d8e130db036083b38c1"
+      "evidence": "转换脚本所标示的底本物理页及该页图序。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。修订后的图件与成品同路径文件逐字节一致。",
+      "sha256": "07e565733873c16d667526092f3543b7a88fd9a40636ad3116433254c11f8a8f",
+      "previous_asset_sha256": "fbb0e71ecbac05f1f311997ee84ff2929bf2937750da2d8e130db036083b38c1"
     },
     {
       "id": "fig-en-item-37-p211-1",
@@ -354,8 +432,9 @@
       "fragment": "fig-en-item-37-p211-1",
       "kind": "svg",
       "asset": "figures/effective-cpp/en/p211-1.svg",
-      "evidence": "转换脚本所标示的底本物理页及该页图序。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
-      "sha256": "e5efab8931f5560a28819b97eb106b8a234783eb8aa08f59b0e79d6e5a19abb6"
+      "evidence": "转换脚本所标示的底本物理页及该页图序。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。修订后的图件与成品同路径文件逐字节一致。",
+      "sha256": "b3fbb44fa657b10ebeecc9711c6deb02aadb9e07e40ab12b5e2c2af62c2640d7",
+      "previous_asset_sha256": "e5efab8931f5560a28819b97eb106b8a234783eb8aa08f59b0e79d6e5a19abb6"
     },
     {
       "id": "fig-en-item-39-p219-1",
@@ -363,8 +442,9 @@
       "fragment": "fig-en-item-39-p219-1",
       "kind": "svg",
       "asset": "figures/effective-cpp/en/p219-1.svg",
-      "evidence": "转换脚本所标示的底本物理页及该页图序。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
-      "sha256": "fdecce990938f6bf5067f64620918a2dd881018d06ae98c5be98ecb8c2a806ad"
+      "evidence": "转换脚本所标示的底本物理页及该页图序。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。修订后的图件与成品同路径文件逐字节一致。",
+      "sha256": "89bdec391def88b5f4a526d63a353017693f4115cd84003cffefbf116e18c72b",
+      "previous_asset_sha256": "fdecce990938f6bf5067f64620918a2dd881018d06ae98c5be98ecb8c2a806ad"
     },
     {
       "id": "fig-en-item-40-p223-1",
@@ -372,8 +452,9 @@
       "fragment": "fig-en-item-40-p223-1",
       "kind": "svg",
       "asset": "figures/effective-cpp/en/p223-1.svg",
-      "evidence": "转换脚本所标示的底本物理页及该页图序。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
-      "sha256": "75fa47c3afeb2d7995bdc19d97e70776d38a2c9144647f8e03c8def826c518d9"
+      "evidence": "转换脚本所标示的底本物理页及该页图序。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。修订后的图件与成品同路径文件逐字节一致。",
+      "sha256": "4b0a8986fb460f0c3e0c6135351d2efeec216e51b3f7496ae40ee6ff7794e29b",
+      "previous_asset_sha256": "75fa47c3afeb2d7995bdc19d97e70776d38a2c9144647f8e03c8def826c518d9"
     },
     {
       "id": "fig-en-item-40-p224-1",
@@ -381,8 +462,9 @@
       "fragment": "fig-en-item-40-p224-1",
       "kind": "svg",
       "asset": "figures/effective-cpp/en/p224-1.svg",
-      "evidence": "转换脚本所标示的底本物理页及该页图序。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
-      "sha256": "ae5845f9cbc4cf9b346a1359f7a94ebf453a7f14f47276c69349506c595af205"
+      "evidence": "转换脚本所标示的底本物理页及该页图序。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。修订后的图件与成品同路径文件逐字节一致。",
+      "sha256": "de2b8cdc2a8cf8874218e6a551fda54e784cd5309d4c2d24b838a00fc43b982f",
+      "previous_asset_sha256": "ae5845f9cbc4cf9b346a1359f7a94ebf453a7f14f47276c69349506c595af205"
     },
     {
       "id": "fig-en-item-40-p228-1",
@@ -390,8 +472,9 @@
       "fragment": "fig-en-item-40-p228-1",
       "kind": "svg",
       "asset": "figures/effective-cpp/en/p228-1.svg",
-      "evidence": "转换脚本所标示的底本物理页及该页图序。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
-      "sha256": "9b136ccfe3d58ffaffc72eff749a7387ab662c94e9fa0d0d095d1f574bc7ce29"
+      "evidence": "转换脚本所标示的底本物理页及该页图序。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。修订后的图件与成品同路径文件逐字节一致。",
+      "sha256": "1ce9d0a1097c30361dbd68cbe3ba58a648943dbe81fc76f966c3bc77ff36da26",
+      "previous_asset_sha256": "9b136ccfe3d58ffaffc72eff749a7387ab662c94e9fa0d0d095d1f574bc7ce29"
     },
     {
       "id": "fig-zh-front-matter-cover",
@@ -419,8 +502,9 @@
       "fragment": "fig-zh-item-16-zh-p0105",
       "kind": "svg",
       "asset": "figures/effective-cpp/zh/zh-p0105.svg",
-      "evidence": "中文扫描页按宽 1680 像素定位，第 105 物理页纵向区间 [194, 378)，已核对 work/regions.json 中的页码、节名和纵向位置。按 p0105-figure-0194-0378.png 重绘为 zh-p0105.svg。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
-      "sha256": "61c14c6311955fc269d0b1422a7e08966d9289f1ec69aa0f46ad06fd9fb1a7dc"
+      "evidence": "中文扫描页按宽 1680 像素定位，第 105 物理页纵向区间 [194, 378)，已核对 work/regions.json 中的页码、节名和纵向位置。按 p0105-figure-0194-0378.png 重绘为 zh-p0105.svg。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。修订后的图件与成品同路径文件逐字节一致。",
+      "sha256": "4bc16cfcce267a0549dcda8da25268a55707c8c25b8c5efa6f582d404dc005f6",
+      "previous_asset_sha256": "61c14c6311955fc269d0b1422a7e08966d9289f1ec69aa0f46ad06fd9fb1a7dc"
     },
     {
       "id": "fig-zh-item-32-zh-p0184",
@@ -428,8 +512,9 @@
       "fragment": "fig-zh-item-32-zh-p0184",
       "kind": "svg",
       "asset": "figures/effective-cpp/zh/zh-p0184.svg",
-      "evidence": "中文扫描页按宽 1680 像素定位，第 184 物理页纵向区间 [1504, 1742)，已核对 work/regions.json 中的页码、节名和纵向位置。按 p0184-figure-1504-1742.png 重绘为 zh-p0184.svg。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
-      "sha256": "fc83162829a0c252516865ad90f4b33ecd779fc322d86ab91eec38a82f054506"
+      "evidence": "中文扫描页按宽 1680 像素定位，第 184 物理页纵向区间 [1504, 1742)，已核对 work/regions.json 中的页码、节名和纵向位置。按 p0184-figure-1504-1742.png 重绘为 zh-p0184.svg。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。修订后的图件与成品同路径文件逐字节一致。",
+      "sha256": "f13dea376a2f9c8d756a9870a58fee540f0d0d6bee036534876dff31d7a3ffe1",
+      "previous_asset_sha256": "fc83162829a0c252516865ad90f4b33ecd779fc322d86ab91eec38a82f054506"
     },
     {
       "id": "fig-zh-item-33-zh-p0187",
@@ -473,8 +558,9 @@
       "fragment": "fig-zh-item-35-zh-p0207",
       "kind": "svg",
       "asset": "figures/effective-cpp/zh/zh-p0207.svg",
-      "evidence": "中文扫描页按宽 1680 像素定位，第 207 物理页纵向区间 [430, 766)，已核对 work/regions.json 中的页码、节名和纵向位置。按 p0207-figure-0430-0766.png 重绘为 zh-p0207.svg。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
-      "sha256": "f1b2960c39c3454ec22d3e9a83abc6c7b79651b6406862fe5313edbeb7ba9e30"
+      "evidence": "中文扫描页按宽 1680 像素定位，第 207 物理页纵向区间 [430, 766)，已核对 work/regions.json 中的页码、节名和纵向位置。按 p0207-figure-0430-0766.png 重绘为 zh-p0207.svg。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。修订后的图件与成品同路径文件逐字节一致。",
+      "sha256": "8c8bf4d41e42c41e7bca7582b2cea6a9d1393e36ad067273f5b4177206e945e0",
+      "previous_asset_sha256": "f1b2960c39c3454ec22d3e9a83abc6c7b79651b6406862fe5313edbeb7ba9e30"
     },
     {
       "id": "fig-zh-item-37-zh-p0212",
@@ -482,8 +568,9 @@
       "fragment": "fig-zh-item-37-zh-p0212",
       "kind": "svg",
       "asset": "figures/effective-cpp/zh/zh-p0212.svg",
-      "evidence": "中文扫描页按宽 1680 像素定位，第 212 物理页纵向区间 [810, 1056)，已核对 work/regions.json 中的页码、节名和纵向位置。按 p0212-figure-0810-1056.png 重绘为 zh-p0212.svg。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
-      "sha256": "f9e5b0538eec2c1f83676d79ced7cb5c5adbf0c5ea1aa81d7af513abdca11829"
+      "evidence": "中文扫描页按宽 1680 像素定位，第 212 物理页纵向区间 [810, 1056)，已核对 work/regions.json 中的页码、节名和纵向位置。按 p0212-figure-0810-1056.png 重绘为 zh-p0212.svg。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。修订后的图件与成品同路径文件逐字节一致。",
+      "sha256": "010ba0da6e58546eb9f7edee4f993b24d60dd14dafedfecce4639fd9f48c0f28",
+      "previous_asset_sha256": "f9e5b0538eec2c1f83676d79ced7cb5c5adbf0c5ea1aa81d7af513abdca11829"
     },
     {
       "id": "fig-zh-item-39-zh-p0220",
@@ -500,8 +587,9 @@
       "fragment": "fig-zh-item-40-zh-p0224",
       "kind": "svg",
       "asset": "figures/effective-cpp/zh/zh-p0224.svg",
-      "evidence": "中文扫描页按宽 1680 像素定位，第 224 物理页纵向区间 [968, 1284)，已核对 work/regions.json 中的页码、节名和纵向位置。按 p0224-figure-0968-1284.png 重绘为 zh-p0224.svg，图后附原生代码。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
-      "sha256": "c8ae6ca2d075aa81d97c22e94e089430c000f7526483dd21d36111a40d7658a4"
+      "evidence": "中文扫描页按宽 1680 像素定位，第 224 物理页纵向区间 [968, 1284)，已核对 work/regions.json 中的页码、节名和纵向位置。按 p0224-figure-0968-1284.png 重绘为 zh-p0224.svg，图后附原生代码。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。修订后的图件与成品同路径文件逐字节一致。",
+      "sha256": "deace1b8fc44250d4990149e693be68225fd561e0255d8fad6cba9174fd9cd9c",
+      "previous_asset_sha256": "c8ae6ca2d075aa81d97c22e94e089430c000f7526483dd21d36111a40d7658a4"
     },
     {
       "id": "fig-zh-item-40-zh-p0225",
@@ -509,8 +597,9 @@
       "fragment": "fig-zh-item-40-zh-p0225",
       "kind": "svg",
       "asset": "figures/effective-cpp/zh/zh-p0225.svg",
-      "evidence": "中文扫描页按宽 1680 像素定位，第 225 物理页纵向区间 [264, 572)，已核对 work/regions.json 中的页码、节名和纵向位置。按 p0225-figure-0264-0572.png 重绘为 zh-p0225.svg，图后附原生代码。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
-      "sha256": "985860380d5f3a20ff41fedab16707f1c665c25f439eb71768247063d3910c94"
+      "evidence": "中文扫描页按宽 1680 像素定位，第 225 物理页纵向区间 [264, 572)，已核对 work/regions.json 中的页码、节名和纵向位置。按 p0225-figure-0264-0572.png 重绘为 zh-p0225.svg，图后附原生代码。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。修订后的图件与成品同路径文件逐字节一致。",
+      "sha256": "7209269e02fa82562aaf8904a26f60cceafc92bbd8d8674f406e144250a6b0ac",
+      "previous_asset_sha256": "985860380d5f3a20ff41fedab16707f1c665c25f439eb71768247063d3910c94"
     },
     {
       "id": "fig-zh-item-40-zh-p0229",
@@ -518,8 +607,22 @@
       "fragment": "fig-zh-item-40-zh-p0229",
       "kind": "svg",
       "asset": "figures/effective-cpp/zh/zh-p0229.svg",
-      "evidence": "中文扫描页按宽 1680 像素定位，第 229 物理页纵向区间 [730, 1002)，已核对 work/regions.json 中的页码、节名和纵向位置。按 p0229-figure-0730-1002.png 重绘为 zh-p0229.svg。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
-      "sha256": "4bd219dbd0eff192be8a6b7def53e17a49639975c8a7e7fc37e404807ba0d2c6"
+      "evidence": "中文扫描页按宽 1680 像素定位，第 229 物理页纵向区间 [730, 1002)，已核对 work/regions.json 中的页码、节名和纵向位置。按 p0229-figure-0730-1002.png 重绘为 zh-p0229.svg。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。修订后的图件与成品同路径文件逐字节一致。",
+      "sha256": "ee00c310360de04da19b2803537f7071c44973560786cb9dd4d6cb90a06f71be",
+      "previous_asset_sha256": "4bd219dbd0eff192be8a6b7def53e17a49639975c8a7e7fc37e404807ba0d2c6"
+    },
+    {
+      "id": "home-cover",
+      "route": "/",
+      "fragment": "book-cover",
+      "kind": "raster",
+      "asset": "figures/effective-cpp/en/cover.jpeg",
+      "evidence": "首页封面与书前封面引用同一图件。核过文件、锚点与成品摘要。",
+      "sha256": "65a074962bcfa4f632bf24813dae23be490e582cfbe3a0007921a85583712165",
+      "reason": "原版封面保留装帧与原作细节。书名和作者另以文字呈现。"
     }
+  ],
+  "source_notes": [
+    "source_figures.input_asset_sha256 对应转入图件，非整本 PDF 或 EPUB。dispositions.sha256 对应现用图件。更换图件时，previous_asset_sha256 记录修订前副本。"
   ]
 }

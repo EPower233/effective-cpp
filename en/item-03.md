@@ -81,7 +81,7 @@ Such code would be flat-out illegal if `a` and `b` were of a built-in type. One 
 
 There’s nothing particularly new about `const` parameters — they act just like local `const` objects, and you should use both whenever you can. Unless you need to be able to modify a parameter or local object, be sure to declare it `const`. It costs you only the effort to type six characters, and it can save you from annoying errors such as the “I meant to type ‘==’ but I accidently typed ‘=’” mistake we just saw.
 
-const <strong>Member Functions</strong>
+## `const` Member Functions
 
 The purpose of `const` on member functions is to identify which member functions may be invoked on `const` objects. Such member functions are important for two reasons. First, they make the interface of a class easier to understand. It’s important to know which functions may modify an object and which may not. Second, they make it possible to work with `const` objects. That’s a critical aspect of writing efficient code, because, as [Item 20](./item-20.md) explains, one of the fundamental ways to improve a C++ program’s performance is to pass objects by reference-to-`const`. That technique is viable only if there are `const` member functions with which to manipulate the resulting `const`-qualified objects.
 
@@ -236,7 +236,7 @@ std::size_t CTextBlock::length() const
 }
 ```
 
-<strong>Avoiding Duplication in</strong> const <strong>and Non-</strong>const <strong>Member Functions</strong>
+## Avoiding Duplication in `const` and Non-`const` Member Functions
 
 `mutable` is a nice solution to the bitwise-constness-is-not-what-I-had-in-mind problem, but it doesn’t solve all `const`-related difficulties. For example, suppose that `operator[]` in `TextBlock` (and `CTextBlock`) not only returned a reference to the appropriate character, it also performed bounds checking, logged access information, maybe even did data integrity validation. Putting all this in both the `const` and the non-`const operator[]` functions (and not fretting that we now have implicitly inline functions of nontrivial length — see [Item 30](./item-30.md)) yields this kind of monstrosity:
 

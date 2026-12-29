@@ -107,7 +107,7 @@ C++ 有着十分固定的“成员初始化次序”。是的，次序总是相�
 
 让我们一点一点地探钻这一长串词组。
 
-所谓 `static` 对象，其寿命从被构造出来直到程序结束为止，因此 `stack` 和 heap-based 对象都被排除。这种对象包括 global 对象、定义于 `namespace` 作用域内的对象、在 classes 内、在函数内、以及在 file 作用域内被声明为 `static` 的对象。函数内的 `static` 对象称为 local `static` 对象（因为它们对函数而言是 local），其他 `static` 对象称为 non-local `static` 对象。程序结束时 `static` 对象会被自动销毁，也就是它们的析构函数会在 `main`（)结束时被自动调用。
+所谓 `static` 对象，其寿命从被构造出来直到程序结束为止，因此 `stack` 和 heap-based 对象都被排除。这种对象包括 global 对象、定义于 `namespace` 作用域内的对象、在 classes 内、在函数内、以及在 file 作用域内被声明为 `static` 的对象。函数内的 `static` 对象称为 local `static` 对象（因为它们对函数而言是 local），其他 `static` 对象称为 non-local `static` 对象。程序结束时 `static` 对象会被自动销毁，也就是它们的析构函数会在 `main()`结束时被自动调用。
 
 所谓编译单元（translation unit）是指产出单一目标文件（single object file）的那些源码。基本上它是单一源码文件加上其所含入的头文件（#include files）。
 
@@ -146,7 +146,7 @@ Directory::Directory( params )
 }
 ```
 
-）进一步假设，这些客户决定创建一个 `Directory` 对象，用来放置临时文件：
+进一步假设，这些客户决定创建一个 `Directory` 对象，用来放置临时文件：
 
 ```cpp
 Directory tempDir( params );  // 为临时文件而做出的目录
@@ -187,7 +187,7 @@ Directory& tempDir()                  // 这个函数用来替换 tempDir 对象
 }
 ```
 
-这么修改之后，这个系统程序的客户完全像以前一样地用它，唯一不同的是他们现在使用 `tfs`（)和 `tempDir`（）而不再是 `tfs` 和 `tempDir`。也就是说他们使用函数返回的“指向 `static` 对象”的 references，而不再使用 `static` 对象自身。
+这么修改之后，这个系统程序的客户完全像以前一样地用它，唯一不同的是他们现在使用 `tfs()` 和 `tempDir()`而不再是 `tfs` 和 `tempDir`。也就是说他们使用函数返回的“指向 `static` 对象”的 references，而不再使用 `static` 对象自身。
 
 这种结构下的 reference-returning 函数往往十分单纯：第一行定义并初始化一个 local `static` 对象，第二行返回它。这样的单纯性使它们成为绝佳的 inlining 候选人，尤其如果它们被频繁调用的话（见[条款 30](./item-30.md)）。但是从另一个角度看，这些函数“内含 `static` 对象”的事实使它们在多线程系统中带有不确定性。再说一次，任何一种 non-const `static` 对象，不论它是 local 或 non-local，在多线程环境下“等待某事发生”都会有麻烦。处理这个麻烦的一种做法是：在程序的单线程启动阶段（single-threaded startup portion）手工调用所有 reference-returning 函数，这可消除与初始化有关的“竞速形势（race conditions）”。
 

@@ -4,12 +4,10 @@
 @media (prefers-color-scheme: dark) {
   path[fill="#000000"] { fill: #e4edf6; }
   path[fill="#ff0000"] { fill: #ff998e; }
-  rect[fill="white"] { fill: #1b1e24; }
   text[fill="#000000"] { fill: #e4edf6; }
   text[fill="#ff0000"] { fill: #ff998e; }
 }
 </style>
-  <rect x="285" y="85" width="141" height="104" fill="white" />
   <path d="M332.760 163.898h46.200v0.480h-46.200Z" fill="#000000" fill-rule="nonzero" />
   <path d="M378.480 164.138h0.480v18.240h-0.480Z" fill="#000000" fill-rule="nonzero" />
   <path d="M332.520 181.898h46.200v0.480h-46.200Z" fill="#000000" fill-rule="nonzero" />

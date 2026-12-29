@@ -49,7 +49,7 @@ void doProcessing(T& w)
 }
 ```
 
-## 现在我们怎么说 `doProcessing` 内的 w 呢？
+<span id="现在我们怎么说-doprocessing-内的-w-呢"></span>现在我们怎么说 `doProcessing` 内的 w 呢？
 
 - w 必须支持哪一种接口，系由 `template` 中执行于 w 身上的操作来决定。本例看来 w 的类型 T 好像必须支持 `size`,`normalize` 和 `swap` 成员函数、copy 构造函数（用以建立 `temp`）、不等比较（inequality comparison，用来比较 `someNastyWidget`）。我们很快会看到这并非完全正确，但对目前而言足够真实。重要的是，这一组表达式（对此 `template` 而言必须有效编译）便是 T 必须支持的一组隐式接口（*implicit interface*）。
 

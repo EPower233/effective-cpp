@@ -3,11 +3,9 @@
   <title>InputFile 和 OutputFile 分别从 File 继承，IOFile 继承二者</title><style id="meyers-dark">
 @media (prefers-color-scheme: dark) {
   path[fill="#000000"] { fill: #e4edf6; }
-  rect[fill="white"] { fill: #1b1e24; }
   text[fill="#000000"] { fill: #e4edf6; }
 }
 </style>
-  <rect x="285" y="324" width="141" height="103" fill="white" />
   <path d="M332.760 402.458h46.200v0.480h-46.200Z" fill="#000000" fill-rule="nonzero" />
   <path d="M378.480 402.698h0.480v18.240h-0.480Z" fill="#000000" fill-rule="nonzero" />
   <path d="M332.520 420.458h46.200v0.480h-46.200Z" fill="#000000" fill-rule="nonzero" />

@@ -17,7 +17,7 @@ public:
 
 这的确是再明白不过的设计，但是从某个角度说却反而成了它的弱点。由于这个设计如此明显，你可能因此没有认真考虑其他替代方案。为了帮助你跳脱面向对象设计路上的常轨，让我们考虑其他一些解法。
 
-藉由 Non-Virtual Interface 手法实现 Template Method 模式
+## 藉由 Non-Virtual Interface 手法实现 Template Method 模式
 
 我们将从一个有趣的思想流派开始，这个流派主张 `virtual` 函数应该几乎总是 `private`。这个流派的拥护者建议，较好的设计是保留 `healthValue` 为 `public` 成员函数，但让它成为 non-virtual，并调用一个 `private` `virtual` 函数（例如 `doHealthValue`）进行实际工作：
 
@@ -58,7 +58,7 @@ NVI 手法的一个优点隐身在上述代码注释“做一些事前工作”�
 
 在 NVI 手法下其实没有必要让 `virtual` 函数一定得是 `private`。某些 `class` 继承体系要求 derived `class` 在 `virtual` 函数的实现内必须调用其 base `class` 的对应兄弟（例如 p.120 的程序），而为了让这样的调用合法，`virtual` 函数必须是 `protected`，不能是 `private`。有时候 `virtual` 函数甚至一定得是 `public`（例如具备多态性质的 base classes 的析构函数一见[条款 7](./item-07.md)），这么一来就不能实施 NVI 手法了。
 
-藉由 Function Pointers 实现 Strategy 模式
+## 藉由 Function Pointers 实现 Strategy 模式
 
 NVI 手法对 `public` `virtual` 函数而言是一个有趣的替代方案，但从某种设计角度观之，它只比窗饰花样更强一些而已。毕竟我们还是使用 `virtual` 函数来计算每个人物的健康指数。另一个更戏剧性的设计主张“人物健康指数的计算与人物类型无关”，这样的计算完全不需要“人物”这个成分。例如我们可能会要求每个人物的构造函数接受一个指针，指向一个健康计算函数，而我们可以调用该函数进行实际计算：
 

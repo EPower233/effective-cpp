@@ -84,7 +84,7 @@ int main()
 }
 ```
 
-）这当然也是合法的 C++ 代码，所以你也可以自己玩玩“将对象实现细目隐藏于一个指针背后”的游戏。针对 `Person` 我们可以这样做：把 `Person` 分割为两个 classes，一个只提供接口，另一个负责实现该接口。如果负责实现的那个所谓 implementation `class` 取名为 `PersonImpl`，`Person` 将定义如下：
+这当然也是合法的 C++ 代码，所以你也可以自己玩玩“将对象实现细目隐藏于一个指针背后”的游戏。针对 `Person` 我们可以这样做：把 `Person` 分割为两个 classes，一个只提供接口，另一个负责实现该接口。如果负责实现的那个所谓 implementation `class` 取名为 `PersonImpl`，`Person` 将定义如下：
 
 ```cpp
 #include <string>                          // 标准程序库组件不该被前置声明。

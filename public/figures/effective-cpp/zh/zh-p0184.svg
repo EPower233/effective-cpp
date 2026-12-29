@@ -3,11 +3,9 @@
   <title>Square 是否应公开继承 Rectangle？</title><style id="meyers-dark">
 @media (prefers-color-scheme: dark) {
   path[fill="#000000"] { fill: #e4edf6; }
-  rect[fill="white"] { fill: #1b1e24; }
   text[fill="#000000"] { fill: #e4edf6; }
 }
 </style>
-  <rect x="220" y="500" width="77" height="72" fill="white" />
   <path d="M258.480 536.018L255.180 536.018L255.240 535.718L258.240 525.338L258.480 524.498L258.720 525.338L261.660 535.718L261.720 536.018L261.420 536.018L261.180 535.838L258.240 525.458L258.720 525.338L258.720 525.458L255.720 535.838L255.240 535.718L255.480 535.538L258.480 535.538" fill="#000000" fill-rule="nonzero" />
   <path d="M258.480 535.538h2.940v0.480h-2.940Z" fill="#000000" fill-rule="nonzero" />
   <path d="M258.240 535.778h0.480v0.240h-0.480Z" fill="#000000" fill-rule="nonzero" />

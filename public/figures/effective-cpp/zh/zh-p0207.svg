@@ -3,11 +3,9 @@
   <title>GameCharacter 与 HealthCalcFunc 的策略模式类图</title><style id="meyers-dark">
 @media (prefers-color-scheme: dark) {
   path[fill="#000000"] { fill: #e4edf6; }
-  rect[fill="white"] { fill: #1b1e24; }
   text[fill="#000000"] { fill: #e4edf6; }
 }
 </style>
-  <rect x="85" y="131" width="338" height="124" fill="white" />
   <path d="M178.920 166.778L175.620 166.778L175.680 166.478L178.680 156.098L178.920 155.258L179.160 156.098L182.100 166.478L182.160 166.778L181.860 166.778L181.620 166.598L178.680 156.218L179.160 156.098L179.160 156.218L176.160 166.598L175.680 166.478L175.920 166.298L178.920 166.298" fill="#000000" fill-rule="nonzero" />
   <path d="M178.920 166.298h2.940v0.480h-2.940Z" fill="#000000" fill-rule="nonzero" />
   <path d="M178.680 166.538h0.480v0.240h-0.480Z" fill="#000000" fill-rule="nonzero" />

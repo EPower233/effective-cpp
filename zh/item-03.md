@@ -104,7 +104,7 @@ const TextBlock ctb("World");
 std::cout << ctb[0];  // 调用constTextBlock::operator[]
 ```
 
-附带一提，真实程序中 `const` 对象大多用于 passedbypointer-to-const 或 passed by reference-to-const 的传递结果。上述的 `ctb` 例子太过造作，下面这个比较真实：
+附带一提，真实程序中 `const` 对象大多用于 passed by pointer-to-const 或 passed by reference-to-const 的传递结果。上述的 `ctb` 例子太过造作，下面这个比较真实：
 
 ```cpp
 void print(const TextBlock& ctb)  // 此函数中ctb是const
@@ -114,12 +114,12 @@ void print(const TextBlock& ctb)  // 此函数中ctb是const
 }
 ```
 
-）只要重载 `operator`&#91;&#93;并对不同的版本给予不同的返回类型，就可以令 `const` 和 non-const TextBlocks 获得不同的处理：
+只要重载 `operator`&#91;&#93;并对不同的版本给予不同的返回类型，就可以令 `const` 和 non-const TextBlocks 获得不同的处理：
 
 ```cpp
 std::cout << tb[0];   // 没问题—读一个non-constTextBlock
 
-tb[0] = 'x';          // 没问题—写-个non-constTextBlock
+tb[0] = 'x';          // 没问题—写一个non-constTextBlock
 
 std::cout << ctb[0];  // 没问题一读一个constTextBlock
 
@@ -222,7 +222,7 @@ std::size_t CTextBlock::length() const
 }
 ```
 
-在 `const` 和 non-const 成员函数中避免重复
+## 在 `const` 和 non-const 成员函数中避免重复
 
 对于“bitwise-constness 非我所欲”的问题，`mutable` 是个解决办法，但它不能解决所有的 `const` 相关难题。举个例子，假设 `TextBlock`（和 `CTextBlock`）内的 `operator`&#91;&#93;不单只是返回一个 reference 指向某字符，也执行边界检验（bounds checking）、志记访问信息（loggedaccessinfo.）、甚至可能进行数据完善性检验。把所有这些同时放进 `const` 和 non-const `operator[]`中，导致这样的怪物（暂且不管那将会成为一个“长度颇为可议”的隐喻式 `inline` 函数一—见[条款 30](./item-30.md)）：
 
@@ -304,6 +304,6 @@ public:
 
 - 将某些东西声明为 `const` 可帮助编译器侦测出错误用法。`const` 可被施加于任何作用域内的对象、函数参数、函数返回类型、成员函数本体。
 
-- 编译器强制实施 bitwise constness，但你编写程序时应该使用“概念上的常量性”(conceptual constness）。
+- 编译器强制实施 bitwise constness，但你编写程序时应该使用“概念上的常量性”（conceptual constness）。
 
 - 当 `const` 和 non-const 成员函数有着实质等价的实现时，令 non-const 版本调用 `const` 版本可避免代码重复。
