@@ -22,7 +22,7 @@ const double AspectRatio = 1.653;  // 大写名称通常用于宏，
 当我们以常量替换 #defines，有两种特殊情况值得说说。第一是定义常量指针（constant pointers）。由于常量定义式通常被放在头文件内（以便被不同的源码含入），因此有必要将指针（而不只是指针所指之物）声明为 `const`。例如若要在头文件内定义一个常量的（不变的）`char`&#42;-based 字符串，你必须写 `const` 两次：
 
 ```cpp
-const char * const authorName = "Scott Meyers";
+const char* const authorName = "Scott Meyers";
 ```
 
 关于 `const` 的意义和使用（特别是当它与指针结合时），[条款 3](./item-03.md) 有完整的讨论。这里值得先提醒你的是，`string` 对象通常比其前辈 `char`&#42;-based 合宜，所以上述的 `authorName` 往往定义成这样更好些：
@@ -36,8 +36,8 @@ const std::string authorName("Scott Meyers");
 ```cpp
 class GamePlayer {
 private:
-  static const int NumTurns = 5;  // 常量声明式
-  int scores[NumTurns];           // 使用该常量
+  static const int NumTurns = 5;      // 常量声明式
+  int              scores[NumTurns];  // 使用该常量
   ...
 };
 ```
@@ -58,14 +58,13 @@ const int GamePlayer::NumTurns;  // NumTurns的定义;
 ```cpp
 class CostEstimate {
 private:
-
-  static const double FudgeFactor;   // staticclass常量声明
-                                     // 位于头文件内
+  static const double FudgeFactor;  // staticclass常量声明
+                                    // 位于头文件内
   ...
 };
 
-const double                         // staticclass常量定义
-  CostEstimate::FudgeFactor = 1.35;  // 位于实现文件内
+const double                           // staticclass常量定义
+    CostEstimate::FudgeFactor = 1.35;  // 位于实现文件内
 ```
 
 这几乎是你在任何时候唯一需要做的事。唯一例外是当你在 `class` 编译期间需要一个 `class` 常量值，例如在上述的 `GamePlayer`::scores 的数组声明式中（是的，编译器坚持必须在编译期间知道数组的大小）。这时候万一你的编译器（错误地）不允许“`static` 整数型 `class` 常量”完成“in `class` 初值设定”，可改用所谓的"the `enum` hack”补偿做法。其理论基础是：“一个属于枚举类型（enumerated type）的数值可权充 ints 被使用”，于是 `GamePlayer` 可定义如下：
@@ -76,10 +75,9 @@ private:
   enum { NumTurns = 5 };  // "theenum hack"—令NumTurns
                           // 成为5的一个记号名称
 
-  int scores[NumTurns];   // 这就没问题了.
+  int scores[NumTurns];  // 这就没问题了.
 
   ...
-
 };
 ```
 
@@ -101,8 +99,8 @@ private:
 ```cpp
 int a = 5, b = 0;
 
-CALL_WITH_MAX(++a, b);     // a被累加二次
-CALL_WITH_MAX(++a, b+10);  // a被累加一次
+CALL_WITH_MAX(++a, b);       // a被累加二次
+CALL_WITH_MAX(++a, b + 10);  // a被累加一次
 ```
 
 在这里，调用 f 之前，a 的递增次数竟然取决于“它被拿来和谁比较”！
@@ -110,11 +108,11 @@ CALL_WITH_MAX(++a, b+10);  // a被累加一次
 幸运的是你不需要对这种无聊事情提供温床。你可以获得宏带来的效率以及一般函数的所有可预料行为和类型安全性（type safety）—只要你写出 `template` `inline` 函数（见[条款 30](./item-30.md)）：
 
 ```cpp
-template<typename T>                             // 由于我们不知道
+template <typename T>                            // 由于我们不知道
 inline void callWithMax(const T& a, const T& b)  // T是什么，所以采用
                                                  // pass by reference-to-const.
 {
-  f(a > b ? a : b);                              // 见条款20.
+  f(a > b ? a : b);  // 见条款20.
 }
 ```
 

@@ -3,7 +3,9 @@
 Real estate agents sell houses, and a software system supporting such agents would naturally have a class representing homes for sale:
 
 ```cpp
-class HomeForSale { ... };
+class HomeForSale {
+  ...
+};
 ```
 
 As every real estate agent will be quick to point out, every property is unique — no two are exactly alike. That being the case, the idea of making a <em>copy</em> of a `HomeForSale` object makes little sense. How can you copy something that’s inherently unique? You’d thus like attempts to copy `HomeForSale` objects to not compile:
@@ -12,11 +14,11 @@ As every real estate agent will be quick to point out, every property is unique 
 HomeForSale h1;
 HomeForSale h2;
 
-HomeForSale h3(h1);                // attempt to copy h1 — should
-                                   // not compile!
+HomeForSale h3(h1);  // attempt to copy h1 — should
+                     // not compile!
 
-h1 = h2;                           // attempt to copy h2 — should
-                                   // not compile!
+h1 = h2;  // attempt to copy h2 — should
+          // not compile!
 ```
 
 Alas, preventing such compilation isn’t completely straightforward. Usually, if you don’t want a class to support a particular kind of functionality, you simply don’t declare the function that would provide it. This strategy doesn’t work for the copy constructor and copy assignment operator, because, as [Item 5](./item-05.md) points out, if you don’t declare them and somebody tries to call them, compilers declare them for you.
@@ -36,7 +38,7 @@ public:
 
 private:
   ...
-  HomeForSale(const HomeForSale&);             // declarations only
+  HomeForSale(const HomeForSale&);  // declarations only
   HomeForSale& operator=(const HomeForSale&);
 };
 ```
@@ -49,12 +51,12 @@ It’s possible to move the link-time error up to compile time (always a good th
 
 ```cpp
 class Uncopyable {
-protected:                                  // allow construction
-  Uncopyable() {}                           // and destruction of
-  ~Uncopyable() {}                          // derived objects...
+protected:          // allow construction
+  Uncopyable() {}   // and destruction of
+  ~Uncopyable() {}  // derived objects...
 
 private:
-  Uncopyable(const Uncopyable&);            // ...but prevent copying
+  Uncopyable(const Uncopyable&);  // ...but prevent copying
   Uncopyable& operator=(const Uncopyable&);
 };
 ```
@@ -62,9 +64,9 @@ private:
 To keep `HomeForSale` objects from being copied, all we have to do now is inherit from `Uncopyable`:
 
 ```cpp
-class HomeForSale: private Uncopyable {        // class no longer
-  ...                                          // declares copy ctor or
-};                                             // copy assign. operator
+class HomeForSale : private Uncopyable {  // class no longer
+  ...                                     // declares copy ctor or
+};  // copy assign. operator
 ```
 
 This works, because compilers will try to generate a copy constructor and a copy assignment operator if anybody — even a member or friend function — tries to copy a `HomeForSale` object. As [Item 12](./item-12.md) explains, the compiler-generated versions of these functions will try to call their base class counterparts, and those calls will be rejected, because the copying operations are private in the base class.

@@ -52,23 +52,23 @@ std::list<int>::iterator iter;
 
 ...
 
-advance(iter, 10);                   // move iter 10 elements forward;
-                                     // won't compile with above impl.
+advance(iter, 10);  // move iter 10 elements forward;
+                    // won't compile with above impl.
 ```
 
 Consider the version of `advance` that will be generated for the above call. After substituting `iter`’s and `10`’s types for the template parameters `IterT` and `DistT`, we get this:
 
 ```cpp
-void advance(std::list<int>::iterator& iter, int d)
-{
-  if (typeid(std::iterator_traits<std::list<int>::iterator>::iterator_category) ==
-    typeid(std::random_access_iterator_tag)) {
-
-    iter += d;                                // error! won't compile
-  }
-  else {
-    if (d >= 0) { while (d--) ++iter; }
-    else { while (d++) --iter; }
+void advance(std::list<int>::iterator& iter, int d) {
+  if (typeid(std::iterator_traits<std::list<int>::iterator>::iterator_category)
+      == typeid(std::random_access_iterator_tag)) {
+    iter += d;  // error! won't compile
+  } else {
+    if (d >= 0) {
+      while (d--) ++iter;
+    } else {
+      while (d++) --iter;
+    }
   }
 }
 ```
@@ -82,18 +82,16 @@ For another glimpse into how things work in TMP, let’s look at loops. TMP has 
 The “hello world” program of TMP is computing a factorial during compilation. It’s not a very exciting program, but then again, neither is “hello world,” yet both are helpful as language introductions. TMP factorial computation demonstrates looping through recursive template instantiation. It also demonstrates one way in which variables are created and used in TMP. Look:
 
 ```cpp
-template<unsigned n>                  // general case: the value of
-struct Factorial {                    // Factorial<n> is n times the value
-                                      // of Factorial<n-1>
+template <unsigned n>  // general case: the value of
+struct Factorial {     // Factorial<n> is n times the value
+                       // of Factorial<n-1>
 
-  enum { value = n * Factorial<n-1>::value };
-
+  enum { value = n * Factorial<n - 1>::value };
 };
 
-template<>                            // special case: the value of
-struct Factorial<0> {                 // Factorial<0> is 1
+template <>            // special case: the value of
+struct Factorial<0> {  // Factorial<0> is 1
   enum { value = 1 };
-
 };
 ```
 
@@ -106,10 +104,9 @@ Each instantiation of the `Factorial` template is a struct, and each struct uses
 You could use `Factorial` like this:
 
 ```cpp
-int main()
-{
-  std::cout << Factorial<5>::value;              // prints 120
-  std::cout << Factorial<10>::value;             // prints 3628800
+int main() {
+  std::cout << Factorial<5>::value;   // prints 120
+  std::cout << Factorial<10>::value;  // prints 3628800
 }
 ```
 
@@ -122,12 +119,12 @@ Of course, `Factorial` demonstrates the utility of TMP about as well as “hello
 - <strong>Optimizing matrix operations</strong>. [Item 21](./item-21.md) explains that some functions, including `operator*`, must return new objects, and [Item 44](./item-44.md) introduces the `SquareMatrix` class, so consider the following code:
 
 ```cpp
-  typedef SquareMatrix<double, 10000> BigMatrix;
+typedef SquareMatrix<double, 10000> BigMatrix;
 
-  BigMatrix m1, m2, m3, m4, m5;                 // create matrices and
-  ...                                           // give them values
+BigMatrix m1, m2, m3, m4, m5;  // create matrices and
+...                            // give them values
 
-  BigMatrix result = m1 * m2 * m3 * m4 * m5;    // compute their product
+BigMatrix result = m1 * m2 * m3 * m4 * m5;  // compute their product
 ```
 
 Calculating `result` in the “normal” way calls for the creation of four temporary matrices, one for the result of each call to `operator*`. Furthermore, the independent multiplications generate a sequence of four loops over the matrix elements. Using an advanced template technology related to TMP called <em>expression templates</em>, it’s possible to eliminate the temporaries and merge the loops, all without changing the syntax of the client code above. The resulting software uses less memory and runs dramatically faster.

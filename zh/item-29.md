@@ -14,25 +14,24 @@ public:
   ...
 
 private:
-   Mutex mutex;                                 // 互斥器
+  Mutex mutex;  // 互斥器
 
-  Image *bgImage;                               // 目前的背景图像
-  int imageChanges;                             // 背景图像被改变的次数
+  Image* bgImage;       // 目前的背景图像
+  int    imageChanges;  // 背景图像被改变的次数
 };
 ```
 
 下面是 `PrettyMenu` 的 `changeBackground` 函数的一个可能实现：
 
 ```cpp
-void PrettyMenu::changeBackground(std::istream& imgSrc)
-{
-  lock(&mutex);                 // 取得互斥器（见条款14）
+void PrettyMenu::changeBackground(std::istream& imgSrc) {
+  lock(&mutex);  // 取得互斥器（见条款14）
 
   delete bgImage;               // 摆脱旧的背景图像
   ++imageChanges;               // 修改图像变更次数
   bgImage = new Image(imgSrc);  // 安装新的背景图像
 
-  unlock(&mutex);               // 释放互斥器
+  unlock(&mutex);  // 释放互斥器
 }
 ```
 
@@ -43,8 +42,7 @@ void PrettyMenu::changeBackground(std::istream& imgSrc)
 不泄漏任何资源。上述代码没有做到这一点，因为一旦“`new` `Image`（`imgSrc`）”导致异常，对 `unlock` 的调用就绝不会执行，于是互斥器就永远被把持住了。1 不允许数据败坏。如果"`new` `Image`（`imgSrc`)”抛出异常，`bgImage` 就是指向一个已被删除的对象，`imageChanges` 也已被累加，而其实并没有新的图像被成功安装起来。（但从另一个角度说，旧图像已被消除，所以你可能会争辩说图像还是“改变了”）。解决资源泄漏的问题很容易，因为[条款 13](./item-13.md) 讨论过如何以对象管理资源，而[条款 14](./item-14.md) 也导入了 `Lock` `class` 作为一种“确保互斥器被及时释放”的方法：
 
 ```cpp
-void PrettyMenu::changeBackground(std::istream& imgSrc)
-{
+void PrettyMenu::changeBackground(std::istream& imgSrc) {
   Lock ml(&mutex);  // 来自条款14：获得互斥器并确保它稍后被释放
   delete bgImage;
   ++imageChanges;
@@ -69,8 +67,8 @@ void PrettyMenu::changeBackground(std::istream& imgSrc)
 如果我们假设，函数带着“空白的异常明细”（empty `exception` specification）者必为 `nothrow` 函数，似乎合情合理，其实不尽然。举个例子，考虑以下函数：
 
 ```cpp
-  int doSomething() throw();  // 注意“空白的异常明细”
-                              // （emptyexceptionspec)
+int doSomething() throw();  // 注意“空白的异常明细”
+                            // （emptyexceptionspec)
 ```
 
 这并不是说 `doSomething` 绝不会抛出异常，而是说如果 `doSomething` 抛出异常，将是严重错误，会有你意想不到的函数被调用 1。实际上 `doSomething` 也许完全没有提供任何异常保证。函数的声明式（包括其异常明细一如果有的话）并不能够告诉你是否它是正确的、可移植的或高效的，也不能够告诉你它是否提供任何异常安全性保证。所有那些性质都由函数的实现决定，无关乎声明。
@@ -94,8 +92,7 @@ class PrettyMenu {
   ...
 };
 
-void PrettyMenu::changeBackground(std::istream& imgSrc)
-{
+void PrettyMenu::changeBackground(std::istream& imgSrc) {
   Lock ml(&mutex);
 
   bgImage.reset(new Image(imgSrc));  // 以"newImage"的执行结果
@@ -113,33 +110,30 @@ void PrettyMenu::changeBackground(std::istream& imgSrc)
 实现上通常是将所有“隶属对象的数据”从原对象放进另一个对象内，然后赋予原对象一个指针，指向那个所谓的实现对象（implementation object，即副本）。这种手法常被称为 pimpl idiom，[条款 31](./item-31.md) 详细描述了它。对 `PrettyMenu` 而言，典型写法如下：
 
 ```cpp
-struct PMImpl {                            // PMIrmpl ="PrettyMenu Impl";
-  std::tr1::shared_ptr<Image> bgImage;     // 稍后说明为什么它是个struct
-  int imageChanges;
+struct PMImpl {                         // PMIrmpl ="PrettyMenu Impl";
+  std::tr1::shared_ptr<Image> bgImage;  // 稍后说明为什么它是个struct
+  int                         imageChanges;
 };
 
 class PrettyMenu {
   ...
 
 private:
-  Mutex mutex;
+  Mutex                        mutex;
   std::tr1::shared_ptr<PMImpl> pImpl;
 };
 
-void PrettyMenu::changeBackground(std::istream& imgSrc)
-{
-  using std::swap;                         // 见条款25
+void PrettyMenu::changeBackground(std::istream& imgSrc) {
+  using std::swap;  // 见条款25
 
-  Lock ml(&mutex);                         // 获得mutex的副本数据
+  Lock ml(&mutex);  // 获得mutex的副本数据
 
-  std::tr1::shared_ptr<PMImpl>
-    pNew(new PMImpl(*pImpl));
+  std::tr1::shared_ptr<PMImpl> pNew(new PMImpl(*pImpl));
 
   pNew->bgImage.reset(new Image(imgSrc));  // 修改副本
   ++pNew->imageChanges;
 
-  swap(pImpl, pNew);                       // 置换（swap）数据，释放mutex
-
+  swap(pImpl, pNew);  // 置换（swap）数据，释放mutex
 }
 ```
 
@@ -153,7 +147,7 @@ void someFunc()  // 对local状态做一份副本
   ...
   f1();
   f2();
-  ...            // 将修改后的状态置换过来
+  ...  // 将修改后的状态置换过来
 }
 ```
 

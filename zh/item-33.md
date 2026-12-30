@@ -7,11 +7,10 @@ Avoid hiding inherited names.
 这个题材和继承其实无关，而是和作用域（scopes）有关。我们都知道在诸如这般的代码中：
 
 ```cpp
-int x;            // global变量
+int x;  // global变量
 
-void someFunc()
-{
-  double x;       // local变量
+void someFunc() {
+  double x;  // local变量
 
   std::cin >> x;  // 读一个新值赋予local变量x
 }
@@ -43,14 +42,14 @@ private:
 public:
   virtual void mf1() = 0;
   virtual void mf2();
-  void mf3();
+  void         mf3();
   ...
 };
 
-class Derived: public Base {
+class Derived : public Base {
 public:
   virtual void mf1();
-  void mf4();
+  void         mf4();
   ...
 };
 ```
@@ -60,8 +59,7 @@ public:
 假设 derived `class` 内的 `mf4` 的实现码部分像这样：
 
 ```cpp
-void Derived::mf4()
-{
+void Derived::mf4() {
   ...
   mf2();
   ...
@@ -96,11 +94,11 @@ public:
   ...
 };
 
-class Derived: public Base {
+class Derived : public Base {
 public:
   virtual void mf1();
-  void mf3();
-  void mf4();
+  void         mf3();
+  void         mf4();
   ...
 };
 ```
@@ -109,7 +107,7 @@ public:
 
 ```cpp
 Derived d;
-int x;
+int     x;
 
 ...
 
@@ -149,14 +147,14 @@ public:
   ...
 };
 
-class Derived: public Base {
+class Derived : public Base {
 public:
-  using Base::mf1;      // 让 Base class 内名为 mf1 和 mf3 的所有东西
-  using Base::mf3;      // 在 Derived 作用域内都可见（并且 public）
+  using Base::mf1;  // 让 Base class 内名为 mf1 和 mf3 的所有东西
+  using Base::mf3;  // 在 Derived 作用域内都可见（并且 public）
 
   virtual void mf1();
-  void mf3();
-  void mf4();
+  void         mf3();
+  void         mf4();
   ...
 };
 ```
@@ -165,7 +163,7 @@ public:
 
 ```cpp
 Derived d;
-int x;
+int     x;
 
 ...
 
@@ -186,21 +184,23 @@ class Base {
 public:
   virtual void mf1() = 0;
   virtual void mf1(int);
-  ...                      // 与前同
+  ...  // 与前同
 };
 
-class Derived: private Base {
+class Derived : private Base {
 public:
-  virtual void mf1()       // 转交函数（forwarding function）；
-  { Base::mf1(); }         // 暗自成为 inline（见条款 30）
+  virtual void mf1()  // 转交函数（forwarding function）；
+  {
+    Base::mf1();
+  }  // 暗自成为 inline（见条款 30）
   ...
 };
 
 ...
 Derived d;
-int x;
-d.mf1();                   // 很好，调用的是 Derived::mf1
-d.mf1(x);                  // 错误！Base::mf1() 被遮掩了
+int     x;
+d.mf1();   // 很好，调用的是 Derived::mf1
+d.mf1(x);  // 错误！Base::mf1() 被遮掩了
 ```
 
 `inline` 转交函数（forwarding `function`）的另一个用途是为那些不支持 `using` 声明式（注：这并非正确行为）的老旧编译器另辟一条新路，将继承而得的名称汇入 derived `class` 作用域内。

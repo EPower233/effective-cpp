@@ -18,14 +18,14 @@ public:
   virtual void draw(ShapeColor color = Red) const = 0;
   ...
 };
-class Rectangle: public Shape {
+class Rectangle : public Shape {
 public:
   // notice the different default parameter value — bad!
   virtual void draw(ShapeColor color = Green) const;
   ...
 };
 
-class Circle: public Shape {
+class Circle : public Shape {
 public:
   virtual void draw(ShapeColor color) const;
   ...
@@ -43,11 +43,11 @@ Graphically, it looks like this:
 Now consider these pointers:
 
 ```cpp
-Shape *ps;                         // static type = Shape*
+Shape* ps;  // static type = Shape*
 
-Shape *pc = new Circle;            // static type = Shape*
+Shape* pc = new Circle;  // static type = Shape*
 
-Shape *pr = new Rectangle;         // static type = Shape*
+Shape* pr = new Rectangle;  // static type = Shape*
 ```
 
 In this example, `ps`, `pc`, and `pr` are all declared to be of type pointer-to-`Shape`, so they all have that as their static type. Notice that it makes absolutely no difference what they’re <em>really</em> pointing to — their static type is `Shape*` regardless.
@@ -57,25 +57,25 @@ An object’s <em>dynamic type</em> is determined by the type of the object to w
 Dynamic types, as their name suggests, can change as a program runs, typically through assignments:
 
 ```cpp
-ps = pc;                          // ps's dynamic type is
-                                  // now Circle*
+ps = pc;  // ps's dynamic type is
+          // now Circle*
 
-ps = pr;                          // ps's dynamic type is
-                                  // now Rectangle*
+ps = pr;  // ps's dynamic type is
+          // now Rectangle*
 ```
 
 Virtual functions are <em>dynamically bound</em>, meaning that the particular function called is determined by the dynamic type of the object through which it’s invoked:
 
 ```cpp
-pc->draw(Shape::Red);             // calls Circle::draw(Shape::Red)
+pc->draw(Shape::Red);  // calls Circle::draw(Shape::Red)
 
-pr->draw(Shape::Red);             // calls Rectangle::draw(Shape::Red)
+pr->draw(Shape::Red);  // calls Rectangle::draw(Shape::Red)
 ```
 
 This is all old hat, I know; you surely understand virtual functions. The twist comes in when you consider virtual functions with default parameter values, because, as I said above, virtual functions are dynamically bound, but default parameters are statically bound. That means you may end up invoking a virtual function defined in a <em>derived class</em> but using a default parameter value from a <em>base class</em>:
 
 ```cpp
-pr->draw();                      // calls Rectangle::draw(Shape::Red)!
+pr->draw();  // calls Rectangle::draw(Shape::Red)!
 ```
 
 In this case, `pr`’s dynamic type is `Rectangle*`, so the `Rectangle` virtual function is called, just as you would expect. In `Rectangle::draw`, the default parameter value is `Green`. Because `pr`’s static type is `Shape*`, however, the default parameter value for this function call is taken from the `Shape` class, not the `Rectangle` class! The result is a call consisting of a strange and almost certainly unanticipated combination of the declarations for `draw` in both the `Shape` and `Rectangle` classes.
@@ -94,7 +94,7 @@ public:
   virtual void draw(ShapeColor color = Red) const = 0;
   ...
 };
-class Rectangle: public Shape {
+class Rectangle : public Shape {
 public:
   virtual void draw(ShapeColor color = Red) const;
   ...
@@ -110,24 +110,24 @@ class Shape {
 public:
   enum ShapeColor { Red, Green, Blue };
 
-  void draw(ShapeColor color = Red) const            // now non-virtual
+  void draw(ShapeColor color = Red) const  // now non-virtual
   {
-    doDraw(color);                                   // calls a virtual
+    doDraw(color);  // calls a virtual
   }
 
   ...
 
 private:
-  virtual void doDraw(ShapeColor color) const = 0;   // the actual work is
-};                                                   // done in this func
+  virtual void doDraw(ShapeColor color) const = 0;  // the actual work is
+};  // done in this func
 
-class Rectangle: public Shape {
+class Rectangle : public Shape {
 public:
   ...
 
 private:
-  virtual void doDraw(ShapeColor color) const;       // note lack of a
-  ...                                                // default param val.
+  virtual void doDraw(ShapeColor color) const;  // note lack of a
+  ...                                           // default param val.
 };
 ```
 

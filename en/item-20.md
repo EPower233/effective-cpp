@@ -5,8 +5,8 @@ By default, C++ passes objects to and from functions by value (a characteristic 
 ```cpp
 class Person {
 public:
-  Person();                         // parameters omitted for simplicity
-  virtual ~Person();                // see Item 7 for why this is virtual
+  Person();           // parameters omitted for simplicity
+  virtual ~Person();  // see Item 7 for why this is virtual
   ...
 
 private:
@@ -14,9 +14,9 @@ private:
   std::string address;
 };
 
-class Student: public Person {
+class Student : public Person {
 public:
-  Student();                        // parameters again omitted
+  Student();  // parameters again omitted
   virtual ~Student();
   ...
 
@@ -29,12 +29,12 @@ private:
 Now consider the following code, in which we call a function, `validateStudent`, that takes a `Student` argument (by value) and returns whether it has been validated:
 
 ```cpp
-bool validateStudent(Student s);           // function taking a Student
-                                           // by value
+bool validateStudent(Student s);  // function taking a Student
+                                  // by value
 
-Student plato;                             // Plato studied under Socrates
+Student plato;  // Plato studied under Socrates
 
-bool platoIsOK = validateStudent(plato);   // call the function
+bool platoIsOK = validateStudent(plato);  // call the function
 ```
 
 What happens when this function is called?
@@ -57,11 +57,11 @@ Passing parameters by reference also avoids the <em>slicing problem</em>. When a
 class Window {
 public:
   ...
-  std::string name() const;             // return name of window
-  virtual void display() const;         // draw window and contents
+  std::string  name() const;     // return name of window
+  virtual void display() const;  // draw window and contents
 };
 
-class WindowWithScrollBars: public Window {
+class WindowWithScrollBars : public Window {
 public:
   ...
   virtual void display() const;
@@ -73,8 +73,8 @@ All `Window` objects have a name, which you can get at through the `name` functi
 Now suppose you’d like to write a function to print out a window’s name and then display the window. Here’s the <em>wrong</em> way to write such a function:
 
 ```cpp
-void printNameAndDisplay(Window w)          // incorrect! parameter
-{                                           // may be sliced!
+void printNameAndDisplay(Window w)  // incorrect! parameter
+{                                   // may be sliced!
   std::cout << w.name();
   w.display();
 }
@@ -93,8 +93,8 @@ The parameter `w` will be constructed — it’s passed by value, remember? — 
 The way around the slicing problem is to pass `w` by reference-to-`const`:
 
 ```cpp
-void printNameAndDisplay(const Window& w)   // fine, parameter won't
-{                                           // be sliced
+void printNameAndDisplay(const Window& w)  // fine, parameter won't
+{                                          // be sliced
   std::cout << w.name();
   w.display();
 }

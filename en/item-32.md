@@ -11,9 +11,13 @@ If you write that class `D` (“Derived”) publicly inherits from class `B` (�
 C++ enforces this interpretation of public inheritance. Consider this example:
 
 ```cpp
-class Person { ... };
+class Person {
+  ...
+};
 
-class Student: public Person { ... };
+class Student : public Person {
+  ...
+};
 ```
 
 We know from everyday experience that every student is a person, but not every person is a student. That is exactly what this hierarchy asserts. We expect that anything that is true of a person — for example, that he or she has a date of birth — is also true of a student. We do not expect that everything that is true of a student — that he or she is enrolled in a particular school, for instance — is true of people in general. The notion of a person is more general than is that of a student; a student is a specialized type of person.
@@ -21,21 +25,21 @@ We know from everyday experience that every student is a person, but not every p
 Within the realm of C++, any function that expects an argument of type `Person` (or pointer-to-`Person` or reference-to-`Person`) will also take a `Student` object (or pointer-to-`Student` or reference-to-`Student`):
 
 ```cpp
-void eat(const Person& p);            // anyone can eat
+void eat(const Person& p);  // anyone can eat
 
-void study(const Student& s);         // only students study
+void study(const Student& s);  // only students study
 
-Person p;                             // p is a Person
-Student s;                            // s is a Student
+Person  p;  // p is a Person
+Student s;  // s is a Student
 
-eat(p);                               // fine, p is a Person
+eat(p);  // fine, p is a Person
 
-eat(s);                               // fine, s is a Student,
-                                      // and a Student is-a Person
+eat(s);  // fine, s is a Student,
+         // and a Student is-a Person
 
-study(s);                             // fine
+study(s);  // fine
 
-study(p);                             // error! p isn't a Student
+study(p);  // error! p isn't a Student
 ```
 
 This is true only for <em>public</em> inheritance. C++ will behave as I’ve described only if `Student` is publicly derived from `Person`. Private inheritance means something entirely different (see [Item 39](./item-39.md)), and protected inheritance is something whose meaning eludes me to this day.
@@ -45,16 +49,14 @@ The equivalence of public inheritance and is-a sounds simple, but sometimes your
 ```cpp
 class Bird {
 public:
-  virtual void fly();                  // birds can fly
+  virtual void fly();  // birds can fly
 
   ...
-
 };
 
-class Penguin: public Bird {           // penguins are birds
+class Penguin : public Bird {  // penguins are birds
 
   ...
-
 };
 ```
 
@@ -64,20 +66,17 @@ In this case, we are the victims of an imprecise language: English. When we say 
 
 ```cpp
 class Bird {
-  ...                               // no fly function is declared
-
+  ...  // no fly function is declared
 };
 
-class FlyingBird: public Bird {
+class FlyingBird : public Bird {
 public:
   virtual void fly();
   ...
 };
 
-class Penguin: public Bird {
-
-  ...                               // no fly function is declared
-
+class Penguin : public Bird {
+  ...  // no fly function is declared
 };
 ```
 
@@ -88,14 +87,13 @@ Yet we’re not finished with these fowl matters, because for some software syst
 There is another school of thought on how to handle what I call the “All birds can fly, penguins are birds, penguins can’t fly, uh oh” problem. That is to redefine the `fly` function for penguins so that it generates a runtime error:
 
 ```cpp
-void error(const std::string& msg);     // defined elsewhere
+void error(const std::string& msg);  // defined elsewhere
 
-class Penguin: public Bird {
+class Penguin : public Bird {
 public:
   virtual void fly() { error("Attempt to make a penguin fly!"); }
 
   ...
-
 };
 ```
 
@@ -107,15 +105,11 @@ To express the constraint, “Penguins can’t fly — <em>period</em>,” you m
 
 ```cpp
 class Bird {
-
-  ...                               // no fly function is declared
-
+  ...  // no fly function is declared
 };
 
-class Penguin: public Bird {
-
-  ...                               // no fly function is declared
-
+class Penguin : public Bird {
+  ...  // no fly function is declared
 };
 ```
 
@@ -124,7 +118,7 @@ If you now try to make a penguin fly, compilers will reprimand you for your tran
 ```cpp
 Penguin p;
 
-p.fly();                             // error!
+p.fly();  // error!
 ```
 
 This is very different from the behavior you get if you adopt the approach that generates runtime errors. With that methodology, compilers won’t say a word about the call to `p.fly`. [Item 18](./item-18.md) explains that good interfaces prevent invalid code from compiling, so you should prefer the design that rejects penguin flight attempts during compilation to the one that detects them only at runtime.
@@ -149,21 +143,20 @@ public:
   virtual void setHeight(int newHeight);
   virtual void setWidth(int newWidth);
 
-  virtual int height() const;            // return current values
+  virtual int height() const;  // return current values
   virtual int width() const;
 
   ...
-
 };
 
-void makeBigger(Rectangle& r)            // function to increase r's area
+void makeBigger(Rectangle& r)  // function to increase r's area
 {
   int oldHeight = r.height();
 
-  r.setWidth(r.width() + 10);            // add 10 to r's width
+  r.setWidth(r.width() + 10);  // add 10 to r's width
 
-  assert(r.height() == oldHeight);       // assert that r's
-}                                        // height is unchanged
+  assert(r.height() == oldHeight);  // assert that r's
+}  // height is unchanged
 ```
 
 Clearly, the assertion should never fail. `makeBigger` only changes `r`’s width. Its height is never modified.
@@ -171,19 +164,21 @@ Clearly, the assertion should never fail. `makeBigger` only changes `r`’s widt
 Now consider this code, which uses public inheritance to allow squares to be treated like rectangles:
 
 ```cpp
-class Square: public Rectangle { ... };
+class Square : public Rectangle {
+  ...
+};
 
 Square s;
 
 ...
 
-assert(s.width() == s.height());         // this must be true for all squares
+assert(s.width() == s.height());  // this must be true for all squares
 
-makeBigger(s);                           // by inheritance, s is-a Rectangle,
-                                         // so we can increase its area
+makeBigger(s);  // by inheritance, s is-a Rectangle,
+                // so we can increase its area
 
-assert(s.width() == s.height());         // this must still be true
-                                         // for all squares
+assert(s.width() == s.height());  // this must still be true
+                                  // for all squares
 ```
 
 It’s just as clear that this second assertion should also never fail. By definition, the width of a square is the same as its height.

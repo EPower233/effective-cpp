@@ -9,13 +9,13 @@ Consider support for a non-throwing swap.
 ```cpp
 namespace std {
 
-  template<typename T>   // std::swap的典型实现；
-  void swap(T& a, T& b)  // 置换a和b的值.
-  {
-    T temp(a);
-    a = b;
-    b = temp;
-  }
+template <typename T>  // std::swap的典型实现；
+void swap(T& a, T& b)  // 置换a和b的值.
+{
+  T temp(a);
+  a = b;
+  b = temp;
+}
 
 }
 ```
@@ -27,13 +27,13 @@ namespace std {
 其中最主要的就是“以指针指向一个对象，内含真正数据”那种类型。这种设计的常见表现形式是所谓“pimpl 手法”（pimpl 是“pointer to implementation”的缩写，见[条款 31](./item-31.md)）。如果以这种手法设计 `Widget` `class`，看起来会像这样：
 
 ```cpp
-class WidgetImpl {        // 针对Widget数据而设计的class;
-public:                   // 细节不重要。
+class WidgetImpl {  // 针对Widget数据而设计的class;
+public:             // 细节不重要。
   ...
 
 private:
-  int a, b, c;            // 可能有许多数据，
-  std::vector<double> v;  // 意味复制时间很长。
+  int                 a, b, c;  // 可能有许多数据，
+  std::vector<double> v;        // 意味复制时间很长。
   ...
 };
 
@@ -46,13 +46,14 @@ public:
                                         // 关于operator=的一般性实现
   {
     ...
-    *pImpl = *(rhs.pImpl);              // 细节，见条款10,11和12。
+    *pImpl = *(rhs.pImpl);  // 细节，见条款10,11和12。
     ...
   }
   ...
+
 private:
   WidgetImpl* pImpl;  // 指针，所指对象内含
-};                   // Widget 数据。
+};  // Widget 数据。
 ```
 
 一旦要置换两个 `Widget` 对象值，我们唯一需要做的就是置换其 `pImpl` 指针，但缺省的 `swap` 算法不知道这一点。它不只复制三个 widgets，还复制三个 `WidgetImpl` 对象。非常缺乏效率！一点也不令人兴奋。
@@ -62,13 +63,13 @@ private:
 ```cpp
 namespace std {
 
-  template<>                       // 这是std::swap针对
-  void swap<Widget>(Widget& a,     // “T是widget”的特化版本。
-                       Widget& b)  // 目前还不能通过编译。
-  {
-    swap(a.pImpl, b.pImpl);        // 置换Widgets时只要置换它们的
-                                   // pImpl指针就好。
-  }
+template <>                   // 这是std::swap针对
+void swap<Widget>(Widget& a,  // “T是widget”的特化版本。
+                  Widget& b)  // 目前还不能通过编译。
+{
+  swap(a.pImpl, b.pImpl);  // 置换Widgets时只要置换它们的
+                           // pImpl指针就好。
+}
 }
 ```
 
@@ -77,12 +78,11 @@ namespace std {
 但是一如稍早我说，这个函数无法通过编译。因为它企图访问 a 和 b 内的 `pImpl` 指针，而那却是 `private`。我们可以将这个特化版本声明为 `friend`，但和以往的规矩不太一样：我们令 `Widget` 声明一个名为 `swap` 的 `public` 成员函数做真正的置换工作，然后将 `std::swap` 特化，令它调用该成员函数：
 
 ```cpp
-class Widget {                 // 与前同，唯一差别是增加swap函数
+class Widget {  // 与前同，唯一差别是增加swap函数
 public:
   ...
-  void swap(Widget& other)
-  {
-    using std::swap;           // 这个声明之所以必要，稍后解释。
+  void swap(Widget& other) {
+    using std::swap;  // 这个声明之所以必要，稍后解释。
 
     swap(pImpl, other.pImpl);  // 若要置换Widgets就置换其plmpl指针。
   }
@@ -91,13 +91,11 @@ public:
 
 namespace std {
 
-  template<>                   // 修订后的std：：swap特化版本
-  void swap<Widget>(Widget& a,
-                      Widget& b)
-  {
-    a.swap(b);                 // 若要置换widgets，调用其
-                               // swap成员函数。
-  }
+template <>  // 修订后的std：：swap特化版本
+void swap<Widget>(Widget& a, Widget& b) {
+  a.swap(b);  // 若要置换widgets，调用其
+              // swap成员函数。
+}
 
 }
 ```
@@ -107,11 +105,15 @@ namespace std {
 然而假设 `Widget` 和 `WidgetImpl` 都是 `class` templates 而非 classes，也许我们可以试试将 `WidgetImpl` 内的数据类型加以参数化：
 
 ```cpp
-template<typename T>
-class WidgetImpl { ... };
+template <typename T>
+class WidgetImpl {
+  ...
+};
 
-template<typename T>
-class Widget { ... };
+template <typename T>
+class Widget {
+  ...
+};
 ```
 
 在 `Widget` 内（以及 `WidgetImpl` 内，如果需要的话）放个 `swap` 成员函数就像以往一样简单，但我们却在特化 `std::swap` 时遇上乱流。我们想写成这样：
@@ -119,10 +121,11 @@ class Widget { ... };
 ```cpp
 namespace std {
 
-  template<typename T>
-  void swap<Widget<T> >(Widget<T>& a,  // 错误！不合法！
-                           Widget<T>& b)
-  { a.swap(b); }
+template <typename T>
+void swap<Widget<T> >(Widget<T>& a,  // 错误！不合法！
+                      Widget<T>& b) {
+  a.swap(b);
+}
 
 }
 ```
@@ -134,10 +137,12 @@ namespace std {
 ```cpp
 namespace std {
 
-  template<typename T>      // std::swap的一个重载版本
-  void swap(Widget<T>& a,   // （注意"swap"之后没有"<...>"）
-             Widget<T>& b)  // 稍后我会告诉你，这也不合法。
-  { a.swap(b); }
+template <typename T>    // std::swap的一个重载版本
+void swap(Widget<T>& a,  // （注意"swap"之后没有"<...>"）
+          Widget<T>& b)  // 稍后我会告诉你，这也不合法。
+{
+  a.swap(b);
+}
 
 }
 ```
@@ -148,18 +153,19 @@ namespace std {
 
 ```cpp
 namespace WidgetStuff {
-  ...                              // 模板化的 WidgetImpl 等等。
+...  // 模板化的 WidgetImpl 等等。
 
-  template<typename T>             // 同前，内含 swap 成员函数。
-  class Widget { ... };
-
+template <typename T>  // 同前，内含 swap 成员函数。
+class Widget {
   ...
-  template<typename T>             // non-member swap 函数；
-  void swap(Widget<T>& a,          // 这里并不属于 std 命名空间。
-            Widget<T>& b)
-  {
-    a.swap(b);
-  }
+};
+
+...
+template <typename T>    // non-member swap 函数；
+void swap(Widget<T>& a,  // 这里并不属于 std 命名空间。
+          Widget<T>& b) {
+  a.swap(b);
+}
 }
 ```
 
@@ -172,9 +178,8 @@ namespace WidgetStuff {
 目前为止我所写的每一样东西都和 `swap` 编写者有关。换位思考，从客户观点看看事情也有必要。假设你正在写一个 `function` `template`，其内需要置换两个对象值：
 
 ```cpp
-template<typename T>
-void doSomething(T& obj1, T& obj2)
-{
+template <typename T>
+void doSomething(T& obj1, T& obj2) {
   ...
   swap(obj1, obj2);
   ...
@@ -184,10 +189,9 @@ void doSomething(T& obj1, T& obj2)
 应该调用哪个 `swap`？是 `std` 既有的那个一般化版本？还是某个可能存在的特化版本？抑或是一个可能存在的 T 专属版本而且可能栖身于某个命名空间（但当然不可以是 `std`）内？你希望的应该是调用 T 专属版本，并在该版本不存在的情况下调用 `std` 内的一般化版本。下面是你希望发生的事：
 
 ```cpp
-template<typename T>
-void doSomething(T& obj1, T& obj2)
-{
-  using std::swap;   // 令std::swap在此函数内可用
+template <typename T>
+void doSomething(T& obj1, T& obj2) {
+  using std::swap;  // 令std::swap在此函数内可用
   ...
   swap(obj1, obj2);  // 为T型对象调用最佳swap版本
   ...

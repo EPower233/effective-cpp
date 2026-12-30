@@ -13,12 +13,16 @@ class Shape {
 public:
   virtual void draw() const = 0;
   virtual void error(const std::string& msg);
-  int objectID() const;
+  int          objectID() const;
   ...
 };
 
-class Rectangle: public Shape { ... };
-class Ellipse: public Shape { ... };
+class Rectangle : public Shape {
+  ...
+};
+class Ellipse : public Shape {
+  ...
+};
 ```
 
 `Shape` 是个抽象 `class`；它的 pure `virtual` 函数 `draw` 使它成为一个抽象 `class`。所以客户不能够创建 `Shape` `class` 的实体，只能创建其 derived classes 的实体。尽管如此，`Shape` 还是强烈影响了所有以 `public` 形式继承它的 derived classes，因为：
@@ -46,17 +50,17 @@ pure `virtual` 函数有两个最突出的特性：它们必须被任何“继�
 令人意外的是，我们竟然可以为 pure `virtual` 函数提供定义。也就是说你可以为 `Shape`::`draw` 供应一份实现代码，C++ 并不会发出怨言，但调用它的唯一途径是“调用时明确指出其 `class` 名称”：
 
 ```cpp
-Shape *ps = new Shape;       // 错误！Shape是抽象的
+Shape* ps = new Shape;  // 错误！Shape是抽象的
 
-Shape *ps1 = new Rectangle;  // 没问题
+Shape* ps1 = new Rectangle;  // 没问题
 ps1->draw();                 // 调用Rectangle：：draw
 
-Shape *ps2 = new Ellipse;    // 没问题
-ps2->draw();                 // 调用Ellipse：:draw
+Shape* ps2 = new Ellipse;  // 没问题
+ps2->draw();               // 调用Ellipse：:draw
 
-ps1->Shape::draw();          // 调用shape：:draw
+ps1->Shape::draw();  // 调用shape：:draw
 
-ps2->Shape::draw();          // 调用shape：:draw
+ps2->Shape::draw();  // 调用shape：:draw
 ```
 
 除了能够帮助你在鸡尾酒派对上留给大师级程序员一个深刻的印象，一般而言这项性质用途有限。但是一如稍后你将看到，它可以实现一种机制，为简朴的（非纯）impurevirtual 函数提供更平常更安全的缺省实现。
@@ -106,7 +110,7 @@ class ModelB: public Airplane { ... };
 XYZ 公司的程序员在继承体系中针对 C 型飞机添加了一个 `class`，但由于他们急着让新飞机上线服务，竞忘了重新定义其 `fly` 函数：
 
 ```cpp
-class ModelC: public Airplane {  // 未声明fly函数
+class ModelC : public Airplane {  // 未声明fly函数
 
   ...
 };
@@ -117,11 +121,11 @@ class ModelC: public Airplane {  // 未声明fly函数
 ```cpp
 Airport PDX(...);  // PDX是我家附近的机场
 
-Airplane *pa = new ModelC;
+Airplane* pa = new ModelC;
 
 ...
 
-pa->fly(PDX);      // 调用Airplane::fly
+pa->fly(PDX);  // 调用Airplane::fly
 ```
 
 这将酿成大灾难；这个程序试图以 `ModelA` 或 `ModelB` 的飞行方式来飞 `ModelC`。这不是一个可以公开鼓舞旅游信心的行为。
@@ -148,22 +152,18 @@ void Airplane::defaultFly(const Airport& destination)
 请注意，`Airplane`::`fly` 已被改为一个 pure `virtual` 函数，只提供飞行接口。其缺省行为也出现在 `Airplane` `class` 中，但此次系以独立函数 `defaultFly` 的姿态出现。若想使用缺省实现（例如 `ModelA` 和 `ModelB`），可以在其 `fly` 函数中对 `defaultFly` 做一个 `inline` 调用（但请注意[条款 30](./item-30.md) 所言，`inline` 函数和 `virtual` 函数之间的交互关系）：
 
 ```cpp
-class ModelA: public Airplane {
+class ModelA : public Airplane {
 public:
-  virtual void fly(const Airport& destination)
-  { defaultFly(destination); }
+  virtual void fly(const Airport& destination) { defaultFly(destination); }
 
   ...
-
 };
 
-class ModelB: public Airplane {
+class ModelB : public Airplane {
 public:
-  virtual void fly(const Airport& destination)
-  { defaultFly(destination); }
+  virtual void fly(const Airport& destination) { defaultFly(destination); }
 
   ...
-
 };
 ```
 

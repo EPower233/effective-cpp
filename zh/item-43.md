@@ -78,13 +78,11 @@ public:           // sendcleartext函数
 一般性的 `MsgSender` `template` 对 `CompanyZ` 并不合适，因为那个 `template` 提供了一个 `sendClear` 函数（其中针对其类型参数 `Company` 调用了 sendCleartext 函数），而这对 `CompanyZ` 对象并不合理。欲矫正这个问题，我们可以针对 `CompanyZ` 产生一个 `MsgSender` 特化版：
 
 ```cpp
-template<>                   // 一个全特化的
+template <>                  // 一个全特化的
 class MsgSender<CompanyZ> {  // MsgSender；它和一般template相同，
 public:                      // 差别只在于它删掉了sendClear。
   ...
-  void sendSecret(const MsgInfo& info)
-  { ... }
-
+  void sendSecret(const MsgInfo& info) { ... }
 };
 ```
 
@@ -128,21 +126,19 @@ public:
 第二是使用 `using` 声明式。如果你已读过[条款 33](./item-33.md)，这个解法应该会令你感到熟悉。[条款 33](./item-33.md) 描述 `using` 声明式如何将“被掩盖的 base `class` 名称”带入一个 derived `class` 作用域内。我们可以这样写下 `sendClearMsg`：
 
 ```cpp
-template<typename Company>
-class LoggingMsgSender: public MsgSender<Company> {
+template <typename Company>
+class LoggingMsgSender : public MsgSender<Company> {
 public:
   using MsgSender<Company>::sendClear;  // 告诉编译器，请它假设
                                         // sendclear位于baseclass内。
   ...
-  void sendClearMsg(const MsgInfo& info)
-  {
+  void sendClearMsg(const MsgInfo& info) {
     ...
-    sendClear(info);                    // OK，假设sendClear将被继承下来。
+    sendClear(info);  // OK，假设sendClear将被继承下来。
     ...
   }
 
   ...
-
 };
 ```
 
@@ -151,12 +147,11 @@ public:
 第三个做法是，明白指出被调用的函数位于 base `class` 内：
 
 ```cpp
-template<typename Company>
-class LoggingMsgSender: public MsgSender<Company> {
+template <typename Company>
+class LoggingMsgSender : public MsgSender<Company> {
 public:
   ...
-  void sendClearMsg(const MsgInfo& info)
-  {
+  void sendClearMsg(const MsgInfo& info) {
     ...
     MsgSender<Company>::sendClear(info);  // OK，假设sendClear
                                           // 将被继承下来。
@@ -164,7 +159,6 @@ public:
   }
 
   ...
-
 };
 ```
 
@@ -175,7 +169,7 @@ public:
 ```cpp
 LoggingMsgSender<CompanyZ> zMsgSender;
 
-MsgInfo msgData;                   // 在msgData内放置信息。
+MsgInfo msgData;  // 在msgData内放置信息。
 
 ...
 

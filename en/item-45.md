@@ -5,37 +5,43 @@
 One of the things that real pointers do well is support implicit conversions. Derived class pointers implicitly convert into base class pointers, pointers to non-`const` objects convert into pointers to `const` objects, etc. For example, consider some conversions that can occur in a three-level hierarchy:
 
 ```cpp
-class Top { ... };
+class Top {
+  ...
+};
 
-class Middle: public Top { ... };
+class Middle : public Top {
+  ...
+};
 
-class Bottom: public Middle { ... };
+class Bottom : public Middle {
+  ...
+};
 
-Top *pt1 = new Middle;               // convert Middle* ⇒ Top*
+Top* pt1 = new Middle;  // convert Middle* ⇒ Top*
 
-Top *pt2 = new Bottom;               // convert Bottom* ⇒ Top*
+Top* pt2 = new Bottom;  // convert Bottom* ⇒ Top*
 
-const Top *pct2 = pt1;               // convert Top* ⇒ const Top*
+const Top* pct2 = pt1;  // convert Top* ⇒ const Top*
 ```
 
 Emulating such conversions in user-defined smart pointer classes is tricky. We’d need the following code to compile:
 
 ```cpp
-template<typename T>
+template <typename T>
 class SmartPtr {
-public:                                 // smart pointers are typically
-  explicit SmartPtr(T *realPtr);        // initialized by built-in pointers
+public:                           // smart pointers are typically
+  explicit SmartPtr(T* realPtr);  // initialized by built-in pointers
   ...
 };
 
-SmartPtr<Top> pt1 =                     // convert SmartPtr<Middle> ⇒
-  SmartPtr<Middle>(new Middle);         // SmartPtr<Top>
+SmartPtr<Top> pt1 =                // convert SmartPtr<Middle> ⇒
+    SmartPtr<Middle>(new Middle);  // SmartPtr<Top>
 
-SmartPtr<Top> pt2 =                     // convert SmartPtr<Bottom> ⇒
-  SmartPtr<Bottom>(new Bottom);         // SmartPtr<Top>
+SmartPtr<Top> pt2 =                // convert SmartPtr<Bottom> ⇒
+    SmartPtr<Bottom>(new Bottom);  // SmartPtr<Top>
 
-SmartPtr<const Top> pct2 = pt1;         // convert SmartPtr<Top> ⇒
-                                        //  SmartPtr<const Top>
+SmartPtr<const Top> pct2 = pt1;  // convert SmartPtr<Top> ⇒
+                                 //  SmartPtr<const Top>
 ```
 
 There is no inherent relationship among different instantiations of the same template, so compilers view `SmartPtr<Middle>` and `SmartPtr<Top>` as completely different classes, no more closely related than, say, `vector<float>` and `Widget`. To get the conversions among `SmartPtr` classes that we want, we have to program them explicitly.
@@ -43,7 +49,9 @@ There is no inherent relationship among different instantiations of the same tem
 In the smart pointer sample code above, each statement creates a new smart pointer object, so for now we’ll focus on how to write smart pointer constructors that behave the way we want. A key observation is that there is no way to write out all the constructors we need. In the hierarchy above, we can construct a `SmartPtr<Top>` from a `SmartPtr<Middle>` or a `SmartPtr<Bottom>`, but if the hierarchy is extended in the future, `SmartPtr<Top>` objects will have to be constructible from other smart pointer types. For example, if we later add
 
 ```cpp
-class BelowBottom: public Bottom { ... };
+class BelowBottom : public Bottom {
+  ...
+};
 ```
 
 we’ll need to support the creation of `SmartPtr<Top>` objects from `SmartPtr<BelowBottom>` objects, and we certainly won’t want to have to modify the `SmartPtr` template to do it.
@@ -51,12 +59,12 @@ we’ll need to support the creation of `SmartPtr<Top>` objects from `SmartPtr<B
 In principle, the number of constructors we need is unlimited. Since a template can be instantiated to generate an unlimited number of functions, it seems that we don’t need a constructor <em>function</em> for `SmartPtr`, we need a constructor <em>template</em>. Such templates are examples of <em>member function templates</em> (often just known as <em>member templates</em>) — templates that generate member functions of a class:
 
 ```cpp
-template<typename T>
+template <typename T>
 class SmartPtr {
 public:
-  template<typename U>                        // member template
-  SmartPtr(const SmartPtr<U>& other);         // for a "generalized
-  ...                                         // copy constructor"
+  template <typename U>                // member template
+  SmartPtr(const SmartPtr<U>& other);  // for a "generalized
+  ...                                  // copy constructor"
 };
 ```
 
@@ -69,18 +77,21 @@ As declared, the generalized copy constructor for `SmartPtr` offers more than we
 Assuming that `SmartPtr` follows the lead of `auto_ptr` and `tr1::shared_ptr` by offering a `get` member function that returns a copy of the built-in pointer held by the smart pointer object (see [Item 15](./item-15.md)), we can use the implementation of the constructor template to restrict the conversions to those we want:
 
 ```cpp
-template<typename T>
+template <typename T>
 class SmartPtr {
 public:
-  template<typename U>
-  SmartPtr(const SmartPtr<U>& other)                // initialize this held ptr
-  : heldPtr(other.get()) { ... }                    // with other's held ptr
+  template <typename U>
+      SmartPtr(const SmartPtr<U>& other)  // initialize this held ptr
+      : heldPtr(other.get()){...}         // with other's held ptr
 
-  T* get() const { return heldPtr; }
+        T
+        * get() const {
+    return heldPtr;
+  }
   ...
 
-private:                                            // built-in pointer held
-  T *heldPtr;                                       // by the SmartPtr
+private:       // built-in pointer held
+  T* heldPtr;  // by the SmartPtr
 };
 ```
 
@@ -89,20 +100,21 @@ We use the member initialization list to initialize `SmartPtr<T>`’s data membe
 The utility of member function templates isn’t limited to constructors. Another common role for them is in support for assignment. For example, TR1’s `shared_ptr` (again, see [Item 13](./item-13.md)) supports construction from all compatible built-in pointers, `tr1::shared_ptr`s, `auto_ptr`s, and `tr1::weak_ptr`s (see [Item 54](./item-54.md)), as well as assignment from all of those except `tr1::weak_ptr`s. Here’s an excerpt from TR1’s specification for `tr1::shared_ptr`, including its penchant for using `class` instead of `typename` when declaring template parameters. (As [Item 42](./item-42.md) explains, they mean exactly the same thing in this context.)
 
 ```cpp
-template<class T> class shared_ptr {
+template <class T>
+class shared_ptr {
 public:
-  template<class Y>                                   // construct from
-    explicit shared_ptr(Y * p);                       // any compatible
-  template<class Y>                                   // built-in pointer,
-    shared_ptr(shared_ptr<Y> const& r);               // shared_ptr,
-  template<class Y>                                   // weak_ptr, or
-    explicit shared_ptr(weak_ptr<Y> const& r);        // auto_ptr
-  template<class Y>
-    explicit shared_ptr(auto_ptr<Y>& r);
-  template<class Y>                                   // assign from
-    shared_ptr& operator=(shared_ptr<Y> const& r);    // any compatible
-  template<class Y>                                   // shared_ptr or
-    shared_ptr& operator=(auto_ptr<Y>& r);            // auto_ptr
+  template <class Y>                          // construct from
+  explicit shared_ptr(Y* p);                  // any compatible
+  template <class Y>                          // built-in pointer,
+  shared_ptr(shared_ptr<Y> const& r);         // shared_ptr,
+  template <class Y>                          // weak_ptr, or
+  explicit shared_ptr(weak_ptr<Y> const& r);  // auto_ptr
+  template <class Y>
+  explicit shared_ptr(auto_ptr<Y>& r);
+  template <class Y>                              // assign from
+  shared_ptr& operator=(shared_ptr<Y> const& r);  // any compatible
+  template <class Y>                              // shared_ptr or
+  shared_ptr& operator=(auto_ptr<Y>& r);          // auto_ptr
   ...
 };
 ```
@@ -114,15 +126,16 @@ Member function templates are wonderful things, but they don’t alter the basic
 As I said, member templates don’t change the rules of the language, and the rules state that if a copy constructor is needed and you don’t declare one, one will be generated for you automatically. Declaring a generalized copy constructor (a member template) in a class doesn’t keep compilers from generating their own copy constructor (a non-template), so if you want to control all aspects of copy construction, you must declare both a generalized copy constructor as well as the “normal” copy constructor. The same applies to assignment. Here’s an excerpt from `tr1::shared_ptr`’s definition that exemplifies this:
 
 ```cpp
-template<class T> class shared_ptr {
+template <class T>
+class shared_ptr {
 public:
-  shared_ptr(shared_ptr const& r);                  // copy constructor
-  template<class Y>                                 // generalized
-    shared_ptr(shared_ptr<Y> const& r);             // copy constructor
+  shared_ptr(shared_ptr const& r);     // copy constructor
+  template <class Y>                   // generalized
+  shared_ptr(shared_ptr<Y> const& r);  // copy constructor
 
-  shared_ptr& operator=(shared_ptr const& r);       // copy assignment
-  template<class Y>                                 // generalized
-    shared_ptr& operator=(shared_ptr<Y> const& r);  // copy assignment
+  shared_ptr& operator=(shared_ptr const& r);     // copy assignment
+  template <class Y>                              // generalized
+  shared_ptr& operator=(shared_ptr<Y> const& r);  // copy assignment
   ...
 };
 ```

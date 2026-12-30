@@ -70,8 +70,8 @@ The problem is that when compilers encounter the definition for the class templa
 To make the problem concrete, suppose we have a class `CompanyZ` that insists on encrypted communications:
 
 ```cpp
-class CompanyZ {                           // this class offers no
-public:                                    // sendCleartext function
+class CompanyZ {  // this class offers no
+public:           // sendCleartext function
   ...
   void sendEncrypted(const std::string& msg);
   ...
@@ -81,13 +81,11 @@ public:                                    // sendCleartext function
 The general `MsgSender` template is inappropriate for `CompanyZ`, because that template offers a `sendClear` function that makes no sense for `CompanyZ` objects. To rectify that problem, we can create a specialized version of `MsgSender` for `CompanyZ`:
 
 ```cpp
-template<>                              // a total specialization of
-class MsgSender<CompanyZ> {             // MsgSender; the same as the
-public:                                 // general template, except
-  ...                                   // sendClear is omitted
-  void sendSecret(const MsgInfo& info)
-  { ... }
-
+template <>                  // a total specialization of
+class MsgSender<CompanyZ> {  // MsgSender; the same as the
+public:                      // general template, except
+  ...                        // sendClear is omitted
+  void sendSecret(const MsgInfo& info) { ... }
 };
 ```
 
@@ -142,21 +140,19 @@ public:
 Second, you can employ a `using` declaration, a solution that should strike you as familiar if you’ve read [Item 33](./item-33.md). That Item explains how `using` declarations bring hidden base class names into a derived class’s scope. We can therefore write `sendClearMsg` like this:
 
 ```cpp
-template<typename Company>
-class LoggingMsgSender: public MsgSender<Company> {
+template <typename Company>
+class LoggingMsgSender : public MsgSender<Company> {
 public:
-  using MsgSender<Company>::sendClear;    // tell compilers to assume
-  ...                                     // that sendClear is in the
-                                          // base class
-  void sendClearMsg(const MsgInfo& info)
-  {
+  using MsgSender<Company>::sendClear;  // tell compilers to assume
+  ...                                   // that sendClear is in the
+                                        // base class
+  void sendClearMsg(const MsgInfo& info) {
     ...
-    sendClear(info);                      // okay, assumes that
-    ...                                   // sendClear will be inherited
+    sendClear(info);  // okay, assumes that
+    ...               // sendClear will be inherited
   }
 
   ...
-
 };
 ```
 
@@ -165,19 +161,17 @@ public:
 A final way to get your code to compile is to explicitly specify that the function being called is in the base class:
 
 ```cpp
-template<typename Company>
-class LoggingMsgSender: public MsgSender<Company> {
+template <typename Company>
+class LoggingMsgSender : public MsgSender<Company> {
 public:
   ...
-  void sendClearMsg(const MsgInfo& info)
-  {
+  void sendClearMsg(const MsgInfo& info) {
     ...
-    MsgSender<Company>::sendClear(info);       // okay, assumes that
-    ...                                        // sendClear will be
-  }                                            // inherited
+    MsgSender<Company>::sendClear(info);  // okay, assumes that
+    ...                                   // sendClear will be
+  }  // inherited
 
   ...
-
 };
 ```
 
@@ -190,9 +184,9 @@ LoggingMsgSender<CompanyZ> zMsgSender;
 
 MsgInfo msgData;
 
-...                                          // put info in msgData
+...  // put info in msgData
 
-zMsgSender.sendClearMsg(msgData);            // error! won't compile
+zMsgSender.sendClearMsg(msgData);  // error! won't compile
 ```
 
 the call to `sendClearMsg` won’t compile, because at this point, compilers know that the base class is the template specialization `MsgSender<CompanyZ>`, and they know that class doesn’t offer the `sendClear` function that `sendClearMsg` is trying to call.

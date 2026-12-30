@@ -5,10 +5,12 @@ Handle assignment to self in operator=.
 “自我赋值”发生在对象被赋值给自己时：
 
 ```cpp
-class Widget { ... };
+class Widget {
+  ...
+};
 Widget w;
 ...
-w = w;                        // 赋值给自己
+w = w;  // 赋值给自己
 ```
 
 这看起来有点愚蠢，但它合法，所以不要认定客户绝不会那么做。此外赋值动作并不总是那么可被一眼辨识出来，例如：
@@ -26,33 +28,39 @@ a[i] = a[j];  // 潜在的自我赋值
 如果 `px` 和 `py` 恰巧指向同一个东西，这也是自我赋值。这些并不明显的自我赋值，是“别名”（aliasing）带来的结果：所谓“别名”就是“有一个以上的方法指称（指涉）某对象”。一般而言如果某段代码操作 pointers 或 references 而它们被用来“指向多个相同类型的对象”，就需考虑这些对象是否为同一个。实际上两个对象只要来自同一个继承体系，它们甚至不需声明为相同类型就可能造成“别名”，因为一个 base `class` 的 reference 或 pointer 可以指向一个 derived `class` 对象：
 
 ```cpp
-class Base { ... };
-class Derived: public Base { ... };
-void doSomething(const Base& rb,      // rb 和 *pd 有可能其实是同一对象
-                 Derived* pd);
+class Base {
+  ...
+};
+class Derived : public Base {
+  ...
+};
+void doSomething(const Base& rb,  // rb 和 *pd 有可能其实是同一对象
+                 Derived*    pd);
 ```
 
 如果遵循[条款 13](./item-13.md) 和[条款 14](./item-14.md) 的忠告，你会运用对象来管理资源，而且你可以确定所谓“资源管理对象”在 copy 发生时有正确的举措。这种情况下你的赋值操作符或许是“自我赋值安全的”（self-assignment-safe），不需要额外操心。然而如果你尝试自行管理资源（如果你打算写一个用于资源管理的 `class` 就得这样做），可能会掉进“在停止使用资源之前意外释放了它”的陷阱。假设你建立一个 `class` 用来保存一个指针指向一块动态分配的位图（bitmap）：
 
 ```cpp
-class Bitmap { ... };
+class Bitmap {
+  ...
+};
 class Widget {
-    ...
+  ...
+
 private:
-    Bitmap* pb;               // 指针，指向一个从 heap 分配而得的对象
+  Bitmap* pb;  // 指针，指向一个从 heap 分配而得的对象
 };
 ```
 
 下面是 `operator`=实现代码，表面上看起来合理，但自我赋值出现时并不安全（它也不具备异常安全性，但我们稍后才讨论这个主题）。
 
 ```cpp
-Widget&
-Widget::operator=(const Widget& rhs)  // 一份不安全的operator=实现版本.
+Widget& Widget::operator=(const Widget& rhs)  // 一份不安全的operator=实现版本.
 {
-  delete pb;                          // 停止使用当前的bitmap，
-  pb = new Bitmap(*rhs.pb);           // 使用rhs'sbitmap的副本（复件）。
+  delete pb;                 // 停止使用当前的bitmap，
+  pb = new Bitmap(*rhs.pb);  // 使用rhs'sbitmap的副本（复件）。
 
-  return *this;                       // 见条款10。
+  return *this;  // 见条款10。
 }
 ```
 
@@ -61,8 +69,7 @@ Widget::operator=(const Widget& rhs)  // 一份不安全的operator=实现版本
 欲阻止这种错误，传统做法是藉由 `operator`=最前面的一个“证同测试（identity test）”达到“自我赋值”的检验目的：
 
 ```cpp
-Widget& Widget::operator=(const Widget& rhs)
-{
+Widget& Widget::operator=(const Widget& rhs) {
   if (this == &rhs) return *this;  // 证同测试（identitytest）：
                                    // 如果是自我赋值，就不做任何事。
   delete pb;
@@ -77,11 +84,10 @@ Widget& Widget::operator=(const Widget& rhs)
 令人高兴的是，让 `operator`=具备“异常安全性”往往自动获得“自我赋值安全”的回报。因此愈来愈多人对“自我赋值”的处理态度是倾向不去管它，把焦点放在实现“异常安全性”（`exception` safety）上。[条款 29](./item-29.md) 深度探讨了异常安全性，本条款只要你注意“许多时候一群精心安排的语句就可以导出异常安全（以及自我赋值安全）的代码”，这就够了。例如以下代码，我们只需注意在复制 `pb` 所指东西之前别删除 `pb`：
 
 ```cpp
-Widget& Widget::operator=(const Widget& rhs)
-{
-  Bitmap *pOrig = pb;        // 记住原先的pb
-  pb = new Bitmap(*rhs.pb);  // 令pb指向*pb的-一个复件（副本）
-  delete pOrig;              // 删除原先的pb
+Widget& Widget::operator=(const Widget& rhs) {
+  Bitmap* pOrig = pb;                   // 记住原先的pb
+  pb            = new Bitmap(*rhs.pb);  // 令pb指向*pb的-一个复件（副本）
+  delete pOrig;                         // 删除原先的pb
 
   return *this;
 }
@@ -100,11 +106,10 @@ class Widget {
   ...
 };
 
-Widget& Widget::operator=(const Widget& rhs)
-{
-  Widget temp(rhs);        // 为rhs数据制作一份复件（副本）
+Widget& Widget::operator=(const Widget& rhs) {
+  Widget temp(rhs);  // 为rhs数据制作一份复件（副本）
 
-  swap(temp);              // 将*this数据和上述复件的数据交换。
+  swap(temp);  // 将*this数据和上述复件的数据交换。
 
   return *this;
 }
@@ -116,8 +121,7 @@ Widget& Widget::operator=(const Widget& rhs)
 Widget& Widget::operator=(Widget rhs)  // rhs是被传对象的一份复件（副本）
                                        // 注意这里是passbyvalue.
 {
-
-  swap(rhs);                           // 将*this的数据和复件/副本的数据互换
+  swap(rhs);  // 将*this的数据和复件/副本的数据互换
   return *this;
 }
 ```

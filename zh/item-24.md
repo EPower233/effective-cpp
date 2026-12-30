@@ -7,11 +7,11 @@ Declare non-member functions when type conversions should apply to all parameter
 ```cpp
 class Rational {
 public:
-  Rational(int numerator = 0,     // 构造函数刻意不为explicit；
+  Rational(int numerator   = 0,   // 构造函数刻意不为explicit；
            int denominator = 1);  // 允许int-to-Rational隐式转换。
 
-  int numerator() const;          // 分子（numerator）和分母（denominator）
-  int denominator() const;        // 的访问函数（accessors）一见条款22。
+  int numerator() const;    // 分子（numerator）和分母（denominator）
+  int denominator() const;  // 的访问函数（accessors）一见条款22。
 
 private:
   ...
@@ -39,7 +39,7 @@ Rational oneHalf(1, 2);
 
 Rational result = oneHalf * oneEighth;  // 很好
 
-result = result * oneEighth;            // 很好
+result = result * oneEighth;  // 很好
 ```
 
 但你还不满足。你希望支持混合式运算，也就是拿 Rationals 和...嗯..例如 ints 相乘。毕竟很少有什么东西会比两个数值相乘更自然的了一一即使是两个不同类型的数值。
@@ -59,7 +59,7 @@ result = 2 * oneHalf;  // 错误！
 ```cpp
 result = oneHalf.operator*(2);  // 很好
 
-result = 2.operator*(oneHalf);  // 错误！
+result = 2.operator * (oneHalf);  // 错误！
 ```
 
 是的，`oneHalf` 是一个内含 `operator`&#42;函数的 `class` 的对象，所以编译器调用该函数。然而整数 2 并没有相应的 `class`，也就没有 `operator`&#42;成员函数。编译器也会尝试寻找可被以下这般调用的 non-member `operator`&#42;（也就是在命名空间内或在 global 作用域内）：
@@ -75,7 +75,7 @@ result = operator*(2, oneHalf);  // 错误！
 因为这里发生了所谓隐式类型转换（implicit type conversion）。编译器知道你正在传递一个 `int`，而函数需要的是 `Rational`；但它也知道只要调用 `Rational` 构造函数并赋予你所提供的 `int`，就可以变出一个适当的 `Rational` 来。于是它就那样做了。换句话说此一调用动作在编译器眼中有点像这样：
 
 ```cpp
-const Rational temp(2);   // 根据2建立一个暂时性的Rational对象。
+const Rational temp(2);  // 根据2建立一个暂时性的Rational对象。
 
 result = oneHalf * temp;  // 等同于oneHalf.operator*（temp);
 ```
@@ -104,17 +104,16 @@ result = 2 * oneHalf;  // 错误！（甚至在non-explicit构造函数的情况
 然而你一定也会想要支持混合式算术运算。可行之道终于拨云见日：让 `operator`&#42;成为一个 non-member 函数，俾允许编译器在每一个实参身上执行隐式类型转换：
 
 ```cpp
-class Rational {                               // 不包括operator*
+class Rational {  // 不包括operator*
 
   ...
-
 };
 
 const Rational operator*(const Rational& lhs,  // 现在成了一个
-                        const Rational& rhs)   // non-member函数
+                         const Rational& rhs)  // non-member函数
 {
   return Rational(lhs.numerator() * rhs.numerator(),
-                 lhs.denominator() * rhs.denominator());
+                  lhs.denominator() * rhs.denominator());
 }
 
 Rational oneFourth(1, 4);

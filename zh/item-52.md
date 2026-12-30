@@ -5,7 +5,7 @@ Write placement delete if you write placement new.
 placement `new` 和 placement `delete` 并非 C++ 兽栏中最常见的动物，如果你不熟悉它们，不要感到挫折或忧虑。回忆[条款 16](./item-16.md) 和 17，当你写一个 `new` 表达式像这样：
 
 ```cpp
-Widget *pw = new Widget;
+Widget* pw = new Widget;
 ```
 
 共有两个函数被调用：一个是用以分配内存的 `operator` `new`，一个是 `Widget` 的 `default` 构造函数。
@@ -21,9 +21,9 @@ void* operator new(std::size_t) throw(std::bad_alloc);
 对应于正常的 `operator` `delete`：
 
 ```cpp
-void operator delete(void *rawMemory) throw();   // global作用域中的正常签名式
+void operator delete(void* rawMemory) throw();  // global作用域中的正常签名式
 
-void operator delete(void *rawMemory,
+void operator delete(void*       rawMemory,
                      std::size_t size) throw();  // class作用域中典型的签名式.
 ```
 
@@ -36,12 +36,13 @@ class Widget {
 public:
   ...
 
-  static void* operator new(std::size_t size,
-                           std::ostream& logStream)
-    throw(std::bad_alloc);                              // 非正常形式的new
+  static void* operator new(
+      std::size_t   size,
+      std::ostream& logStream) throw(std::bad_alloc);  // 非正常形式的new
 
-  static void operator delete(void *pMemory,
-                            std::size_t size) throw();  // 正常的class专属delete
+  static void operator delete(
+      void*       pMemory,
+      std::size_t size) throw();  // 正常的class专属delete
   ...
 };
 ```
@@ -59,7 +60,7 @@ void* operator new(std::size_t, void* pMemory) throw();  // placement new
 现在让我们回到 widgetclass 的声明式，也就是先前我说设计有问题的那个。这里的技术困难在于，那个 `class` 将引起微妙的内存泄漏。考虑以下客户代码，它在动态创建一个 widget 时将相关的分配信息志记（logs）于 `cerr`：
 
 ```cpp
-Widget *pw = new (std::cerr) Widget;  // 调用operatornew并传递cerr为其
+Widget* pw = new (std::cerr) Widget;  // 调用operatornew并传递cerr为其
                                       // ostream实参；这个动作会在widget
                                       // 构造函数抛出异常时泄漏内存
 ```
@@ -78,12 +79,11 @@ void operator delete(void*, std::ostream&) throw();
 class Widget {
 public:
   ...
-  static void* operator new(std::size_t size, std::ostream& logStream)
-    throw(std::bad_alloc);
-  static void operator delete(void *pMemory) throw();
+  static void* operator new(std::size_t   size,
+                            std::ostream& logStream) throw(std::bad_alloc);
+  static void  operator delete(void* pMemory) throw();
 
-  static void operator delete(void *pMemory, std::ostream& logStream)
-    throw();
+  static void operator delete(void* pMemory, std::ostream& logStream) throw();
 
   ...
 };
@@ -92,7 +92,7 @@ public:
 这样改变之后，如果以下语句引发 `Widget` 构造函数抛出异常：
 
 ```cpp
-Widget *pw = new (std::cerr) Widget;  // 一如以往，但这次不再泄漏
+Widget* pw = new (std::cerr) Widget;  // 一如以往，但这次不再泄漏
 ```
 
 对应的 placement `delete` 会被自动调用，让 widget 有机会确保不泄漏任何内存。
@@ -114,35 +114,36 @@ class Base {
 public:
   ...
 
-  static void* operator new(std::size_t size,
-                           std::ostream& logStream)
-    throw(std::bad_alloc);  // 这个new会遮掩正常的global形式
+  static void* operator new(
+      std::size_t size,
+      std::ostream&
+          logStream) throw(std::bad_alloc);  // 这个new会遮掩正常的global形式
   ...
 };
 
-Base *pb = new Base;              // 错误！因为正常形式的operatornew被掩盖.
+Base* pb = new Base;  // 错误！因为正常形式的operatornew被掩盖.
 
-Base *pb = new (std::cerr) Base;  // 正确，调用Base的placementnew.
+Base* pb = new (std::cerr) Base;  // 正确，调用Base的placementnew.
 ```
 
 同样道理，derived classes 中的 `operator` news 会掩盖 global 版本和继承而得的 `operator` `new` 版本：
 
 ```cpp
-class Derived: public Base {                   // 继承自先前的Base
+class Derived : public Base {  // 继承自先前的Base
 public:
   ...
 
   static void* operator new(std::size_t size)  // 重新声明正常形式的
-    throw(std::bad_alloc);                     // 形式的new
+      throw(std::bad_alloc);                   // 形式的new
 
   ...
 };
 
-Derived *pd = new (std::clog) Derived;         // 错误！因为Base的
-                                               // placementnew被掩盖了。
+Derived* pd = new (std::clog) Derived;  // 错误！因为Base的
+                                        // placementnew被掩盖了。
 
-Derived *pd = new Derived;                     // 没问题，调用Derived的
-                                               // operator new.
+Derived* pd = new Derived;  // 没问题，调用Derived的
+                            // operator new.
 ```
 
 [条款 33](./item-33.md) 更详细地讨论了这种名称遮掩问题。对于撰写内存分配函数，你需要记住的是，缺省情况下 C++ 在 global 作用域内提供以下形式的 `operator` `new`：
@@ -150,10 +151,10 @@ Derived *pd = new Derived;                     // 没问题，调用Derived的
 ```cpp
 void* operator new(std::size_t) throw(std::bad_alloc);  // normalnew.
 
-void* operator new(std::size_t, void*) throw();         // placementnew.
+void* operator new(std::size_t, void*) throw();  // placementnew.
 
-void* operator new(std::size_t,                         // nothrownew,
-                    const std::nothrow_t&) throw();     // 见条款49。
+void* operator new(std::size_t,                     // nothrownew,
+                   const std::nothrow_t&) throw();  // 见条款49。
 ```
 
 如果你在 `class` 内声明任何 `operator` news，它会遮掩上述这些标准形式。除非你的意思就是要阻止 `class` 的客户使用这些形式，否则请确保它们在你所生成的任何定制型 `operator` `new` 之外还可用。对于每一个可用的 `operator` `new` 也请确定提供对应的 `operator` `delete`。如果你希望这些函数有着平常的行为，只要令你的 `class` 专属版本调用 global 版本即可。
@@ -164,42 +165,49 @@ void* operator new(std::size_t,                         // nothrownew,
 class StandardNewDeleteForms {
 public:
   // normal new/delete
-  static void* operator new(std::size_t size) throw(std::bad_alloc)
-  { return ::operator new(size); }
+  static void* operator new(std::size_t size) throw(std::bad_alloc) {
+    return ::operator new(size);
+  }
 
-  static void operator delete(void* pMemory) throw()
-  { ::operator delete(pMemory); }
+  static void operator delete(void* pMemory) throw() {
+    ::operator delete(pMemory);
+  }
   // placement new/delete
-  static void* operator new(std::size_t size, void* ptr) throw()
-  { return ::operator new(size, ptr); }
+  static void* operator new(std::size_t size, void* ptr) throw() {
+    return ::operator new(size, ptr);
+  }
 
-  static void operator delete(void* pMemory, void* ptr) throw()
-  { return ::operator delete(pMemory, ptr); }
+  static void operator delete(void* pMemory, void* ptr) throw() {
+    return ::operator delete(pMemory, ptr);
+  }
 
   // nothrow new/delete
-  static void* operator new(std::size_t size, const std::nothrow_t& nt) throw()
-  { return ::operator new(size, nt); }
+  static void* operator new(std::size_t           size,
+                            const std::nothrow_t& nt) throw() {
+    return ::operator new(size, nt);
+  }
 
-  static void operator delete(void *pMemory, const std::nothrow_t&) throw()
-  { ::operator delete(pMemory); }
+  static void operator delete(void* pMemory, const std::nothrow_t&) throw() {
+    ::operator delete(pMemory);
+  }
 };
 ```
 
 凡是想以自定形式扩充标准形式的客户，可利用继承机制及 `using` 声明式（见[条款 33](./item-33.md)）取得标准形式：
 
 ```cpp
-class Widget: public StandardNewDeleteForms {         // 继承标准形式
+class Widget : public StandardNewDeleteForms {  // 继承标准形式
 public:
-  using StandardNewDeleteForms::operator new;         // 让这些形式可见
+  using StandardNewDeleteForms::operator new;  // 让这些形式可见
   using StandardNewDeleteForms::operator delete;
 
-  static void* operator new(std::size_t size,         // 添加一个自定的
-                           std::ostream& logStream)   // placement new
-    throw(std::bad_alloc);
+  static void* operator new(std::size_t   size,       // 添加一个自定的
+                            std::ostream& logStream)  // placement new
+      throw(std::bad_alloc);
 
-  static void operator delete(void *pMemory,          // 添加一个对应的
-                            std::ostream& logStream)  // placementdelete
-    throw();
+  static void operator delete(void*         pMemory,    // 添加一个对应的
+                              std::ostream& logStream)  // placementdelete
+      throw();
   ...
 };
 ```

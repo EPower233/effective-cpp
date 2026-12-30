@@ -7,14 +7,20 @@ Declare destructors virtual in polymorphic base classes.
 ```cpp
 class TimeKeeper {
 public:
-    TimeKeeper();
-    ~TimeKeeper();
-    ...
+  TimeKeeper();
+  ~TimeKeeper();
+  ...
 };
 
-class AtomicClock: public TimeKeeper { ... };  // 原子钟
-class WaterClock: public TimeKeeper { ... };   // 水钟
-class WristWatch: public TimeKeeper { ... };   // 腕表
+class AtomicClock : public TimeKeeper {
+  ...
+};  // 原子钟
+class WaterClock : public TimeKeeper {
+  ...
+};  // 水钟
+class WristWatch : public TimeKeeper {
+  ...
+};  // 腕表
 ```
 
 许多客户只想在程序中使用时间，不想操心时间如何计算等细节，这时候我们可以设计 factory（工厂）函数，返回指针指向一个计时对象。Factory 函数会“返回一个 base `class` 指针，指向新生成之 derived `class` 对象”：
@@ -27,13 +33,13 @@ TimeKeeper* getTimeKeeper();  // 返回一个指针，指向一个
 为遵守 factory 函数的规矩，被 `getTimeKeeper`（)返回的对象必须位于 heap。因此为了避免泄漏内存和其他资源，将 factory 函数返回的每一个对象适当地 `delete` 掉很重要：
 
 ```cpp
-TimeKeeper *ptk = getTimeKeeper();  // 从TimeKeeper继承体系
+TimeKeeper* ptk = getTimeKeeper();  // 从TimeKeeper继承体系
                                     // 获得一个动态分配对象。
                                     // 运用它...
 
 ...
 
-delete ptk;                         // 释放它，避免资源泄漏。
+delete ptk;  // 释放它，避免资源泄漏。
 ```
 
 [条款 13](./item-13.md) 说“倚赖客户执行 `delete` 动作，基本上便带有某种错误倾向”，[条款 18](./item-18.md) 则谈到 factory 函数接口该如何修改以便预防常见之客户错误，但这些在此都是次要的，因为此条款内我们要对付的是上述代码的一个更根本弱点：纵使客户把每一件事都做对了，仍然没办法知道程序如何行动。
@@ -50,7 +56,7 @@ public:
   ...
 };
 
-TimeKeeper *ptk = getTimeKeeper();
+TimeKeeper* ptk = getTimeKeeper();
 
 ...
 
@@ -83,21 +89,21 @@ private:
 即使 `class` 完全不带 `virtual` 函数，被“non-virtual 析构函数问题”给咬伤还是有可能的。举个例子，标准 `string` 不含任何 `virtual` 函数，但有时候程序员会错误地把它当做 base `class`：
 
 ```cpp
-class SpecialString: public std::string {  // 主意！std::string有个
-  ...                                      // non-virtual析构函数
+class SpecialString : public std::string {  // 主意！std::string有个
+  ...                                       // non-virtual析构函数
 };
 ```
 
 乍看似乎无害，但如果你在程序任意某处无意间将一个 pointer-to-SpecialString 转换为一个 pointer-to-string，然后将转换所得的那个 `string` 指针 `delete` 掉，你立刻被流放到“行为不明确”的恶地上：
 
 ```cpp
-SpecialString *pss =new SpecialString("Impending Doom");
+SpecialString* pss = new SpecialString("Impending Doom");
 
-std::string *ps;
+std::string* ps;
 
 ...
 
-ps = pss;   // SpecialString*=>std::string*
+ps = pss;  // SpecialString*=>std::string*
 
 ...
 
@@ -110,7 +116,7 @@ delete ps;  // 未有定义！现实中*ps的SpecialString资源会泄漏，
 有时候令 `class` 带一个 pure `virtual` 析构函数，可能颇为便利。还记得吗，pure `virtual` 函数导致 abstract（抽象）classes 一一也就是不能被实体化（instantiated）的 `class`。也就是说，你不能为那种类型创建对象。然而有时候你希望拥有抽象 `class`，但手上没有任何 pure `virtual` 函数，怎么办？唔，由于抽象 `class` 总是企图被当作一个 base `class` 来用，而又由于 base `class` 应该有个 `virtual` 析构函数，并且由于 pure `virtual` 函数会导致抽象 `class`，因此解法很简单：为你希望它成为抽象的那个 `class` 声明一个 pure `virtual` 析构函数。下面是个例子：
 
 ```cpp
-class AWOV {            // AwOV="Abstractw/oVirtuals"
+class AWOV {  // AwOV="Abstractw/oVirtuals"
 public:
   virtual ~AWOV() = 0;  // 声明purevirtual析构函数
 };
@@ -119,7 +125,7 @@ public:
 这个 `class` 有一个 pure `virtual` 函数，所以它是个抽象 `class`，又由于它有个 `virtual` 析构函数，所以你不需要担心析构函数的问题。然而这里有个窍门：你必须为这个 pure `virtual` 析构函数提供一份定义：
 
 ```cpp
-AWOV::~AWOV() { }     // pure virtual 析构函数的定义
+AWOV::~AWOV() {}  // pure virtual 析构函数的定义
 ```
 
 析构函数的运作方式是，最深层派生（most derived）的那个 `class` 其析构函数最先被调用，然后是其每一个 base `class` 的析构函数被调用。编译器会在 `AWOV` 的 derived classes 的析构函数中创建一个对~AWOV 的调用动作，所以你必须为这个函数提供一份定义。如果不这样做，连接器会发出抱怨。

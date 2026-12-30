@@ -9,18 +9,16 @@ Don’t try to return a reference when you must return an object.
 ```cpp
 class Rational {
 public:
-  Rational(int numerator = 0,     // 条款24说明为什么这个构造函数
+  Rational(int numerator   = 0,   // 条款24说明为什么这个构造函数
            int denominator = 1);  // 不声明为explicit
 
   ...
 
 private:
-  int n, d;                       // 分子（numerator）和分母（denominator）
+  int n, d;  // 分子（numerator）和分母（denominator）
 
-friend
-  const Rational                  // 条款3说明为什么返回类型是const
-    operator*(const Rational& lhs,
-              const Rational& rhs);
+  friend const Rational  // 条款3说明为什么返回类型是const
+  operator*(const Rational& lhs, const Rational& rhs);
 };
 ```
 
@@ -29,8 +27,8 @@ friend
 我们当然不可能期望这样一个（内含乘积的）`Rational` 对象在调用 `operator`&#42;之前就存在。也就是说，如果你有：
 
 ```cpp
-Rational a(1, 2);    // a=1/2
-Rational b(3, 5);    // b=3/5
+Rational a(1, 2);  // a=1/2
+Rational b(3, 5);  // b=3/5
 
 Rational c = a * b;  // c应该是3/10
 ```
@@ -40,9 +38,7 @@ Rational c = a * b;  // c应该是3/10
 函数创建新对象的途径有二：在 `stack` 空间或在 heap 空间创建之。如果定义一个 local 变量，就是在 `stack` 空间创建对象。根据这个策略试写 `operator`&#42;如下：
 
 ```cpp
-const Rational& operator*(const Rational& lhs,
-                          const Rational& rhs)
-{
+const Rational& operator*(const Rational& lhs, const Rational& rhs) {
   Rational result(lhs.n * rhs.n, lhs.d * rhs.d);  // 警告！糟糕的代码！
   return result;
 }
@@ -54,7 +50,7 @@ const Rational& operator*(const Rational& lhs,
 const Rational& operator*(const Rational& lhs,
                           const Rational& rhs)  // 警告！更糟的写法
 {
-  Rational *result = new Rational(lhs.n * rhs.n, lhs.d * rhs.d);
+  Rational* result = new Rational(lhs.n * rhs.n, lhs.d * rhs.d);
   return *result;
 }
 ```
@@ -77,11 +73,11 @@ w = x * y * z;  // 与operator*（operator*（x，y)，z）相同
 const Rational& operator*(const Rational& lhs,
                           const Rational& rhs)  // 警告，又一堆烂代码。
 {
-  static Rational result;                       // static对象，此函数将返回
-                                                // 其reference。
+  static Rational result;  // static对象，此函数将返回
+                           // 其reference。
 
-  result = ... ;                                // 将1hs乘以rhs，并将结果
-                                                // 置于result内。
+  result = ...;  // 将1hs乘以rhs，并将结果
+                 // 置于result内。
   return result;
 }
 ```
@@ -105,7 +101,7 @@ if ((a * b) == (c * d))  {
 一旦将代码重新写为等价的函数形式，很容易就可以了解出了什么意外：
 
 ```cpp
-if (operator==(operator*(a, b), operator*(c, d)))
+if (operator==(operator*(a, b), operator*(c, d))) 
 ```
 
 注意，在 `operator`==被调用前，已有两个 `operator`&#42;调用式起作用，每一个都返回 reference 指向 `operator`&#42;内部定义的 `static` `Rational` 对象。因此 `operator`==被要求将“`operator`&#42;内的 `static` `Rational` 对象值”拿来和“`operator`&#42;内的 `static` `Rational` 对象值”比较，如果比较结果不相等，那才奇怪呢。（译注：这里我补充说明：两次 `operator`&#42;调用的确各自改变了 `static` `Rational` 对象值，但由于它们返回的都是 reference，因此调用端看到的永远是 `static` `Rational` 对象的“现值”。）
@@ -117,8 +113,7 @@ if (operator==(operator*(a, b), operator*(c, d)))
 一个“必须返回新对象”的函数的正确写法是：就让那个函数返回一个新对象呗。对 `Rational` 的 `operator`&#42;而言意味以下写法（或其他本质上等价的代码）：
 
 ```cpp
-inline const Rational operator*(const Rational& lhs, const Rational& rhs)
-{
+inline const Rational operator*(const Rational& lhs, const Rational& rhs) {
   return Rational(lhs.n * rhs.n, lhs.d * rhs.d);
 }
 ```

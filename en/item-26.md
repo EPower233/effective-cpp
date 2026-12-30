@@ -6,18 +6,17 @@ You’re probably thinking that you never define unused variables, but you may n
 
 ```cpp
 // this function defines the variable "encrypted" too soon
-std::string encryptPassword(const std::string& password)
-{
+std::string encryptPassword(const std::string& password) {
   using namespace std;
 
   string encrypted;
 
   if (password.length() < MinimumPasswordLength) {
-     throw logic_error("Password is too short");
+    throw logic_error("Password is too short");
   }
 
-  ...                    // do whatever is necessary to place an
-                         // encrypted version of password in encrypted
+  ...  // do whatever is necessary to place an
+       // encrypted version of password in encrypted
 
   return encrypted;
 }
@@ -27,8 +26,7 @@ The object `encrypted` isn’t <em>completely</em> unused in this function, but 
 
 ```cpp
 // this function postpones encrypted's definition until it's truly necessary
-std::string encryptPassword(const std::string& password)
-{
+std::string encryptPassword(const std::string& password) {
   using namespace std;
 
   if (password.length() < MinimumPasswordLength) {
@@ -37,8 +35,8 @@ std::string encryptPassword(const std::string& password)
 
   string encrypted;
 
-  ...                    // do whatever is necessary to place an
-                         // encrypted version of password in encrypted
+  ...  // do whatever is necessary to place an
+       // encrypted version of password in encrypted
 
   return encrypted;
 }
@@ -47,7 +45,7 @@ std::string encryptPassword(const std::string& password)
 This code still isn’t as tight as it might be, because `encrypted` is defined without any initialization arguments. That means its default constructor will be used. In many cases, the first thing you’ll do to an object is give it some value, often via an assignment. [Item 4](./item-04.md) explains why default-constructing an object and then assigning to it is less efficient than initializing it with the value you really want it to have. That analysis applies here, too. For example, suppose the hard part of `encryptPassword` is performed in this function:
 
 ```cpp
-void encrypt(std::string& s);          // encrypts s in place
+void encrypt(std::string& s);  // encrypts s in place
 ```
 
 Then `encryptPassword` could be implemented like this, though it wouldn’t be the best way to do it:
@@ -55,12 +53,11 @@ Then `encryptPassword` could be implemented like this, though it wouldn’t be t
 ```cpp
 // this function postpones encrypted's definition until
 // it's necessary, but it's still needlessly inefficient
-std::string encryptPassword(const std::string& password)
-{
-  ...                           // import std and check length as above
+std::string encryptPassword(const std::string& password) {
+  ...  // import std and check length as above
 
-  string encrypted;             // default-construct encrypted
-  encrypted = password;         // assign to encrypted
+  string encrypted;      // default-construct encrypted
+  encrypted = password;  // assign to encrypted
 
   encrypt(encrypted);
   return encrypted;
@@ -71,12 +68,11 @@ A preferable approach is to initialize `encrypted` with `password`, thus skippin
 
 ```cpp
 // finally, the best way to define and initialize encrypted
-std::string encryptPassword(const std::string& password)
-{
-  ...                            // import std and check length
+std::string encryptPassword(const std::string& password) {
+  ...  // import std and check length
 
-  string encrypted(password);    // define and initialize via copy
-                                 // constructor
+  string encrypted(password);  // define and initialize via copy
+                               // constructor
 
   encrypt(encrypted);
   return encrypted;

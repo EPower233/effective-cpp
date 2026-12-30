@@ -5,9 +5,13 @@ Model “has-a” or “is-implemented-in-terms-of” through composition.
 复合（composition）是类型之间的一种关系，当某种类型的对象内含它种类型的对象，便是这种关系。例如：
 
 ```cpp
-class Address { ... };      // 某人的住址
+class Address {
+  ...
+};  // 某人的住址
 
-class PhoneNumber { ... };
+class PhoneNumber {
+  ...
+};
 
 class Person {
 public:
@@ -15,7 +19,7 @@ public:
 
 private:
   std::string name;         // 合成成分物（composedobject）
-  Address address;          // 同上
+  Address     address;      // 同上
   PhoneNumber voiceNumber;  // 同上
   PhoneNumber faxNumber;    // 同上
 };
@@ -36,8 +40,10 @@ private:
 更明确地说，你决定让你那个萌芽中的 `Set` `template` 继承 `std::list`。也就是让 `Set`&lt;T&gt; 继承 `list`&lt;T&gt;。毕竟在你的实现理念中 `Set` 对象其实是个 `list` 对象。你于是声明 `Set` `template` 如下：
 
 ```cpp
-template<typename T>  // 将1ist应用于Set。错误做法。
-class Set: public std::list<T> { ... };
+template <typename T>  // 将1ist应用于Set。错误做法。
+class Set : public std::list<T> {
+  ...
+};
 ```
 
 每件事看起来都很好，但实际上有些东西完全错误。一如[条款 32](./item-32.md) 所说，如果 D 是一种 B，对 B 为真的每一件事情对 D 也都应该为真。但 `list` 可以内含重复元素，如果数值 3051 被安插到 `list`&lt;`int`&gt; 两次，那个 `list` 将内含两笔 3051。`Set` 不可以内含重复元素，如果数值 3051 被安插到 `Set`&lt;`int`&gt; 两次，这个 `set` 只内含-一笔 3051。因此“`Set` 是一种 `list`”并不为真，因为对 `list` 对象为真的某些事情对 `Set` 对象并不为真。
@@ -45,7 +51,7 @@ class Set: public std::list<T> { ... };
 由于这两个 classes 之间并非 is-a 的关系，所以 `public` 继承不适合用来塑模它们。正确的做法是，你应当了解，`Set` 对象可根据一个 `list` 对象实现出来：
 
 ```cpp
-template<class T>    // 将1ist应用于Set。正确做法。
+template <class T>  // 将1ist应用于Set。正确做法。
 class Set {
 public:
   bool member(const T& item) const;
@@ -63,30 +69,26 @@ private:
 `Set` 成员函数可大量倚赖 `list` 及标准程序库其他部分提供的机能来完成，所以其实现很直观也很简单，只要你熟悉以 STL 编写程序：
 
 ```cpp
-template<typename T>
-bool Set<T>::member(const T& item) const
-{
+template <typename T>
+bool Set<T>::member(const T& item) const {
   return std::find(rep.begin(), rep.end(), item) != rep.end();
 }
 
-template<typename T>
-void Set<T>::insert(const T& item)
-{
+template <typename T>
+void Set<T>::insert(const T& item) {
   if (!member(item)) rep.push_back(item);
 }
 
-template<typename T>
-void Set<T>::remove(const T& item)
-{
-  typename std::list<T>::iterator it =        // 见条款42对
-    std::find(rep.begin(), rep.end(), item);  // "typename"的讨论
+template <typename T>
+void Set<T>::remove(const T& item) {
+  typename std::list<T>::iterator it =          // 见条款42对
+      std::find(rep.begin(), rep.end(), item);  // "typename"的讨论
 
   if (it != rep.end()) rep.erase(it);
 }
 
-template<typename T>
-std::size_t Set<T>::size() const
-{
+template <typename T>
+std::size_t Set<T>::size() const {
   return rep.size();
 }
 ```

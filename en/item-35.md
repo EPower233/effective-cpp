@@ -5,8 +5,8 @@ So you’re working on a video game, and you’re designing a hierarchy for char
 ```cpp
 class GameCharacter {
 public:
-  virtual int healthValue() const;      // return character's health rating;
-  ...                                   // derived classes may redefine this
+  virtual int healthValue() const;  // return character's health rating;
+  ...                               // derived classes may redefine this
 };
 ```
 
@@ -21,24 +21,24 @@ We’ll begin with an interesting school of thought that argues that virtual fun
 ```cpp
 class GameCharacter {
 public:
-  int healthValue() const              // derived classes do not redefine
-  {                                    // this — see Item 36
+  int healthValue() const  // derived classes do not redefine
+  {                        // this — see Item 36
 
-    ...                                // do "before" stuff — see below
+    ...  // do "before" stuff — see below
 
-    int retVal = doHealthValue();      // do the real work
+    int retVal = doHealthValue();  // do the real work
 
-    ...                                // do "after" stuff — see below
+    ...  // do "after" stuff — see below
 
     return retVal;
   }
   ...
 
 private:
-  virtual int doHealthValue() const    // derived classes may redefine this
+  virtual int doHealthValue() const  // derived classes may redefine this
   {
-    ...                                // default algorithm for calculating
-  }                                    // character's health
+    ...  // default algorithm for calculating
+  }  // character's health
 };
 ```
 
@@ -57,7 +57,7 @@ Under the NVI idiom, it’s not strictly necessary that the virtual functions be
 The NVI idiom is an interesting alternative to public virtual functions, but from a design point of view, it’s little more than window dressing. After all, we’re still using virtual functions to calculate each character’s health. A more dramatic design assertion would be to say that calculating a character’s health is independent of the character’s type — that such calculations need not be part of the character at all. For example, we could require that each character’s constructor be passed a pointer to a health calculation function, and we could call that function to do the actual calculation:
 
 ```cpp
-class GameCharacter; // forward declaration
+class GameCharacter;  // forward declaration
 
 // function for the default health calculation algorithm
 int defaultHealthCalc(const GameCharacter& gc);
@@ -67,11 +67,9 @@ public:
   typedef int (*HealthCalcFunc)(const GameCharacter&);
 
   explicit GameCharacter(HealthCalcFunc hcf = defaultHealthCalc)
-  : healthFunc(hcf)
-  {}
+      : healthFunc(hcf) {}
 
-  int healthValue() const
-  { return healthFunc(*this); }
+  int healthValue() const { return healthFunc(*this); }
 
   ...
 
@@ -85,24 +83,22 @@ This approach is a simple application of another common design pattern, Strategy
 - Different instances of the same character type can have different health calculation functions. For example:
 
 ```cpp
-  class EvilBadGuy: public GameCharacter {
-  public:
-    explicit EvilBadGuy(HealthCalcFunc hcf = defaultHealthCalc)
-    : GameCharacter(hcf)
-    { ... }
+class EvilBadGuy : public GameCharacter {
+public:
+  explicit EvilBadGuy(HealthCalcFunc hcf = defaultHealthCalc)
+      : GameCharacter(hcf){...}
 
-    ...
+        ...
+};
 
-  };
+int loseHealthQuickly(const GameCharacter&);  // health calculation
+int loseHealthSlowly(const GameCharacter&);   // funcs with different
+                                              // behavior
 
-  int loseHealthQuickly(const GameCharacter&);   // health calculation
-  int loseHealthSlowly(const GameCharacter&);    // funcs with different
-                                                 // behavior
-
-  EvilBadGuy ebg1(loseHealthQuickly);            // same-type charac-
-  EvilBadGuy ebg2(loseHealthSlowly);             // ters with different
-                                                 // health-related
-                                                 // behavior
+EvilBadGuy ebg1(loseHealthQuickly);  // same-type charac-
+EvilBadGuy ebg2(loseHealthSlowly);   // ters with different
+                                     // health-related
+                                     // behavior
 ```
 
 - Health calculation functions for a particular character may be changed at runtime. For example, `GameCharacter` might offer a member function, `setHealthCalculator`, that allowed replacement of the current health calculation function.
@@ -118,21 +114,19 @@ Once you accustom yourself to templates and their use of implicit interfaces (se
 These constraints evaporate if we replace the use of a function pointer (such as `healthFunc`) with an object of type `tr1::function`. As [Item 54](./item-54.md) explains, such objects may hold <em>any callable entity</em> (i.e., function pointer, function object, or member function pointer) whose signature is compatible with what is expected. Here’s the design we just saw, this time using `tr1::function`:
 
 ```cpp
-class GameCharacter;                                   // as before
-int defaultHealthCalc(const GameCharacter& gc);        // as before
+class GameCharacter;                             // as before
+int defaultHealthCalc(const GameCharacter& gc);  // as before
 
 class GameCharacter {
 public:
   // HealthCalcFunc is any callable entity that can be called with
   // anything compatible with a GameCharacter and that returns anything
   // compatible with an int; see below for details
-  typedef std::tr1::function<int (const GameCharacter&)> HealthCalcFunc;
+  typedef std::tr1::function<int(const GameCharacter&)> HealthCalcFunc;
   explicit GameCharacter(HealthCalcFunc hcf = defaultHealthCalc)
-  : healthFunc(hcf)
-  {}
+      : healthFunc(hcf) {}
 
-  int healthValue() const
-  { return healthFunc(*this); }
+  int healthValue() const { return healthFunc(*this); }
 
   ...
 
@@ -144,7 +138,7 @@ private:
 As you can see, `HealthCalcFunc` is a typedef for a `tr1::function` instantiation. That means it acts like a generalized function pointer type. Look closely at what `HealthCalcFunc` is a typedef for:
 
 ```cpp
-std::tr1::function<int (const GameCharacter&)>
+std::tr1::function<int(const GameCharacter&)>
 ```
 
 Here I’ve highlighted the “target signature” of this `tr1::function` instantiation. That target signature is “function taking a `const GameCharacter&` and returning an `int`.” An object of this `tr1::function` type (i.e., of type `HealthCalcFunc`) may hold any callable entity compatible with the target signature. To be compatible means that `const GameCharacter&` either is or can be converted to the type of the entity’s parameter, and the entity’s return type either is or can be implicitly converted to `int`.
@@ -152,44 +146,46 @@ Here I’ve highlighted the “target signature” of this `tr1::function` insta
 Compared to the last design we saw (where `GameCharacter` held a pointer to a function), this design is almost the same. The only difference is that `GameCharacter` now holds a `tr1::function` object — a <em>generalized</em> pointer to a function. This change is so small, I’d call it inconsequential, except that a consequence is that clients now have staggeringly more flexibility in specifying health calculation functions:
 
 ```cpp
-short calcHealth(const GameCharacter&);           // health calculation
-                                                  // function; note
-                                                  // non-int return type
+short calcHealth(const GameCharacter&);  // health calculation
+                                         // function; note
+                                         // non-int return type
 
-struct HealthCalculator {                         // class for health
-  int operator()(const GameCharacter&) const      // calculation function
-  { ... }                                         // objects
+struct HealthCalculator {                     // class for health
+  int operator()(const GameCharacter&) const  // calculation function
+  {
+    ...
+  }  // objects
 };
 
 class GameLevel {
 public:
-  float health(const GameCharacter&) const;       // health calculation
-  ...                                             // mem function; note
-};                                                // non-int return type
+  float health(const GameCharacter&) const;  // health calculation
+  ...                                        // mem function; note
+};  // non-int return type
 
-class EvilBadGuy: public GameCharacter {          // as before
+class EvilBadGuy : public GameCharacter {  // as before
   ...
 };
-class EyeCandyCharacter: public GameCharacter {   // another character
+class EyeCandyCharacter : public GameCharacter {  // another character
   ...                                             // type; assume same
-};                                                // constructor as
-                                                  // EvilBadGuy
+};  // constructor as
+// EvilBadGuy
 
-EvilBadGuy ebg1(calcHealth);                      // character using a
-                                                  // health calculation
-                                                  // function
+EvilBadGuy ebg1(calcHealth);  // character using a
+                              // health calculation
+                              // function
 
-EyeCandyCharacter ecc1(HealthCalculator());       // character using a
-                                                  // health calculation
-                                                  // function object
+EyeCandyCharacter ecc1(HealthCalculator());  // character using a
+                                             // health calculation
+                                             // function object
 
 GameLevel currentLevel;
 ...
 
-EvilBadGuy ebg2(                                  // character using a
-  std::tr1::bind(&GameLevel::health,              // health calculation
-               currentLevel,                      // member function;
-               _1)                                // see below for details
+EvilBadGuy ebg2(                        // character using a
+    std::tr1::bind(&GameLevel::health,  // health calculation
+                   currentLevel,        // member function;
+                   _1)                  // see below for details
 );
 ```
 

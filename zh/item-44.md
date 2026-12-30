@@ -15,12 +15,12 @@ Templates 是节省时间和避免代码重复的一个奇方妙法。不再需�
 举个例子，假设你想为固定尺寸的正方矩阵编写一个 `template`。该矩阵的性质之一是支持逆矩阵运算（matrix inversion）。
 
 ```cpp
-template<typename T,      // template支持nxn矩阵，元素是
+template <typename T,     // template支持nxn矩阵，元素是
           std::size_t n>  // 类型为T的objects；见以下
 class SquareMatrix {      // 关于size_t参数的信息
 public:
   ...
-  void invert();          // 求逆矩阵
+  void invert();  // 求逆矩阵
 };
 ```
 
@@ -43,24 +43,24 @@ sm2.invert();  // 调用SquareMatrix<double，10>::invert
 如果你看到两个函数完全相同，只除了一个使用 5 而另一个使用 10，你会怎么做？你的本能会为它们建立一个带数值参数的函数，然后以 5 和 10 来调用这个带参数的函数，而不重复代码。你的本能很好，下面是对 `SquareMatrix` 的第一次修改：
 
 ```cpp
-template<typename T>                         // 与尺寸无关的 base class,
-class SquareMatrixBase {                     // 用于正方矩阵
+template <typename T>     // 与尺寸无关的 base class,
+class SquareMatrixBase {  // 用于正方矩阵
 protected:
   ...
-  void invert(std::size_t matrixSize);       // 以给定的尺寸求逆矩阵
+  void invert(std::size_t matrixSize);  // 以给定的尺寸求逆矩阵
   ...
 };
 
-template<typename T, std::size_t n>
-class SquareMatrix: private SquareMatrixBase<T> {
+template <typename T, std::size_t n>
+class SquareMatrix : private SquareMatrixBase<T> {
 private:
-  using SquareMatrixBase<T>::invert;         // 避免遮掩 base 版的
-                                             // invert；见条款 33
+  using SquareMatrixBase<T>::invert;  // 避免遮掩 base 版的
+                                      // invert；见条款 33
 public:
   ...
-  void invert() { this->invert(n); }         // 制造一个 inline 调用，调用
-};                                           // base class 版的 invert。稍后
-                                             // 说明为什么这儿出现 this->
+  void invert() { this->invert(n); }  // 制造一个 inline 调用，调用
+};  // base class 版的 invert。稍后
+// 说明为什么这儿出现 this->
 ```
 
 就如你所看到，带参数的 `invert` 位于 base `class` `SquareMatrixBase` 中。和 `SquareMatrix` 一样，`SquareMatrixBase` 也是个 `template`，不同的是它只对“矩阵元素对象的类型”参数化，不对矩阵的尺寸参数化。因此对于某给定之元素对象类型，所有矩阵共享同一个（也是唯一个）`SquareMatrixBase` `class`。它们也将因此共享这唯一个 `class` 内的 `invert`。
@@ -72,52 +72,54 @@ public:
 另一个办法是令 `SquareMatrixBase` 贮存一个指针，指向矩阵数值所在的内存。而只要它存储了那些东西，也就可能存储矩阵尺寸。成果看起来像这样：
 
 ```cpp
-template<typename T>
+template <typename T>
 class SquareMatrixBase {
 protected:
-  SquareMatrixBase(std::size_t n, T *pMem)  // 存储矩阵大小和一个
-  : size(n), pData(pMem) {}                 // 指针，指向矩阵数值。
+  SquareMatrixBase(std::size_t n, T* pMem)  // 存储矩阵大小和一个
+      : size(n), pData(pMem) {}             // 指针，指向矩阵数值。
 
-  void setDataPtr(T *ptr) { pData = ptr; }  // 重新赋值给pData。
+  void setDataPtr(T* ptr) { pData = ptr; }  // 重新赋值给pData。
   ...
 
 private:
-  std::size_t size;                         // 矩阵的大小。
+  std::size_t size;  // 矩阵的大小。
 
-  T *pData;                                 // 指针，指向矩阵内容。
+  T* pData;  // 指针，指向矩阵内容。
 };
 ```
 
 这允许 derived classes 决定内存分配方式。某些实现版本也许会决定将矩阵数据存储在 `SquareMatrix` 对象内部：
 
 ```cpp
-template<typename T, std::size_t n>
-class SquareMatrix: private SquareMatrixBase<T> {
+template <typename T, std::size_t n>
+class SquareMatrix : private SquareMatrixBase<T> {
 public:
-  SquareMatrix()                     // 送出矩阵大小和
-  : SquareMatrixBase<T>(n, data) {}  // 数据指针给baseclass。
+  SquareMatrix()                         // 送出矩阵大小和
+      : SquareMatrixBase<T>(n, data) {}  // 数据指针给baseclass。
   ...
 
 private:
-  T data[n*n];
+  T data[n * n];
 };
 ```
 
 这种类型的对象不需要动态分配内存，但对象自身可能非常大。另一种做法是把每一个矩阵的数据放进 heap（也就是通过 `new` 来分配内存）：
 
 ```cpp
-template<typename T, std::size_t n>
-class SquareMatrix: private SquareMatrixBase<T> {
+template <typename T, std::size_t n>
+class SquareMatrix : private SquareMatrixBase<T> {
 public:
-  SquareMatrix()                      // 将baseclass的数据指针设为null，
-  : SquareMatrixBase<T>(n, 0),        // 为矩阵内容分配内存，
-    pData(new T[n*n])                 // 将指向该内存的指针存储起来，
-  { this->setDataPtr(pData.get()); }  // 然后将它的一个副本交给baseclass
+  SquareMatrix()                    // 将baseclass的数据指针设为null，
+      : SquareMatrixBase<T>(n, 0),  // 为矩阵内容分配内存，
+        pData(new T[n * n])         // 将指向该内存的指针存储起来，
+  {
+    this->setDataPtr(pData.get());
+  }  // 然后将它的一个副本交给baseclass
   ...
 
 private:
-  boost::scoped_array<T> pData;       // 关于boost::scoped_array,
-                                      // 见条款13。
+  boost::scoped_array<T> pData;  // 关于boost::scoped_array,
+                                 // 见条款13。
 };
 ```
 

@@ -8,7 +8,7 @@ public:
   virtual void f() const;
 };
 
-class D: public B {
+class D : public B {
 public:
   virtual void f();
 };
@@ -17,7 +17,7 @@ public:
 The idea is for `D::f` to redefine the virtual function `B::f`, but there’s a mistake: in `B`, `f` is a `const` member function, but in `D` it’s not declared `const`. One compiler I know says this about that:
 
 ```cpp
-warning: D::f() hides virtual B::f()
+warning : D::f() hides virtual B::f()
 ```
 
 Too many inexperienced programmers respond to this message by saying to themselves, “Of <em>course</em> `D::f` hides `B::f` — that’s what it’s <em>supposed</em> to do!” Wrong. This compiler is trying to tell you that the `f` declared in `B` has not been redeclared in `D`; instead, it’s been hidden entirely (see [Item 33](./item-33.md) for a description of why this is so). Ignoring this compiler warning will almost certainly lead to erroneous program behavior, followed by a lot of debugging to discover something this compiler detected in the first place.

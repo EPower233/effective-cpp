@@ -5,12 +5,12 @@ I noted in the Introduction to this book that having classes support implicit ty
 ```cpp
 class Rational {
 public:
-  Rational(int numerator = 0,         // ctor is deliberately not explicit;
-           int denominator = 1);      // allows implicit int-to-Rational
-                                      // conversions
+  Rational(int numerator   = 0,   // ctor is deliberately not explicit;
+           int denominator = 1);  // allows implicit int-to-Rational
+                                  // conversions
 
-  int numerator() const;              // accessors for numerator and
-  int denominator() const;            // denominator — see Item 22
+  int numerator() const;    // accessors for numerator and
+  int denominator() const;  // denominator — see Item 22
 
 private:
   ...
@@ -36,9 +36,9 @@ This design lets you multiply rationals with the greatest of ease:
 Rational oneEighth(1, 8);
 Rational oneHalf(1, 2);
 
-Rational result = oneHalf * oneEighth;          // fine
+Rational result = oneHalf * oneEighth;  // fine
 
-result = result * oneEighth;                    // fine
+result = result * oneEighth;  // fine
 ```
 
 But you’re not satisfied. You’d also like to support mixed-mode operations, where `Rational`s can be multiplied with, for example, `int`s. After all, few things are as natural as multiplying two numbers together, even if they happen to be different types of numbers.
@@ -46,9 +46,9 @@ But you’re not satisfied. You’d also like to support mixed-mode operations, 
 When you try to do mixed-mode arithmetic, however, you find that it works only half the time:
 
 ```cpp
-result = oneHalf * 2;                          // fine
+result = oneHalf * 2;  // fine
 
-result = 2 * oneHalf;                          // error!
+result = 2 * oneHalf;  // error!
 ```
 
 This is a bad omen. Multiplication is supposed to be commutative, remember?
@@ -56,15 +56,15 @@ This is a bad omen. Multiplication is supposed to be commutative, remember?
 The source of the problem becomes apparent when you rewrite the last two examples in their equivalent functional form:
 
 ```cpp
-result = oneHalf.operator*(2);                  // fine
+result = oneHalf.operator*(2);  // fine
 
-result = 2.operator*(oneHalf);                  // error!
+result = 2.operator * (oneHalf);  // error!
 ```
 
 The object `oneHalf` is an instance of a class that contains an `operator*`, so compilers call that function. However, the integer 2 has no associated class, hence no `operator*` member function. Compilers will also look for non-member `operator*`s (i.e., ones at namespace or global scope) that can be called like this:
 
 ```cpp
-result = operator*(2, oneHalf);                 // error!
+result = operator*(2, oneHalf);  // error!
 ```
 
 But in this example, there is no non-member `operator*` taking an `int` and a `Rational`, so the search fails.
@@ -74,19 +74,19 @@ Look again at the call that succeeds. You’ll see that its second parameter is 
 What’s going on is implicit type conversion. Compilers know you’re passing an `int` and that the function requires a `Rational`, but they also know they can conjure up a suitable `Rational` by calling the `Rational` constructor with the `int` you provided, so that’s what they do. That is, they treat the call as if it had been written more or less like this:
 
 ```cpp
-const Rational temp(2);             // create a temporary
-                                    // Rational object from 2
+const Rational temp(2);  // create a temporary
+                         // Rational object from 2
 
-result = oneHalf * temp;            // same as oneHalf.operator*(temp);
+result = oneHalf * temp;  // same as oneHalf.operator*(temp);
 ```
 
 Of course, compilers do this only because a non-`explicit` constructor is involved. If `Rational`’s constructor were `explicit`, neither of these statements would compile:
 
 ```cpp
-result = oneHalf * 2;               // error! (with explicit ctor);
-                                    // can't convert 2 to Rational
+result = oneHalf * 2;  // error! (with explicit ctor);
+                       // can't convert 2 to Rational
 
-result = 2 * oneHalf;               // same error, same problem
+result = 2 * oneHalf;  // same error, same problem
 ```
 
 That would fail to support mixed-mode arithmetic, but at least the behavior of the two statements would be consistent.
@@ -94,9 +94,9 @@ That would fail to support mixed-mode arithmetic, but at least the behavior of t
 Your goal, however, is both consistency and support for mixed-mode arithmetic, i.e., a design where both of the above statements will compile. That brings us back to these two statements and why, even when `Rational`’s constructor is not `explicit`, one compiles and one does not:
 
 ```cpp
-result = oneHalf * 2;               // fine (with non-explicit ctor)
+result = oneHalf * 2;  // fine (with non-explicit ctor)
 
-result = 2 * oneHalf;               // error! (even with non-explicit ctor)
+result = 2 * oneHalf;  // error! (even with non-explicit ctor)
 ```
 
 It turns out that parameters are eligible for implicit type conversion <em>only if they are listed in the parameter list</em>. The implicit parameter corresponding to the object on which the member function is invoked — the one `this` points to — is <em>never</em> eligible for implicit conversions. That’s why the first call compiles and the second one does not. The first case involves a parameter listed in the parameter list, but the second one doesn’t.
@@ -105,23 +105,21 @@ You’d still like to support mixed-mode arithmetic, however, and the way to do 
 
 ```cpp
 class Rational {
-
-  ...                                            // contains no operator*
-
+  ...  // contains no operator*
 };
 
-const Rational operator*(const Rational& lhs,    // now a non-member
-                        const Rational& rhs)     // function
+const Rational operator*(const Rational& lhs,  // now a non-member
+                         const Rational& rhs)  // function
 {
   return Rational(lhs.numerator() * rhs.numerator(),
-                 lhs.denominator() * rhs.denominator());
+                  lhs.denominator() * rhs.denominator());
 }
 
 Rational oneFourth(1, 4);
 Rational result;
 
-result = oneFourth * 2;                          // fine
-result = 2 * oneFourth;                          // hooray, it works!
+result = oneFourth * 2;  // fine
+result = 2 * oneFourth;  // hooray, it works!
 ```
 
 This is certainly a happy ending to the tale, but there is a nagging worry. Should `operator*` be made a friend of the `Rational` class?

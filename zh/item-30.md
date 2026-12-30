@@ -29,9 +29,11 @@ private:
 明确声明 `inline` 函数的做法则是在其定义式前加上关键字 `inline`。例如标准的 `max` `template`（来自&lt;algorithm&gt;）往往这样实现出来：
 
 ```cpp
-template<typename T>                              // 明确申请inline：
+template <typename T>                             // 明确申请inline：
 inline const T& std::max(const T& a, const T& b)  // std::max之前有
-{ return a < b ? b : a; }                         // 关键字"inline"
+{
+  return a < b ? b : a;
+}  // 关键字"inline"
 ```
 
 “`max` 是个 `template`”带出了一项观察结果：我们发现 `inline` 函数和 templates 两者通常都被定义于头文件内。这使得某些程序员以为 `function` templates 一定必须是 `inline`。这个结论不但无效而且可能有害，值得深入看一看。
@@ -49,11 +51,13 @@ Template 的具现化与 inlining 无关。如果你正在写一个 `template` �
 有时候虽然编译器有意愿 inlining 某个函数，还是可能为该函数生成一个函数本体。举个例子，如果程序要取某个 `inline` 函数的地址，编译器通常必须为此函数生成一个 outlined 函数本体。毕竟编译器哪有能力提出一个指针指向并不存在的函数呢？与此并提的是，编译器通常不对“通过函数指针而进行的调用”实施 inlining，这意味对 `inline` 函数的调用有可能被 inlined，也可能不被 inlined，取决于该调用的实施方式：
 
 ```cpp
-inline void f() { ... }   // 假设编译器有意愿 inline “对 f 的调用”
-void (*pf)() = f;         // pf 指向 f
+inline void f() {
+  ...
+}                  // 假设编译器有意愿 inline “对 f 的调用”
+void (*pf)() = f;  // pf 指向 f
 ...
-f();                      // 这个调用将被 inlined，因为它是一个正常调用。
-pf();                     // 这个调用或许不被 inlined，因为它通过函数指针达成。
+f();   // 这个调用将被 inlined，因为它是一个正常调用。
+pf();  // 这个调用或许不被 inlined，因为它通过函数指针达成。
 ```
 
 即使你从未使用函数指针，“未被成功 inlined”的 `inline` 函数还是有可能缠住你，因为程序员并非唯一要求函数指针的人。有时候编译器会生成构造函数和析构函数的 outline 副本，如此一来它们就可以获得指针指向那些函数，在 `array` 内部元素的构造和析构过程中使用。
@@ -66,12 +70,12 @@ public:
   ...
 
 private:
-  std::string bm1, bm2;       // base成员1和2
+  std::string bm1, bm2;  // base成员1和2
 };
 
-class Derived: public Base {
+class Derived : public Base {
 public:
-  Derived() {}                // Derived构造函数是空的，哦，是吗？
+  Derived() {}  // Derived构造函数是空的，哦，是吗？
   ...
 
 private:
@@ -84,30 +88,35 @@ private:
 C++ 对于“对象被创建和被销毁时发生什么事”做了各式各样的保证。当你使用 `new`，动态创建的对象被其构造函数自动初始化；当你使用 `delete`，对应的析构函数会被调用。当你创建一个对象，其每一个 base `class` 及每一个成员变量都会被自动构造；当你销毁一个对象，反向程序的析构行为亦会自动发生。如果有个异常在对象构造期间被抛出，该对象已构造好的那一部分会被自动销毁。在这些情况中 C++ 描述了什么一定会发生，但没有说如何发生。“事情如何发生”是编译器实现者的权责，不过至少有一点很清楚，那就是它们不可能凭空发生。你的程序内一定有某些代码让那些事情发生，而那些代码一一由编译器于编译期间代为产生并安插到你的程序中的代码一一肯定存在于某个地方。有时候就放在你的构造函数和析构函数内，所以我们可以想象，编译器为稍早说的那个表面上看起来为空的 `Derived` 构造函数所产生的代码，相当于以下所列：
 
 ```cpp
-Derived::Derived()                    // “空白Derived构造函数”的观念性实现
+Derived::Derived()  // “空白Derived构造函数”的观念性实现
 {
+  Base::Base();  // 初始化“Base成分”
 
-  Base::Base();                       // 初始化“Base成分”
-
-  try { dm1.std::string::string(); }  // 试图构造dml。
-  catch (...) {                       // 如果抛出异常就
-    Base::~Base();                    // 销毁baseclass成分，并
-    throw;                            // 传播该异常。
+  try {
+    dm1.std::string::string();
+  }                 // 试图构造dml。
+  catch (...) {     // 如果抛出异常就
+    Base::~Base();  // 销毁baseclass成分，并
+    throw;          // 传播该异常。
   }
 
-  try { dm2.std::string::string(); }  // 试图构造dm2。
-  catch(...) {                        // 如果抛出异常就
-    dm1.std::string::~string();       // 销毁dml，
-    Base::~Base();                    // 销毁baseclass成分，并
-    throw;                            // 传播该异常。
+  try {
+    dm2.std::string::string();
+  }                              // 试图构造dm2。
+  catch (...) {                  // 如果抛出异常就
+    dm1.std::string::~string();  // 销毁dml，
+    Base::~Base();               // 销毁baseclass成分，并
+    throw;                       // 传播该异常。
   }
 
-  try { dm3.std::string::string(); }  // 试图构造dm3。
-  catch(...) {                        // 如果抛出异常就
-    dm2.std::string::~string();       // 销毁dm2，
-    dm1.std::string::~string();       // 销毁dml，
-    Base::~Base();                    // 销毁baseclass成分，并
-    throw;                            // 传播该异常。
+  try {
+    dm3.std::string::string();
+  }                              // 试图构造dm3。
+  catch (...) {                  // 如果抛出异常就
+    dm2.std::string::~string();  // 销毁dm2，
+    dm1.std::string::~string();  // 销毁dml，
+    Base::~Base();               // 销毁baseclass成分，并
+    throw;                       // 传播该异常。
   }
 }
 ```

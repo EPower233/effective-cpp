@@ -1,0 +1,121 @@
+{
+  "slug": "effective-cpp",
+  "pages": {
+    "item-16.md": [
+      {
+        "zh": "zh-p0105",
+        "en": "p104-1",
+        "use": "localized",
+        "zhCaption": "单一对象与对象数组的内存布局",
+        "enCaption": "Single objects and arrays in memory",
+        "sha256": "ac7cb4e13e4ccf7e4ce287b15afc19dd2a684afe097eaab58b8d4443dbb8545a"
+      }
+    ],
+    "item-32.md": [
+      {
+        "zh": "zh-p0184",
+        "en": "p183-1",
+        "use": "zh",
+        "zhCaption": "Rectangle 与 Square 的继承关系",
+        "enCaption": "Should Square inherit from Rectangle?",
+        "sha256": "d73d53d02ed4816a84aa16965c9dafa5bd06355db0e96d5c0e02189fce32cd3d"
+      }
+    ],
+    "item-33.md": [
+      {
+        "zh": "zh-p0187",
+        "en": "p186-1",
+        "use": "localized",
+        "zhCaption": "全局作用域与 someFunc 的局部作用域",
+        "enCaption": "Global scope and the local scope of someFunc",
+        "sha256": "11a68d1e6849e700fdd0313ba218eb66321db0353817db58fa7c29413186e2b1"
+      },
+      {
+        "zh": "zh-p0188",
+        "en": "p187-1",
+        "use": "localized",
+        "zhCaption": "Base 和 Derived 的作用域",
+        "enCaption": "The scopes of Base and Derived",
+        "sha256": "25d5e7278e831ecac4b055161f3031cc224379712141e93606dda224eb4a5fc9",
+        "afterCode": true
+      },
+      {
+        "zh": "zh-p0189",
+        "en": "p188-1",
+        "use": "localized",
+        "zhCaption": "Derived 的同名成员遮掩基类成员",
+        "enCaption": "Names in Derived hide members of Base",
+        "sha256": "7a4fc92d20b51549991b694343914b67b9da76b265eb660241f142c726a47239",
+        "afterCode": true
+      },
+      {
+        "zh": "zh-p0190",
+        "en": "p189-1",
+        "use": "localized",
+        "zhCaption": "使用 using 声明引入基类成员",
+        "enCaption": "Making base class members visible with using declarations",
+        "sha256": "83caeb388d2a3082c098de33347a252fe2ea43559917cc30cf22c12fbfd610ff",
+        "afterCode": true
+      }
+    ],
+    "item-35.md": [
+      {
+        "zh": "zh-p0207",
+        "en": "p206-1",
+        "use": "en",
+        "zhCaption": "游戏角色与健康计算策略的继承关系",
+        "enCaption": "Game characters and strategies for calculating health",
+        "sha256": "0611bfbd695df8bcb6036aa181cc676a321da04f51c3c5e041f5631254485862"
+      }
+    ],
+    "item-37.md": [
+      {
+        "zh": "zh-p0212",
+        "en": "p211-1",
+        "use": "zh",
+        "zhCaption": "Shape 及其派生类 Rectangle 和 Circle",
+        "enCaption": "Shape and its derived classes Rectangle and Circle",
+        "sha256": "271f374a13742714df0e5e5fc953de2bb1510c85b4592505d71805196bb5f147"
+      }
+    ],
+    "item-39.md": [
+      {
+        "zh": "zh-p0220",
+        "en": "p219-1",
+        "use": "zh",
+        "zhCaption": "Widget 内含从 Timer 派生的 WidgetTimer",
+        "enCaption": "Widget contains a WidgetTimer derived from Timer",
+        "sha256": "b8e69b37b62cc62ed91450bf65dca98e4f9f36036768af286fb0bdb539288583",
+        "afterCode": true
+      }
+    ],
+    "item-40.md": [
+      {
+        "zh": "zh-p0224",
+        "en": "p223-1",
+        "use": "zh",
+        "zhCaption": "File 经 InputFile 和 OutputFile 形成菱形继承",
+        "enCaption": "Diamond inheritance through InputFile and OutputFile",
+        "sha256": "b8ad24f3f5285c6ea60711ebd002003d402e4ffa4c4af44fe276dadc1980e598",
+        "afterCode": true
+      },
+      {
+        "zh": "zh-p0225",
+        "en": "p224-1",
+        "use": "zh",
+        "zhCaption": "以 virtual 继承共享 File 基类",
+        "enCaption": "Sharing the File base class through virtual inheritance",
+        "sha256": "9c5394bb3b2ecf2eef7c755abf2d996d6da49350bfc25c6ab0434237915e3bce",
+        "afterCode": true
+      },
+      {
+        "zh": "zh-p0229",
+        "en": "p228-1",
+        "use": "zh",
+        "zhCaption": "CPerson 公有继承 IPerson、私有继承 PersonInfo",
+        "enCaption": "CPerson inherits publicly from IPerson and privately from PersonInfo",
+        "sha256": "89447522f8f8838aa8ead01214d33c81d5c9d22dad0eccf9c4d7d0f3596f6ab1"
+      }
+    ]
+  }
+}

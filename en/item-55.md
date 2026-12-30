@@ -35,18 +35,19 @@ Boost’s bevy of libraries addresses a cornucopia of topics, grouped into over 
 - <strong>Function objects and higher-order programming</strong>, including several libraries that were used as the basis for functionality in TR1. One interesting library is the Lambda library, which makes it so easy to create function objects on the fly, you’re unlikely to realize that’s what you’re doing:
 
 ```cpp
-  using namespace boost::lambda;                   // make boost::lambda
-                                                   // functionality visible
+using namespace boost::lambda;  // make boost::lambda
+                                // functionality visible
 
-  std::vector<int> v;
+std::vector<int> v;
 
-  ...
+...
 
-  std::for_each(v.begin(), v.end(),                // for each element x in
-               std::cout << _1 * 2 + 10 << "\n");  // v, print x*2+10;
-                                                   // "_1" is the Lambda
-                                                   // library's placeholder
-                                                   // for the current element
+std::for_each(v.begin(),
+              v.end(),                            // for each element x in
+              std::cout << _1 * 2 + 10 << "\n");  // v, print x*2+10;
+                                                  // "_1" is the Lambda
+                                                  // library's placeholder
+                                                  // for the current element
 ```
 
 - <strong>Generic programming</strong>, including an extensive set of traits classes. (See [Item 47](./item-47.md) for information on traits).
@@ -54,13 +55,13 @@ Boost’s bevy of libraries addresses a cornucopia of topics, grouped into over 
 - <strong>Template metaprogramming</strong> (TMP — see [Item 48](./item-48.md)), including a library for compile-time assertions, as well as the Boost MPL Library. Among the nifty things in MPL is support for STL-like data structures of compile-time entities like <em>types</em>, e.g.,
 
 ```cpp
-  // create a list-like compile-time container of three types (float,
-  // double, and long double) and call the container "floats"
-  typedef boost::mpl::list<float, double, long double> floats;
+// create a list-like compile-time container of three types (float,
+// double, and long double) and call the container "floats"
+typedef boost::mpl::list<float, double, long double> floats;
 
-  // create a new compile-time list of types consisting of the types in
-  // "floats" plus "int" inserted at the front; call the new container "types"
-  typedef boost::mpl::push_front<floats, int>::type types;
+// create a new compile-time list of types consisting of the types in
+// "floats" plus "int" inserted at the front; call the new container "types"
+typedef boost::mpl::push_front<floats, int>::type types;
 ```
 
 Such containers of types (often known as <em>typelists</em>, though they can also be based on an `mpl::vector` as well as an `mpl::list`) open the door to a wide range of powerful and important TMP applications.

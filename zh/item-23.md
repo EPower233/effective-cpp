@@ -30,8 +30,7 @@ public:
 当然，这一机能也可由一个 non-member 函数调用适当的 member 函数而提供出来：
 
 ```cpp
-void clearBrowser(WebBrowser& wb)
-{
+void clearBrowser(WebBrowser& wb) {
   wb.clearCache();
   wb.clearHistory();
   wb.removeCookies();
@@ -56,9 +55,11 @@ void clearBrowser(WebBrowser& wb)
 
 ```cpp
 namespace WebBrowserStuff {
-  class WebBrowser { ... };
-  void clearBrowser(WebBrowser& wb);
+class WebBrowser {
   ...
+};
+void clearBrowser(WebBrowser& wb);
+...
 }
 ```
 
@@ -70,19 +71,21 @@ namespace WebBrowserStuff {
 // 头文件 "webbrowser.h" — 这个头文件针对 class WebBrowser 自身
 // 及 WebBrowser 核心机能。
 namespace WebBrowserStuff {
-  class WebBrowser { ... };
-  ...                  // 核心机能，例如几乎所有客户都需要的
-                       // non-member 函数。
+class WebBrowser {
+  ...
+};
+...  // 核心机能，例如几乎所有客户都需要的
+     // non-member 函数。
 }
 
 // 头文件 "webbrowserbookmarks.h"
 namespace WebBrowserStuff {
-  ...                  // 与书签相关的便利函数
+...  // 与书签相关的便利函数
 }
 
 // 头文件 "webbrowsercookies.h"
 namespace WebBrowserStuff {
-  ...                  // 与 cookie 相关的便利函数
+...  // 与 cookie 相关的便利函数
 }
 ...
 ```

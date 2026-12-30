@@ -5,9 +5,9 @@
 For example, suppose you’re using a C API to manipulate mutex objects of type `Mutex` offering functions `lock` and `unlock`:
 
 ```cpp
-void lock(Mutex *pm);               // lock mutex pointed to by pm
+void lock(Mutex* pm);  // lock mutex pointed to by pm
 
-void unlock(Mutex *pm);             // unlock the mutex
+void unlock(Mutex* pm);  // unlock the mutex
 ```
 
 To make sure that you never forget to unlock a `Mutex` you’ve locked, you’d like to create a class to manage locks. The basic structure of such a class is dictated by the RAII principle that resources are acquired during construction and released during destruction:
@@ -15,41 +15,41 @@ To make sure that you never forget to unlock a `Mutex` you’ve locked, you’d 
 ```cpp
 class Lock {
 public:
-  explicit Lock(Mutex *pm)
-  : mutexPtr(pm)
-  { lock(mutexPtr); }                           // acquire resource
+  explicit Lock(Mutex* pm) : mutexPtr(pm) {
+    lock(mutexPtr);
+  }  // acquire resource
 
-  ~Lock() { unlock(mutexPtr); }                 // release resource
+  ~Lock() { unlock(mutexPtr); }  // release resource
 
 private:
-  Mutex *mutexPtr;
+  Mutex* mutexPtr;
 };
 ```
 
 Clients use `Lock` in the conventional RAII fashion:
 
 ```cpp
-Mutex m;                         // define the mutex you need to use
+Mutex m;  // define the mutex you need to use
 
 ...
 
-{                                // create block to define critical section
+{  // create block to define critical section
 
-  Lock ml(&m);                   // lock the mutex
+  Lock ml(&m);  // lock the mutex
 
-  ...                            // perform critical section operations
+  ...  // perform critical section operations
 
-}                                // automatically unlock mutex at end
-                                 // of block
+}  // automatically unlock mutex at end
+// of block
 ```
 
 This is fine, but what should happen if a `Lock` object is copied?
 
 ```cpp
-Lock ml1(&m);                      // lock m
+Lock ml1(&m);  // lock m
 
-Lock ml2(ml1);                     // copy ml1 to ml2 — what should
-                                   // happen here?
+Lock ml2(ml1);  // copy ml1 to ml2 — what should
+                // happen here?
 ```
 
 This is a specific example of a more general question, one that every RAII class author must confront: what should happen when an RAII object is copied? Most of the time, you’ll want to choose one of the following possibilities:
@@ -57,12 +57,10 @@ This is a specific example of a more general question, one that every RAII class
 - <strong>Prohibit copying.</strong> In many cases, it makes no sense to allow RAII objects to be copied. This is likely to be true for a class like `Lock`, because it rarely makes sense to have “copies” of synchronization primitives. When copying makes no sense for an RAII class, you should prohibit it. [Item 6](./item-06.md) explains how to do that: declare the copying operations private. For `Lock`, that could look like this:
 
 ```cpp
-  class Lock: private Uncopyable {             // prohibit copying — see
-  public:                                      // Item 6
-
-    ...                                        // as before
-
-  };
+class Lock : private Uncopyable {  // prohibit copying — see
+public:                            // Item 6
+  ...                              // as before
+};
 ```
 
 - <strong>Reference-count the underlying resource.</strong> Sometimes it’s desirable to hold on to a resource until the last object using it has been destroyed. When that’s the case, copying an RAII object should increment the count of the number of objects referring to the resource. This is the meaning of “copy” used by `tr1::shared_ptr`.
@@ -72,18 +70,18 @@ Often, RAII classes can implement reference-counting copying behavior by contain
 Fortunately, `tr1::shared_ptr` allows specification of a “deleter” — a function or function object to be called when the reference count goes to zero. (This functionality does not exist for `auto_ptr`, which <em>always</em> deletes its pointer.) The deleter is an optional second parameter to the `tr1::shared_ptr` constructor, so the code would look like this:
 
 ```cpp
-    class Lock {
-    public:
-      explicit Lock(Mutex *pm)                 // init shared_ptr with the Mutex
-      : mutexPtr(pm, unlock)                   // to point to and the unlock func
-      {                                        // as the deleter
+class Lock {
+public:
+  explicit Lock(Mutex* pm)    // init shared_ptr with the Mutex
+      : mutexPtr(pm, unlock)  // to point to and the unlock func
+  {                           // as the deleter
 
-        lock(mutexPtr.get());                  // see Item 15 for info on "get"
-      }
+    lock(mutexPtr.get());  // see Item 15 for info on "get"
+  }
 
-    private:
-      std::tr1::shared_ptr<Mutex> mutexPtr;    // use shared_ptr
-    };                                         // instead of raw pointer
+private:
+  std::tr1::shared_ptr<Mutex> mutexPtr;  // use shared_ptr
+};  // instead of raw pointer
 ```
 
 In this example, notice how the `Lock` class no longer declares a destructor. That’s because there’s no need to. [Item 5](./item-05.md) explains that a class’s destructor (regardless of whether it is compiler-generated or user-defined) automatically invokes the destructors of the class’s non-static data members. In this example, that’s `mutexPtr`. But `mutexPtr`’s destructor will automatically call the `tr1::shared_ptr`’s deleter — `unlock`, in this case — when the mutex’s reference count goes to zero. (People looking at the class’s source code would probably appreciate a comment indicating that you didn’t forget about destruction, you’re just relying on the default compiler-generated behavior.)

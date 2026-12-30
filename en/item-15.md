@@ -11,14 +11,14 @@ std::tr1::shared_ptr<Investment> pInv(createInvestment());  // from Item 13
 Suppose that a function you’d like to use when working with `Investment` objects is this:
 
 ```cpp
-int daysHeld(const Investment *pi);        // return number of days
-                                           // investment has been held
+int daysHeld(const Investment* pi);  // return number of days
+                                     // investment has been held
 ```
 
 You’d like to call it like this,
 
 ```cpp
-int days = daysHeld(pInv);                // error!
+int days = daysHeld(pInv);  // error!
 ```
 
 but the code won’t compile: `daysHeld` wants a raw `Investment*` pointer, but you’re passing an object of type `tr1::shared_ptr<Investment>`.
@@ -28,56 +28,56 @@ You need a way to convert an object of the RAII class (in this case, `tr1::share
 `tr1::shared_ptr` and `auto_ptr` both offer a `get` member function to perform an explicit conversion, i.e., to return (a copy of) the raw pointer inside the smart pointer object:
 
 ```cpp
-int days = daysHeld(pInv.get());            // fine, passes the raw pointer
-                                            // in pInv to daysHeld
+int days = daysHeld(pInv.get());  // fine, passes the raw pointer
+                                  // in pInv to daysHeld
 ```
 
 Like virtually all smart pointer classes, `tr1::shared_ptr` and `auto_ptr` also overload the pointer dereferencing operators (`operator->` and `operator*`), and this allows implicit conversion to the underlying raw pointers:
 
 ```cpp
-class Investment {                                   // root class for a hierarchy
-public:                                              // of investment types
+class Investment {  // root class for a hierarchy
+public:             // of investment types
   bool isTaxFree() const;
   ...
 };
 
-Investment* createInvestment();                      // factory function
+Investment* createInvestment();  // factory function
 
-std::tr1::shared_ptr<Investment>                     // have tr1::shared_ptr
-  pi1(createInvestment());                           // manage a resource
+std::tr1::shared_ptr<Investment>  // have tr1::shared_ptr
+    pi1(createInvestment());      // manage a resource
 
-bool taxable1 = !(pi1->isTaxFree());                 // access resource
-                                                     // via operator->
+bool taxable1 = !(pi1->isTaxFree());  // access resource
+                                      // via operator->
 ...
 
-std::auto_ptr<Investment> pi2(createInvestment());   // have auto_ptr
-                                                     // manage a
-                                                     // resource
+std::auto_ptr<Investment> pi2(createInvestment());  // have auto_ptr
+                                                    // manage a
+                                                    // resource
 
-bool taxable2 = !((*pi2).isTaxFree());               // access resource
-                                                     // via operator*
+bool taxable2 = !((*pi2).isTaxFree());  // access resource
+                                        // via operator*
 ...
 ```
 
 Because it is sometimes necessary to get at the raw resource inside an RAII object, some RAII class designers grease the skids by offering an implicit conversion function. For example, consider this RAII class for fonts that are native to a C API:
 
 ```cpp
-FontHandle getFont();                   // from C API — params omitted
-                                        // for simplicity
+FontHandle getFont();  // from C API — params omitted
+                       // for simplicity
 
-void releaseFont(FontHandle fh);        // from the same C API
-class Font {                            // RAII class
+void releaseFont(FontHandle fh);  // from the same C API
+class Font {                      // RAII class
 public:
-  explicit Font(FontHandle fh)          // acquire resource;
-  : f(fh)                               // use pass-by-value, because the
-  {}                                    // C API does
+  explicit Font(FontHandle fh)  // acquire resource;
+      : f(fh)                   // use pass-by-value, because the
+  {}                            // C API does
 
-  ~Font() { releaseFont(f); }           // release resource
+  ~Font() { releaseFont(f); }  // release resource
 
-  ...                                   // handle copying (see Item 14)
+  ...  // handle copying (see Item 14)
 
 private:
-  FontHandle f;                         // the raw font resource
+  FontHandle f;  // the raw font resource
 };
 ```
 
@@ -87,7 +87,7 @@ Assuming there’s a large font-related C API that deals entirely with `FontHand
 class Font {
 public:
   ...
-  FontHandle get() const { return f; }   // explicit conversion function
+  FontHandle get() const { return f; }  // explicit conversion function
   ...
 };
 ```
@@ -95,15 +95,15 @@ public:
 Unfortunately, this would require that clients call `get` every time they want to communicate with the API:
 
 ```cpp
-void changeFontSize(FontHandle f, int newSize);    // from the C API
+void changeFontSize(FontHandle f, int newSize);  // from the C API
 
 Font f(getFont());
-int newFontSize;
+int  newFontSize;
 
 ...
 
-changeFontSize(f.get(), newFontSize);              // explicitly convert
-                                                   // Font to FontHandle
+changeFontSize(f.get(), newFontSize);  // explicitly convert
+                                       // Font to FontHandle
 ```
 
 Some programmers might find the need to explicitly request such conversions off-putting enough to avoid using the class. That, in turn, would increase the chances of leaking fonts, the very thing the `Font` class is designed to prevent.
@@ -114,8 +114,10 @@ The alternative is to have `Font` offer an implicit conversion function to its `
 class Font {
 public:
   ...
-  operator FontHandle() const        // implicit conversion function
-  { return f; }
+  operator FontHandle() const  // implicit conversion function
+  {
+    return f;
+  }
   ...
 };
 ```
@@ -124,12 +126,12 @@ That makes calling into the C API easy and natural:
 
 ```cpp
 Font f(getFont());
-int newFontSize;
+int  newFontSize;
 
 ...
 
-changeFontSize(f, newFontSize);      // implicitly convert Font
-                                     // to FontHandle
+changeFontSize(f, newFontSize);  // implicitly convert Font
+                                 // to FontHandle
 ```
 
 The downside is that implicit conversions increase the chance of errors. For example, a client might accidently create a `FontHandle` when a `Font` was intended:
@@ -139,10 +141,10 @@ Font f1(getFont());
 
 ...
 
-FontHandle f2 = f1;                  // oops! meant to copy a Font
-                                     // object, but instead implicitly
-                                     // converted f1 into its underlying
-                                     // FontHandle, then copied that
+FontHandle f2 = f1;  // oops! meant to copy a Font
+                     // object, but instead implicitly
+                     // converted f1 into its underlying
+                     // FontHandle, then copied that
 ```
 
 Now the program has a `FontHandle` being managed by the `Font` object `f1`, but the `FontHandle` is also available for direct use as `f2`. That’s almost never good. For example, when `f1` is destroyed, the font will be released, and `f2` will dangle.

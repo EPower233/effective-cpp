@@ -5,13 +5,12 @@ Shakespeare had a thing about names. “What’s in a name?” he asked, “A ro
 The matter actually has nothing to do with inheritance. It has to do with scopes. We all know that in code like this,
 
 ```cpp
-int x;                               // global variable
+int x;  // global variable
 
-void someFunc()
-{
-  double x;                          // local variable
+void someFunc() {
+  double x;  // local variable
 
-  std::cin >> x;                     // read a new value for local x
+  std::cin >> x;  // read a new value for local x
 }
 ```
 
@@ -35,14 +34,14 @@ private:
 public:
   virtual void mf1() = 0;
   virtual void mf2();
-  void mf3();
+  void         mf3();
   ...
 };
 
-class Derived: public Base {
+class Derived : public Base {
 public:
   virtual void mf1();
-  void mf4();
+  void         mf4();
   ...
 };
 ```
@@ -58,8 +57,7 @@ This example includes a mix of public and private names as well as names of both
 Suppose `mf4` in the derived class is implemented, in part, like this:
 
 ```cpp
-void Derived::mf4()
-{
+void Derived::mf4() {
   ...
   mf2();
   ...
@@ -88,11 +86,11 @@ public:
   ...
 };
 
-class Derived: public Base {
+class Derived : public Base {
 public:
   virtual void mf1();
-  void mf3();
-  void mf4();
+  void         mf3();
+  void         mf4();
   ...
 };
 ```
@@ -107,16 +105,16 @@ This code leads to behavior that surprises every C++ programmer the first time t
 
 ```cpp
 Derived d;
-int x;
+int     x;
 
 ...
 
-d.mf1();               // fine, calls Derived::mf1
-d.mf1(x);              // error! Derived::mf1 hides Base::mf1
-d.mf2();               // fine, calls Base::mf2
+d.mf1();   // fine, calls Derived::mf1
+d.mf1(x);  // error! Derived::mf1 hides Base::mf1
+d.mf2();   // fine, calls Base::mf2
 
-d.mf3();               // fine, calls Derived::mf3
-d.mf3(x);              // error! Derived::mf3 hides Base::mf3
+d.mf3();   // fine, calls Derived::mf3
+d.mf3(x);  // error! Derived::mf3 hides Base::mf3
 ```
 
 As you can see, this applies even though the functions in the base and derived classes take different parameter types, and it also applies regardless of whether the functions are virtual or non-virtual. In the same way that, at the beginning of this Item, the `double x` in the function `someFunc` hides the `int x` at global scope, here the function `mf3` in `Derived` hides a `Base` function named `mf3` that has a different type.
@@ -141,14 +139,14 @@ public:
   ...
 };
 
-class Derived: public Base {
+class Derived : public Base {
 public:
-  using Base::mf1;      // make all things in Base named mf1 and mf3
-  using Base::mf3;      // visible (and public) in Derived's scope
+  using Base::mf1;  // make all things in Base named mf1 and mf3
+  using Base::mf3;  // visible (and public) in Derived's scope
 
   virtual void mf1();
-  void mf3();
-  void mf4();
+  void         mf3();
+  void         mf4();
   ...
 };
 ```
@@ -163,17 +161,17 @@ Now inheritance will work as expected:
 
 ```cpp
 Derived d;
-int x;
+int     x;
 
 ...
 
-d.mf1();               // still fine, still calls Derived::mf1
-d.mf1(x);              // now okay, calls Base::mf1
+d.mf1();   // still fine, still calls Derived::mf1
+d.mf1(x);  // now okay, calls Base::mf1
 
-d.mf2();               // still fine, still calls Base::mf2
+d.mf2();  // still fine, still calls Base::mf2
 
-d.mf3();               // fine, calls Derived::mf3
-d.mf3(x);              // now okay, calls Base::mf3
+d.mf3();   // fine, calls Derived::mf3
+d.mf3(x);  // now okay, calls Base::mf3
 ```
 
 This means that if you inherit from a base class with overloaded functions and you want to redefine or override only some of them, you need to include a `using` declaration for each name you’d otherwise be hiding. If you don’t, some of the names you’d like to inherit will be hidden.
@@ -186,23 +184,25 @@ public:
   virtual void mf1() = 0;
   virtual void mf1(int);
 
-  ...                                 // as before
+  ...  // as before
 };
 
-class Derived: private Base {
+class Derived : private Base {
 public:
-  virtual void mf1()                  // forwarding function; implicitly
-  { Base::mf1(); }                    // inline — see Item 30. (For info
-  ...                                 // on calling a pure virtual
-};                                    // function, see Item 34.)
+  virtual void mf1()  // forwarding function; implicitly
+  {
+    Base::mf1();
+  }    // inline — see Item 30. (For info
+  ...  // on calling a pure virtual
+};  // function, see Item 34.)
 
 ...
 
 Derived d;
-int x;
+int     x;
 
-d.mf1();                              // fine, calls Derived::mf1
-d.mf1(x);                             // error! Base::mf1() is hidden
+d.mf1();   // fine, calls Derived::mf1
+d.mf1(x);  // error! Base::mf1() is hidden
 ```
 
 Another use for inline forwarding functions is to work around ancient compilers that (incorrectly) don’t support `using` declarations to import inherited names into the scope of a derived class.

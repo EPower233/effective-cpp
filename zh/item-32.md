@@ -13,9 +13,13 @@ Make sure public inheritance models “is-a.”
 C++ 对于“`public` 继承”严格奉行上述见解。考虑以下例子：
 
 ```cpp
-class Person { ... };
+class Person {
+  ...
+};
 
-class Student: public Person { ... };
+class Student : public Person {
+  ...
+};
 ```
 
 根据生活经验我们知道，每个学生都是人，但并非每个人都是学生。这便是这个继承体系的主张。我们预期，对人可以成立的每一件事一一例如每个人都有生日—对学生也都成立。但我们并不预期对学生可成立的每一件事——例如他或她注册于某所学校一对人也成立。人的概念比学生更一般化，学生是人的一种特殊形式。
@@ -23,20 +27,20 @@ class Student: public Person { ... };
 于是，承上所述，在 C++ 领域中，任何函数如果期望获得一个类型为 `Person`（或 pointer-to-Person 或 reference-to-Person）的实参，都也愿意接受一个 `Student` 对象（或 pointer-to-Student 或 reference-to-Student）：
 
 ```cpp
-void eat(const Person& p);     // 任何人都会吃
+void eat(const Person& p);  // 任何人都会吃
 
 void study(const Student& s);  // 只有学生才到校学习
 
-Person p;                      // p是人
-Student s;                     // s是学生
+Person  p;  // p是人
+Student s;  // s是学生
 
-eat(p);                        // 没问题，p是人
+eat(p);  // 没问题，p是人
 
-eat(s);                        // 没问题，s是学生，而学生也是（is-a）人
+eat(s);  // 没问题，s是学生，而学生也是（is-a）人
 
-study(s);                      // 没问题，s是个学生
+study(s);  // 没问题，s是个学生
 
-study(p);                      // 错误！p不是个学生
+study(p);  // 错误！p不是个学生
 ```
 
 这个论点只对 `public` 继承才成立。只有当 `Student` 以 `public` 形式继承 `Person`，C++ 的行为才会如我所描述。`private` 继承的意义与此完全不同（见[条款 39](./item-39.md)），至于 `protected` 继承，那是一种其意义至今仍然困惑我的东西。
@@ -46,16 +50,14 @@ study(p);                      // 错误！p不是个学生
 ```cpp
 class Bird {
 public:
-  virtual void fly();         // 鸟可以飞
+  virtual void fly();  // 鸟可以飞
 
   ...
-
 };
 
-class Penguin: public Bird {  // 企鹅是一种鸟
+class Penguin : public Bird {  // 企鹅是一种鸟
 
   ...
-
 };
 ```
 
@@ -64,21 +66,19 @@ class Penguin: public Bird {  // 企鹅是一种鸟
 在这个例子中，我们成了不严谨语言（英语）下的牺牲品。当我们说鸟会飞的时候，我们真正的意思并不是说所有的鸟都会飞，我们要说的只是一般的鸟都有飞行能力。如果谨慎一点，我们应该承认一个事实：有数种鸟不会飞。我们来到以下继承关系，它塑模出较佳的真实性：
 
 ```cpp
-class Bird {                  // 没有声明fly函数
+class Bird {  // 没有声明fly函数
   ...
-
 };
 
-class FlyingBird: public Bird {
+class FlyingBird : public Bird {
 public:
   virtual void fly();
   ...
 };
 
-class Penguin: public Bird {  // 没有声明fly函数
+class Penguin : public Bird {  // 没有声明fly函数
 
   ...
-
 };
 ```
 
@@ -91,12 +91,11 @@ class Penguin: public Bird {  // 没有声明fly函数
 ```cpp
 void error(const std::string& msg);  // 定义于另外某处
 
-class Penguin: public Bird {
+class Penguin : public Bird {
 public:
   virtual void fly() { error("Attempt to make a penguin fly!"); }
 
   ...
-
 };
 ```
 
@@ -107,16 +106,14 @@ public:
 为了表现“企鹅不会飞，就这样”的限制，你不可以为 `Penguin` 定义 `fly` 函数：
 
 ```cpp
-class Bird {                  // 没有声明fly函数
+class Bird {  // 没有声明fly函数
 
   ...
-
 };
 
-class Penguin: public Bird {  // 没有声明fly函数
+class Penguin : public Bird {  // 没有声明fly函数
 
   ...
-
 };
 ```
 
@@ -150,18 +147,17 @@ public:
   virtual void setHeight(int newHeight);
   virtual void setWidth(int newWidth);
 
-  virtual int height() const;       // 返回当前值
+  virtual int height() const;  // 返回当前值
   virtual int width() const;
 
   ...
-
 };
 
-void makeBigger(Rectangle& r)       // 这个函数用以增加r的面积
+void makeBigger(Rectangle& r)  // 这个函数用以增加r的面积
 {
   int oldHeight = r.height();
 
-  r.setWidth(r.width() + 10);       // 为r的宽度加10
+  r.setWidth(r.width() + 10);  // 为r的宽度加10
 
   assert(r.height() == oldHeight);  // 判断r的高度是否未曾改变
 }
@@ -172,13 +168,15 @@ void makeBigger(Rectangle& r)       // 这个函数用以增加r的面积
 现在考虑这段代码，其中使用 `public` 继承，允许正方形被视为一种矩形：
 
 ```cpp
-class Square: public Rectangle { ... };
+class Square : public Rectangle {
+  ...
+};
 Square s;
 ...
-assert(s.width() == s.height());     // 这对所有正方形一定为真。
-makeBigger(s);                       // 由于继承，s 是一种（is-a）矩形，
-                                     // 所以我们可以增加其面积。
-assert(s.width() == s.height());     // 对所有正方形应该仍然为真。
+assert(s.width() == s.height());  // 这对所有正方形一定为真。
+makeBigger(s);                    // 由于继承，s 是一种（is-a）矩形，
+                                  // 所以我们可以增加其面积。
+assert(s.width() == s.height());  // 对所有正方形应该仍然为真。
 ```
 
 这也很明显，第二个 assert 结果也应该永远为真。因为根据定义，正方形的宽度和其高度相同。

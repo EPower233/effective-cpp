@@ -10,7 +10,7 @@ public:
   virtual void f() const;
 };
 
-class D: public B {
+class D : public B {
 public:
   virtual void f();
 };
@@ -19,7 +19,7 @@ public:
 这里希望以 D::f 重新定义 `virtual` 函数 B::f，但其中有个错误：B 中的 f 是个 `const` 成员函数，而在 D 中它未被声明为 `const`。我手上的一个编译器于是这样说话了：
 
 ```cpp
-warning: D::f() hides virtual B::f()
+warning : D::f() hides virtual B::f()
 ```
 
 太多经验不足的程序员对这个信息的反应是：“噢当然，D::f 遮掩了 B::f，那正是想象中该有的事！”错，这个编译器试图告诉你声明于 B 中的并未在 D 中被重新声明，而是被整个遮掩了（[条款 33](./item-33.md) 描述为什么会这样）。如果忽略这个编译器警告，几乎肯定导致错误的程序行为，然后是许多调试行为，只为了找出编译器其实早就侦测出来并告诉你的事情。

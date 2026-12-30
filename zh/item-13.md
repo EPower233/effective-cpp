@@ -5,7 +5,9 @@ Use objects to manage resources.
 假设我们使用一个用来塑模投资行为（例如股票、债券等等）的程序库，其中各式各样的投资类型继承自一个 root `class` `Investment`::
 
 ```cpp
-class Investment { ... };      // “投资类型”继承体系中的 root class
+class Investment {
+  ...
+};  // “投资类型”继承体系中的 root class
 ```
 
 进一步假设，这个程序库系通过一个工厂函数（factory `function`，见[条款 7](./item-07.md)）供应我们某特定的 `Investment` 对象：
@@ -19,11 +21,10 @@ Investment* createInvestment();  // 返回指针，指向Investment继承体系�
 一如以上注释所言，`createInvestment` 的调用端使用了函数返回的对象后，有责任删除之。现在考虑有个 f 函数履行了这个责任：
 
 ```cpp
-void f()
-{
-    Investment* pInv = createInvestment();    // 调用 factory 函数
-    ...
-    delete pInv;                              // 释放 pInv 所指对象
+void f() {
+  Investment* pInv = createInvestment();  // 调用 factory 函数
+  ...
+  delete pInv;  // 释放 pInv 所指对象
 }
 ```
 
@@ -36,12 +37,11 @@ void f()
 许多资源被动态分配于 heap 内而后被用于单一区块或函数内。它们应该在控制流离开那个区块或函数时被释放。标准程序库提供的 `auto_ptr` 正是针对这种形势而设计的特制产品。`auto_ptr` 是个“类指针（pointer-like）对象”，也就是所谓“智能指针”，其析构函数自动对其所指对象调用 `delete`。下面示范如何使用 `auto_ptr` 以避免 f 函数潜在的资源泄漏可能性：
 
 ```cpp
-void f()
-{
-    std::auto_ptr<Investment> pInv(createInvestment());
-                                      // 调用 factory 函数
-    ...                               // 一如以往地使用 pInv
-}                                     // 经由 auto_ptr 的析构函数自动删除 pInv
+void f() {
+  std::auto_ptr<Investment> pInv(createInvestment());
+  // 调用 factory 函数
+  ...  // 一如以往地使用 pInv
+}  // 经由 auto_ptr 的析构函数自动删除 pInv
 ```
 
 这个简单的例子示范“以对象管理资源”的两个关键想法：
@@ -53,15 +53,14 @@ void f()
 由于 `auto_ptr` 被销毁时会自动删除它所指之物，所以一定要注意别让多个 `auto_ptr` 同时指向同一对象。如果真是那样，对象会被删除一次以上，而那会使你的程序搭上驶向“未定义行为”的快速列车上。为了预防这个问题，auto&#95;ptrs 有一个不寻常的性质：若通过 copy 构造函数或 copy assignment 操作符复制它们，它们会变成 null，而复制所得的指针将取得资源的唯一拥有权！
 
 ```cpp
-std::auto_ptr<Investment>
-  pInv1(createInvestment());             // pInv1指向
-                                         // createInvestment返回物
+std::auto_ptr<Investment> pInv1(createInvestment());  // pInv1指向
+                                                      // createInvestment返回物
 
 std::auto_ptr<Investment> pInv2(pInv1);  // 现在pInv2指向对象，
                                          // pInv1被设为null.
 
-pInv1 = pInv2;                           // 现在pInv1指向对象，
-                                         // pInv2被设为null.
+pInv1 = pInv2;  // 现在pInv1指向对象，
+                // pInv2被设为null.
 ```
 
 这一诡异的复制行为，复加上其底层条件：“受 auto&#95;ptrs 管理的资源必须绝对没有一个以上的 `auto_ptr` 同时指向它”，意味 auto&#95;ptrs 并非管理动态分配资源的神兵利器。举个例子，STL 容器要求其元素发挥“正常的”复制行为，因此这些容器容不得 `auto_ptr`。
@@ -71,36 +70,31 @@ pInv1 = pInv2;                           // 现在pInv1指向对象，
 TR1 的 `tr1`::`shared_ptr`（见[条款 54](./item-54.md)）就是个 RCSP，所以你可以这么写 f：
 
 ```cpp
-void f()
-{
+void f() {
   ...
 
-  std::tr1::shared_ptr<Investment>
-    pInv(createInvestment());  // 调用factory函数.
-                               // 使用pInv一如以往.
-                               // 经由shared_ptr析构函数自动删除pInv
+  std::tr1::shared_ptr<Investment> pInv(
+      createInvestment());  // 调用factory函数.
+                            // 使用pInv一如以往.
+                            // 经由shared_ptr析构函数自动删除pInv
 
   ...
-
 }
 ```
 
 这段代码看起来几乎和使用 `auto_ptr` 的那个版本相同，但 shared&#95;ptrs 的复制行为正常多了：
 
 ```cpp
-void f()
-{
+void f() {
   ...
 
-  std::tr1::shared_ptr<Investment>
-    pInv1(createInvestment());  // pInv1指向
-                                // createInvestment返回物.
-  std::tr1::shared_ptr<Investment>
-    pInv2(pInv1);               // pInv1和pInv2指向同一个对象.
+  std::tr1::shared_ptr<Investment> pInv1(createInvestment());  // pInv1指向
+  // createInvestment返回物.
+  std::tr1::shared_ptr<Investment> pInv2(pInv1);  // pInv1和pInv2指向同一个对象.
 
-  pInv1 = pInv2;                // 同上，无任何改变
-                                // pInv1和pInv2被销毁，
-                                // 它们所指的对象也就被自动销毁
+  pInv1 = pInv2;  // 同上，无任何改变
+                  // pInv1和pInv2被销毁，
+                  // 它们所指的对象也就被自动销毁
   ...
 }
 ```
@@ -112,8 +106,8 @@ void f()
 `auto_ptr` 和 `tr1`::`shared_ptr` 两者都在其析构函数内做 `delete` 而不是 `delete`&#91;&#93;动作（[条款 16](./item-16.md) 对两者的不同有些描述）。那意味在动态分配而得的 `array` 身上使用 `auto_ptr` 或 `tr1`::`shared_ptr` 是个主意。尽管如此，可叹的是，那么做仍能通过编译：
 
 ```cpp
-std::auto_ptr<std::string>                     // 饿主意！会用上错误的
-  aps(new std::string[10]);                    // delete形式。
+std::auto_ptr<std::string>     // 饿主意！会用上错误的
+    aps(new std::string[10]);  // delete形式。
 
 std::tr1::shared_ptr<int> spi(new int[1024]);  // 相同问题。
 ```

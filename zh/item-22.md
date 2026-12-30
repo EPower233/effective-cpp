@@ -11,17 +11,17 @@ OK，下面是我的规划。首先带你看看为什么成员变量不该是 `p
 ```cpp
 class AccessLevels {
 public:
-  int getReadOnly() const      { return readOnly; }
+  int getReadOnly() const { return readOnly; }
 
   void setReadWrite(int value) { readWrite = value; }
-  int getReadWrite() const { return readWrite; }
+  int  getReadWrite() const { return readWrite; }
 
   void setWriteOnly(int value) { writeOnly = value; }
 
 private:
-  int noAccess;   // 对此int无任何访问动作
+  int noAccess;  // 对此int无任何访问动作
 
-  int readOnly;   // 对此int做只读访问（read-onlyaccess）
+  int readOnly;  // 对此int做只读访问（read-onlyaccess）
 
   int readWrite;  // 对此int做读写访问（read-writeaccess）
 
@@ -38,8 +38,9 @@ private:
 ```cpp
 class SpeedDataCollection {
   ...
+
 public:
-  void addValue(int speed);     // 添加一笔新数据
+  void addValue(int speed);  // 添加一笔新数据
 
   double averageSoFar() const;  // 返回平均速度
 

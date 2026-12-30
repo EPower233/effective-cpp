@@ -3,19 +3,23 @@
 <em>Composition</em> is the relationship between types that arises when objects of one type contain objects of another type. For example:
 
 ```cpp
-class Address { ... };                  // where someone lives
+class Address {
+  ...
+};  // where someone lives
 
-class PhoneNumber { ... };
+class PhoneNumber {
+  ...
+};
 
 class Person {
 public:
   ...
 
 private:
-  std::string name;                     // composed object
-  Address address;                      // ditto
-  PhoneNumber voiceNumber;              // ditto
-  PhoneNumber faxNumber;                // ditto
+  std::string name;         // composed object
+  Address     address;      // ditto
+  PhoneNumber voiceNumber;  // ditto
+  PhoneNumber faxNumber;    // ditto
 };
 ```
 
@@ -34,8 +38,10 @@ Still, reuse <em>is</em> a wonderful thing. Being the data structure maven you a
 In particular, you decide to have your nascent `Set` template inherit from `list`. That is, `Set<T>` will inherit from `list<T>`. After all, in your implementation, a `Set` object will in fact <em>be</em> a `list` object. You thus declare your `Set` template like this:
 
 ```cpp
-template<typename T>             // the wrong way to use list for Set
-class Set: public std::list<T> { ... };
+template <typename T>  // the wrong way to use list for Set
+class Set : public std::list<T> {
+  ...
+};
 ```
 
 Everything may seem fine at this point, but in fact there is something quite wrong. As [Item 32](./item-32.md) explains, if `D` is-a `B`, everything true of `B` is also true of `D`. However, a `list` object may contain duplicates, so if the value 3051 is inserted into a `list<int>` twice, that list will contain two copies of 3051. In contrast, a `Set` may not contain duplicates, so if the value 3051 is inserted into a `Set<int>` twice, the set contains only one copy of the value. It is thus untrue that a `Set` is-a `list`, because some of the things that are true for `list` objects are not true for `Set` objects.
@@ -43,7 +49,7 @@ Everything may seem fine at this point, but in fact there is something quite wro
 Because the relationship between these two classes isn’t is-a, public inheritance is the wrong way to model that relationship. The right way is to realize that a `Set` object can be <em>implemented in terms of</em> a `list` object:
 
 ```cpp
-template<class T>                     // the right way to use list for Set
+template <class T>  // the right way to use list for Set
 class Set {
 public:
   bool member(const T& item) const;
@@ -54,37 +60,33 @@ public:
   std::size_t size() const;
 
 private:
-  std::list<T> rep;                   // representation for Set data
+  std::list<T> rep;  // representation for Set data
 };
 ```
 
 `Set`’s member functions can lean heavily on functionality already offered by `list` and other parts of the standard library, so the implementation is straightforward, as long as you’re familiar with the basics of programming with the STL:
 
 ```cpp
-template<typename T>
-bool Set<T>::member(const T& item) const
-{
+template <typename T>
+bool Set<T>::member(const T& item) const {
   return std::find(rep.begin(), rep.end(), item) != rep.end();
 }
 
-template<typename T>
-void Set<T>::insert(const T& item)
-{
+template <typename T>
+void Set<T>::insert(const T& item) {
   if (!member(item)) rep.push_back(item);
 }
 
-template<typename T>
-void Set<T>::remove(const T& item)
-{
-  typename std::list<T>::iterator it =             // see Item 42 for info on
-    std::find(rep.begin(), rep.end(), item);       // "typename" here
+template <typename T>
+void Set<T>::remove(const T& item) {
+  typename std::list<T>::iterator it =          // see Item 42 for info on
+      std::find(rep.begin(), rep.end(), item);  // "typename" here
 
   if (it != rep.end()) rep.erase(it);
 }
 
-template<typename T>
-std::size_t Set<T>::size() const
-{
+template <typename T>
+std::size_t Set<T>::size() const {
   return rep.size();
 }
 ```

@@ -3,7 +3,7 @@
 Suppose you’re working on an application involving rectangles. Each rectangle can be represented by its upper left corner and its lower right corner. To keep a `Rectangle` object small, you might decide that the points defining its extent shouldn’t be stored in the `Rectangle` itself, but rather in an auxiliary struct that the `Rectangle` points to:
 
 ```cpp
-class Point {                                  // class for representing points
+class Point {  // class for representing points
 public:
   Point(int x, int y);
   ...
@@ -12,17 +12,17 @@ public:
   void setY(int newVal);
   ...
 };
-struct RectData {                              // Point data for a Rectangle
-  Point ulhc;                                  // ulhc = " upper left-hand corner"
-  Point lrhc;                                  // lrhc = " lower right-hand corner"
+struct RectData {  // Point data for a Rectangle
+  Point ulhc;      // ulhc = " upper left-hand corner"
+  Point lrhc;      // lrhc = " lower right-hand corner"
 };
 
 class Rectangle {
   ...
 
 private:
-  std::tr1::shared_ptr<RectData> pData;        // see Item 13 for info on
-};                                             // tr1::shared_ptr
+  std::tr1::shared_ptr<RectData> pData;  // see Item 13 for info on
+};  // tr1::shared_ptr
 ```
 
 Because `Rectangle` clients will need to be able to determine the extent of a `Rectangle`, the class provides the `upperLeft` and `lowerRight` functions. However, `Point` is a user-defined type, so, mindful of [Item 20](./item-20.md)’s observation that passing user-defined types by reference is typically more efficient than passing them by value, these functions return references to the underlying `Point` objects:
@@ -43,11 +43,11 @@ This design will compile, but it’s wrong. In fact, it’s self-contradictory. 
 Point coord1(0, 0);
 Point coord2(100, 100);
 
-const Rectangle rec(coord1, coord2);      // rec is a const rectangle from
-                                          // (0, 0) to (100, 100)
+const Rectangle rec(coord1, coord2);  // rec is a const rectangle from
+                                      // (0, 0) to (100, 100)
 
-rec.upperLeft().setX(50);                 // now rec goes from
-                                          // (50, 0) to (100, 100)!
+rec.upperLeft().setX(50);  // now rec goes from
+                           // (50, 0) to (100, 100)!
 ```
 
 Here, notice how the caller of `upperLeft` is able to use the returned reference to one of `rec`’s internal `Point` data members to modify that member. But `rec` is supposed to be `const`!
@@ -75,22 +75,24 @@ With this altered design, clients can read the `Point`s defining a rectangle, bu
 Even so, `upperLeft` and `lowerRight` are still returning handles to an object’s internals, and that can be problematic in other ways. In particular, it can lead to <em>dangling handles</em>: handles that refer to parts of objects that don’t exist any longer. The most common source of such disappearing objects are function return values. For example, consider a function that returns the bounding box for a GUI object in the form of a rectangle:
 
 ```cpp
-class GUIObject { ... };
+class GUIObject {
+  ...
+};
 
-const Rectangle                            // returns a rectangle by
-  boundingBox(const GUIObject& obj);       // value; see Item 3 for why
-                                           //  return type is const
+const Rectangle                     // returns a rectangle by
+boundingBox(const GUIObject& obj);  // value; see Item 3 for why
+                                    //  return type is const
 ```
 
 Now consider how a client might use this function:
 
 ```cpp
-GUIObject *pgo;                             // make pgo point to
-...                                         // some GUIObject
+GUIObject* pgo;  // make pgo point to
+...              // some GUIObject
 
-const Point *pUpperLeft =                   // get a ptr to the upper
-   &(boundingBox(*pgo).upperLeft());        // left point of its
-                                            // bounding box
+const Point* pUpperLeft =              // get a ptr to the upper
+    &(boundingBox(*pgo).upperLeft());  // left point of its
+                                       // bounding box
 ```
 
 The call to `boundingBox` will return a new, temporary `Rectangle` object. That object doesn’t have a name, so let’s call it <em>temp</em>. `upperLeft` will then be called on <em>temp</em>, and that call will return a reference to an internal part of <em>temp</em>, in particular, to one of the `Point`s making it up. `pUpperLeft` will then point to that `Point` object. So far, so good, but we’re not done yet, because at the end of the statement, `boundingBox`’s return value — <em>temp</em> — will be destroyed, and that will indirectly lead to the destruction of <em>temp</em>’s `Point`s. That, in turn, will leave `pUpperLeft` pointing to an object that no longer exists; `pUpperLeft` will dangle by the end of the statement that created it!

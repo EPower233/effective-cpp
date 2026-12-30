@@ -37,17 +37,18 @@ Boost 程序库对付的主题非常繁多，区分数十个类目，包括：
 - 函数对象和高级编程，覆盖若干被用来作为 TR1 机能基础的程序库。其中一个有趣的程序库是 Lambda，它让我们得以轻松地随时随地创建函数对象，但是你颇有可能不太了解你正在做什么：
 
 ```cpp
-  using namespace boost::lambda;                   // 让boost：：lambda的机能曝光
+using namespace boost::lambda;  // 让boost：：lambda的机能曝光
 
-  std::vector<int> v;
+std::vector<int> v;
 
-  ...
+...
 
-  std::for_each(v.begin(), v.end(),                // 针对v内的每一个元素x，
-               std::cout << _1 * 2 + 10 << "\n");  // 印出x*2+10;
-                                                   // 其中"_1"是Lambda程序库
-                                                   // 针对当前元素的一个
-                                                   // 占位符号（placeholder）
+std::for_each(v.begin(),
+              v.end(),                            // 针对v内的每一个元素x，
+              std::cout << _1 * 2 + 10 << "\n");  // 印出x*2+10;
+                                                  // 其中"_1"是Lambda程序库
+                                                  // 针对当前元素的一个
+                                                  // 占位符号（placeholder）
 ```
 
 - 泛型编程（Generic programming），覆盖一大组 traits classes。关于 traits 请见[条款 47](./item-47.md)。
@@ -57,10 +58,11 @@ Boost 程序库对付的主题非常繁多，区分数十个类目，包括：
 ```cpp
 // 创建一个list-like编译期容器，其中收纳三个类型：
 // （float,double,longdouble），并将此容器命名为“floats"
-  typedef boost::mpl::list<float, double, long double> floats;  // 再创建一个编译期间用以收纳类型的list，以“floats”内的类型为基础，
-                                                                // 最前面再加上“int"。新容器取名为“types"。
+typedef boost::mpl::list<float, double, long double>
+    floats;  // 再创建一个编译期间用以收纳类型的list，以“floats”内的类型为基础，
+             // 最前面再加上“int"。新容器取名为“types"。
 
-  typedef boost::mpl::push_front<floats, int>::type types;
+typedef boost::mpl::push_front<floats, int>::type types;
 ```
 
 这样的“类型容器”（常被称为 typelists—虽然它们也可以以一个 mpl::`vector` 或 mpl::`list` 为基础）开启了一扇大门，通往大范围、火力强大且重要的 TMP 应用程序。

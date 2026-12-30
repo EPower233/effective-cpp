@@ -17,21 +17,20 @@ Understand when it makes sense to replace new and delete.
 ```cpp
 static const int signature = 0xDEADBEEF;
 
-typedef unsigned char Byte;                  // 这段代码还有若干小错误，详下。
+typedef unsigned char Byte;  // 这段代码还有若干小错误，详下。
 
-void* operator new(std::size_t size) throw(std::bad_alloc)
-{
+void* operator new(std::size_t size) throw(std::bad_alloc) {
   using namespace std;
 
   size_t realSize = size + 2 * sizeof(int);  // 增加大小，使能够
                                              // 塞入两个signatures.
 
-  void *pMem = malloc(realSize);             // 调用malloc取得内存.
-  if (!pMem) throw bad_alloc();              // 将signature写入内存的最前段落和最后段落.
+  void* pMem = malloc(realSize);  // 调用malloc取得内存.
+  if (!pMem) throw bad_alloc();   // 将signature写入内存的最前段落和最后段落.
 
   *(static_cast<int*>(pMem)) = signature;
-  *(reinterpret_cast<int*>(static_cast<Byte*>(pMem)+realSize-sizeof(int))) =
-    signature;                               // 返回指针，指向恰位于第一个signature之后的内存位置.
+  *(reinterpret_cast<int*>(static_cast<Byte*>(pMem) + realSize - sizeof(int)))
+      = signature;  // 返回指针，指向恰位于第一个signature之后的内存位置.
 
   return static_cast<Byte*>(pMem) + sizeof(int);
 }

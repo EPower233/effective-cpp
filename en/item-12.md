@@ -7,7 +7,7 @@ When you declare your own copying functions, you are indicating to compilers tha
 Consider a class representing customers, where the copying functions have been manually written so that calls to them are logged:
 
 ```cpp
-void logCall(const std::string& funcName);          // make a log entry
+void logCall(const std::string& funcName);  // make a log entry
 
 class Customer {
 public:
@@ -20,33 +20,34 @@ private:
   std::string name;
 };
 Customer::Customer(const Customer& rhs)
-: name(rhs.name)                                    // copy rhs's data
+    : name(rhs.name)  // copy rhs's data
 {
   logCall("Customer copy constructor");
 }
 
-Customer& Customer::operator=(const Customer& rhs)
-{
+Customer& Customer::operator=(const Customer& rhs) {
   logCall("Customer copy assignment operator");
 
-  name = rhs.name;                                  // copy rhs's data
+  name = rhs.name;  // copy rhs's data
 
-  return *this;                                     // see Item 10
+  return *this;  // see Item 10
 }
 ```
 
 Everything here looks fine, and in fact everything is fine — until another data member is added to `Customer`:
 
 ```cpp
-class Date { ... };                                  // for dates in time
+class Date {
+  ...
+};  // for dates in time
 
 class Customer {
 public:
-  ...                                                // as before
+  ...  // as before
 
 private:
   std::string name;
-  Date lastTransaction;
+  Date        lastTransaction;
 };
 ```
 
@@ -55,7 +56,7 @@ At this point, the existing copying functions are performing a <em>partial copy<
 One of the most insidious ways this issue can arise is through inheritance. Consider:
 
 ```cpp
-class PriorityCustomer: public Customer {        // a derived class
+class PriorityCustomer : public Customer {  // a derived class
 public:
   ...
   PriorityCustomer(const PriorityCustomer& rhs);
@@ -66,14 +67,11 @@ private:
   int priority;
 };
 PriorityCustomer::PriorityCustomer(const PriorityCustomer& rhs)
-: priority(rhs.priority)
-{
+    : priority(rhs.priority) {
   logCall("PriorityCustomer copy constructor");
 }
 
-PriorityCustomer&
-PriorityCustomer::operator=(const PriorityCustomer& rhs)
-{
+PriorityCustomer& PriorityCustomer::operator=(const PriorityCustomer& rhs) {
   logCall("PriorityCustomer copy assignment operator");
 
   priority = rhs.priority;
@@ -90,18 +88,15 @@ Any time you take it upon yourself to write copying functions for a derived clas
 
 ```cpp
 PriorityCustomer::PriorityCustomer(const PriorityCustomer& rhs)
-: Customer(rhs),                     // invoke base class copy ctor
-  priority(rhs.priority)
-{
+    : Customer(rhs),  // invoke base class copy ctor
+      priority(rhs.priority) {
   logCall("PriorityCustomer copy constructor");
 }
 
-PriorityCustomer&
-PriorityCustomer::operator=(const PriorityCustomer& rhs)
-{
+PriorityCustomer& PriorityCustomer::operator=(const PriorityCustomer& rhs) {
   logCall("PriorityCustomer copy assignment operator");
 
-  Customer::operator=(rhs);          // assign base class parts
+  Customer::operator=(rhs);  // assign base class parts
   priority = rhs.priority;
 
   return *this;

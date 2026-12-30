@@ -19,8 +19,8 @@ Many users will want to perform all these actions together, so `WebBrowser` migh
 class WebBrowser {
 public:
   ...
-  void clearEverything();             // calls clearCache, clearHistory,
-                                      // and removeCookies
+  void clearEverything();  // calls clearCache, clearHistory,
+                           // and removeCookies
   ...
 };
 ```
@@ -28,8 +28,7 @@ public:
 Of course, this functionality could also be provided by a non-member function that calls the appropriate member functions:
 
 ```cpp
-void clearBrowser(WebBrowser& wb)
-{
+void clearBrowser(WebBrowser& wb) {
   wb.clearCache();
   wb.clearHistory();
   wb.removeCookies();
@@ -55,11 +54,13 @@ In C++, a more natural approach would be to make `clearBrowser` a non-member fun
 ```cpp
 namespace WebBrowserStuff {
 
-  class WebBrowser { ... };
-
-  void clearBrowser(WebBrowser& wb);
-
+class WebBrowser {
   ...
+};
+
+void clearBrowser(WebBrowser& wb);
+
+...
 
 }
 ```
@@ -73,22 +74,24 @@ A class like `WebBrowser` might have a large number of convenience functions, so
 // as well as "core" WebBrowser-related functionality
 namespace WebBrowserStuff {
 
-  class WebBrowser { ... };
+class WebBrowser {
+  ...
+};
 
-    ...                             // "core" related functionality, e.g.
-                                    // non-member functions almost
-                                    // all clients need
+...  // "core" related functionality, e.g.
+     // non-member functions almost
+     // all clients need
 }
 
 // header "webbrowserbookmarks.h"
 namespace WebBrowserStuff {
-  ...                               // bookmark-related convenience
-}                                   // functions
+...  // bookmark-related convenience
+}  // functions
 
 // header "webbrowsercookies.h"
 namespace WebBrowserStuff {
-  ...                               // cookie-related convenience
-}                                   // functions
+...  // cookie-related convenience
+}  // functions
 
 ...
 ```

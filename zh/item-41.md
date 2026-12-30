@@ -10,8 +10,8 @@ public:
   Widget();
   virtual ~Widget();
   virtual std::size_t size() const;
-  virtual void normalize();
-  void swap(Widget& other);                  // 见条款 25
+  virtual void        normalize();
+  void                swap(Widget& other);  // 见条款 25
   ...
 };
 ```
@@ -19,8 +19,7 @@ public:
 和这样（也是无甚意义）的函数：
 
 ```cpp
-void doProcessing(Widget& w)
-{
+void doProcessing(Widget& w) {
   if (w.size() > 10 && w != someNastyWidget) {
     Widget temp(w);
     temp.normalize();
@@ -38,9 +37,8 @@ void doProcessing(Widget& w)
 Templates 及泛型编程的世界，与面向对象有根本上的不同。在此世界中显式接口和运行期多态仍然存在，但重要性降低。反倒是隐式接口（implicit interfaces）和编译期多态（compile-time polymorphism）移到前头了。若想知道那是什么，看看当我们将 `doProcessing` 从函数转变成函数模板（`function` `template`）时发生什么事：
 
 ```cpp
-template<typename T>
-void doProcessing(T& w)
-{
+template <typename T>
+void doProcessing(T& w) {
   if (w.size() > 10 && w != someNastyWidget) {
     T temp(w);
     temp.normalize();
@@ -65,8 +63,8 @@ public:
   Widget();
   virtual ~Widget();
   virtual std::size_t size() const;
-  virtual void normalize();
-  void swap(Widget& other);
+  virtual void        normalize();
+  void                swap(Widget& other);
 };
 ```
 
@@ -75,11 +73,10 @@ public:
 隐式接口就完全不同了。它并不基于函数签名式，而是由有效表达式（valid expressions）组成。再次看看 `doProcessing` `template` 一开始的条件：
 
 ```cpp
-template<typename T>
-void doProcessing(T& w)
-{
+template <typename T>
+void doProcessing(T& w) {
   if (w.size() > 10 && w != someNastyWidget) {
-  ...
+    ...
 ```
 
 T（w 的类型）的隐式接口看来好像有这些约束：

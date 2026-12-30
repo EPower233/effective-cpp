@@ -12,25 +12,24 @@ public:
   ...                                           // image
 
 private:
-   Mutex mutex;                                 // mutex for this object
+  Mutex mutex;  // mutex for this object
 
-  Image *bgImage;                               // current background image
-  int imageChanges;                             // # of times image has been changed
+  Image* bgImage;       // current background image
+  int    imageChanges;  // # of times image has been changed
 };
 ```
 
 Consider this possible implementation of `PrettyMenu`’s `changeBackground` function:
 
 ```cpp
-void PrettyMenu::changeBackground(std::istream& imgSrc)
-{
-  lock(&mutex);                    // acquire mutex (as in Item 14)
+void PrettyMenu::changeBackground(std::istream& imgSrc) {
+  lock(&mutex);  // acquire mutex (as in Item 14)
 
-  delete bgImage;                  // get rid of old background
-  ++imageChanges;                  // update image change count
-  bgImage = new Image(imgSrc);     // install new background
+  delete bgImage;               // get rid of old background
+  ++imageChanges;               // update image change count
+  bgImage = new Image(imgSrc);  // install new background
 
-  unlock(&mutex);                  // release mutex
+  unlock(&mutex);  // release mutex
 }
 ```
 
@@ -45,10 +44,9 @@ When an exception is thrown, exception-safe functions:
 Addressing the resource leak issue is easy, because [Item 13](./item-13.md) explains how to use objects to manage resources, and [Item 14](./item-14.md) introduces the `Lock` class as a way to ensure that mutexes are released in a timely fashion:
 
 ```cpp
-void PrettyMenu::changeBackground(std::istream& imgSrc)
-{
-  Lock ml(&mutex);                 // from Item 14: acquire mutex and
-                                   // ensure its later release
+void PrettyMenu::changeBackground(std::istream& imgSrc) {
+  Lock ml(&mutex);  // from Item 14: acquire mutex and
+                    // ensure its later release
   delete bgImage;
   ++imageChanges;
   bgImage = new Image(imgSrc);
@@ -72,7 +70,7 @@ Working with functions offering the strong guarantee is easier than working with
 It might seem reasonable to assume that functions with an empty exception specification are nothrow, but this isn’t necessarily true. For example, consider this function:
 
 ```cpp
-  int doSomething() throw();         // note empty exception spec.
+int doSomething() throw();  // note empty exception spec.
 ```
 
 This doesn’t say that `doSomething` will never throw an exception; it says that <em>if</em> `doSomething` throws an exception, it’s a serious error, and the `unexpected` function should be called.† In fact, `doSomething` may not offer any exception guarantee at all. The declaration of a function (including its exception specification, if it has one) doesn’t tell you whether a function is correct or portable or efficient, and it doesn’t tell you which, if any, exception safety guarantee it offers, either. All those characteristics are determined by the function’s implementation, not its declaration.
@@ -94,13 +92,12 @@ class PrettyMenu {
   ...
 };
 
-void PrettyMenu::changeBackground(std::istream& imgSrc)
-{
+void PrettyMenu::changeBackground(std::istream& imgSrc) {
   Lock ml(&mutex);
 
-  bgImage.reset(new Image(imgSrc));   // replace bgImage's internal
-                                      // pointer with the result of the
-                                      // "new Image" expression
+  bgImage.reset(new Image(imgSrc));  // replace bgImage's internal
+                                     // pointer with the result of the
+                                     // "new Image" expression
   ++imageChanges;
 }
 ```
@@ -114,35 +111,34 @@ Let’s set that aside, however, and pretend that `changeBackground` does offer 
 This is usually implemented by putting all the per-object data from the “real” object into a separate implementation object, then giving the real object a pointer to its implementation object. This is often known as the “pimpl idiom,” and [Item 31](./item-31.md) describes it in some detail. For `PrettyMenu`, it would typically look something like this:
 
 ```cpp
-struct PMImpl {                               // PMImpl = "PrettyMenu
-  std::tr1::shared_ptr<Image> bgImage;        // Impl."; see below for
-  int imageChanges;                           // why it's a struct
+struct PMImpl {                              // PMImpl = "PrettyMenu
+  std::tr1::shared_ptr<Image> bgImage;       // Impl."; see below for
+  int                         imageChanges;  // why it's a struct
 };
 
 class PrettyMenu {
   ...
 
 private:
-  Mutex mutex;
+  Mutex                        mutex;
   std::tr1::shared_ptr<PMImpl> pImpl;
 };
 
-void PrettyMenu::changeBackground(std::istream& imgSrc)
-{
-  using std::swap;                            // see Item 25
+void PrettyMenu::changeBackground(std::istream& imgSrc) {
+  using std::swap;  // see Item 25
 
-  Lock ml(&mutex);                            // acquire the mutex
+  Lock ml(&mutex);  // acquire the mutex
 
-  std::tr1::shared_ptr<PMImpl>                // copy obj. data
-    pNew(new PMImpl(*pImpl));
+  std::tr1::shared_ptr<PMImpl>  // copy obj. data
+      pNew(new PMImpl(*pImpl));
 
-  pNew->bgImage.reset(new Image(imgSrc));     // modify the copy
+  pNew->bgImage.reset(new Image(imgSrc));  // modify the copy
   ++pNew->imageChanges;
 
-  swap(pImpl, pNew);                          // swap the new
-                                              // data into place
+  swap(pImpl, pNew);  // swap the new
+                      // data into place
 
-}                                             // release the mutex
+}  // release the mutex
 ```
 
 In this example, I’ve chosen to make `PMImpl` a struct instead of a class, because the encapsulation of `PrettyMenu` data is assured by `pImpl` being private. Making `PMImpl` a class would be at least as good, though somewhat less convenient. (It would also keep the object-oriented purists at bay.) If desired, `PMImpl` could be nested inside `PrettyMenu`, but packaging issues such as that are independent of writing exception-safe code, which is our concern here.
@@ -150,12 +146,11 @@ In this example, I’ve chosen to make `PMImpl` a struct instead of a class, bec
 The copy-and-`swap` strategy is an excellent way to make all-or-nothing changes to an object’s state, but, in general, it doesn’t guarantee that the overall function is strongly exception-safe. To see why, consider an abstraction of `changeBackground`, `someFunc`, that uses copy-and-`swap`, but that includes calls to two other functions, `f1` and `f2`:
 
 ```cpp
-void someFunc()
-{
-  ...                               // make copy of local state
+void someFunc() {
+  ...  // make copy of local state
   f1();
   f2();
-  ...                               // swap modified state into place
+  ...  // swap modified state into place
 }
 ```
 

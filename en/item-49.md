@@ -7,8 +7,8 @@ Before `operator` `new` throws an exception in response to an unsatisfiable requ
 ```cpp
 namespace std {
 
-  typedef void (*new_handler)();
-  new_handler set_new_handler(new_handler p) throw();
+typedef void (*new_handler)();
+new_handler set_new_handler(new_handler p) throw();
 
 }
 ```
@@ -21,16 +21,14 @@ You use `set_new_handler` like this:
 
 ```cpp
 // function to call if operator new can't allocate enough memory
-void outOfMem()
-{
+void outOfMem() {
   std::cerr << "Unable to satisfy request for memory\n";
   std::abort();
 }
-int main()
-{
+int main() {
   std::set_new_handler(outOfMem);
 
-  int *pBigDataArray = new int[100000000L];
+  int* pBigDataArray = new int[100000000L];
   ...
 }
 ```
@@ -66,11 +64,11 @@ public:
   ...
 };
 
-X* p1 = new X;                      // if allocation is unsuccessful,
-                                    // call X::outOfMemory
+X* p1 = new X;  // if allocation is unsuccessful,
+                // call X::outOfMemory
 
-Y* p2 = new Y;                      // if allocation is unsuccessful,
-                                    // call Y::outOfMemory
+Y* p2 = new Y;  // if allocation is unsuccessful,
+                // call Y::outOfMemory
 ```
 
 C++ has no support for class-specific new-handlers, but it doesn’t need any. You can implement this behavior yourself. You just have each class provide its own versions of `set_new_handler` and `operator` `new`. The class’s `set_new_handler` allows clients to specify the new-handler for the class (exactly like the standard `set_new_handler` allows clients to specify the global new-handler). The class’s `operator` `new` ensures that the class-specific new-handler is used in place of the global new-handler when memory for class objects is allocated.
@@ -81,7 +79,7 @@ Suppose you want to handle memory allocation failures for the `Widget` class. Yo
 class Widget {
 public:
   static std::new_handler set_new_handler(std::new_handler p) throw();
-  static void* operator new(std::size_t size) throw(std::bad_alloc);
+  static void*            operator new(std::size_t size) throw(std::bad_alloc);
 
 private:
   static std::new_handler currentHandler;
@@ -91,17 +89,16 @@ private:
 Static class members must be defined outside the class definition (unless they’re `const` and integral — see [Item 2](./item-02.md)), so:
 
 ```cpp
-std::new_handler Widget::currentHandler = 0;   // init to null in the class
-                                               // impl. file
+std::new_handler Widget::currentHandler = 0;  // init to null in the class
+                                              // impl. file
 ```
 
 The `set_new_handler` function in `Widget` will save whatever pointer is passed to it, and it will return whatever pointer had been saved prior to the call. This is what the standard version of `set_new_handler` does:
 
 ```cpp
-std::new_handler Widget::set_new_handler(std::new_handler p) throw()
-{
+std::new_handler Widget::set_new_handler(std::new_handler p) throw() {
   std::new_handler oldHandler = currentHandler;
-  currentHandler = p;
+  currentHandler              = p;
   return oldHandler;
 }
 ```
@@ -119,59 +116,60 @@ Here’s how you say all that in C++. We’ll begin with the resource-handling c
 ```cpp
 class NewHandlerHolder {
 public:
-  explicit NewHandlerHolder(std::new_handler nh)   // acquire current
-  : handler(nh) {}                                 // new-handler
+  explicit NewHandlerHolder(std::new_handler nh)  // acquire current
+      : handler(nh) {}                            // new-handler
 
-  ~NewHandlerHolder()                              // release it
-  { std::set_new_handler(handler); }
+  ~NewHandlerHolder()  // release it
+  {
+    std::set_new_handler(handler);
+  }
 
 private:
-  std::new_handler handler;                        // remember it
-  NewHandlerHolder(const NewHandlerHolder&);       // prevent copying
-  NewHandlerHolder&                                // (see Item 14)
-    operator=(const NewHandlerHolder&);
+  std::new_handler handler;                   // remember it
+  NewHandlerHolder(const NewHandlerHolder&);  // prevent copying
+  NewHandlerHolder&                           // (see Item 14)
+  operator=(const NewHandlerHolder&);
 };
 ```
 
 This makes implementation of `Widget`’s `operator new` quite simple:
 
 ```cpp
-void* Widget::operator new(std::size_t size) throw(std::bad_alloc)
-{
-  NewHandlerHolder                                  // install Widget's
-    h(std::set_new_handler(currentHandler));        // new-handler
+void* Widget::operator new(std::size_t size) throw(std::bad_alloc) {
+  NewHandlerHolder                              // install Widget's
+      h(std::set_new_handler(currentHandler));  // new-handler
 
-  return ::operator new(size);                      // allocate memory
-                                                    // or throw
+  return ::operator new(size);  // allocate memory
+                                // or throw
 
-}                                                   // restore global
-                                                    // new-handler
+}  // restore global
+// new-handler
 ```
 
 Clients of `Widget` use its new-handling capabilities like this:
 
 ```cpp
-void outOfMem();                          // decl. of func. to call if mem. alloc.
-                                          // for Widget objects fails
+void outOfMem();  // decl. of func. to call if mem. alloc.
+                  // for Widget objects fails
 
-Widget::set_new_handler(outOfMem);        // set outOfMem as Widget's
-                                          // new-handling function
+Widget::set_new_handler(outOfMem);  // set outOfMem as Widget's
+                                    // new-handling function
 
-Widget *pw1 = new Widget;                 // if memory allocation
-                                          // fails, call outOfMem
+Widget* pw1 = new Widget;  // if memory allocation
+                           // fails, call outOfMem
 
-std::string *ps = new std::string;        // if memory allocation fails,
-                                          // call the global new-handling
-                                          // function (if there is one)
+std::string* ps = new std::string;  // if memory allocation fails,
+                                    // call the global new-handling
+                                    // function (if there is one)
 
-Widget::set_new_handler(0);               // set the Widget-specific
-                                          // new-handling function to
-                                          // nothing (i.e., null)
+Widget::set_new_handler(0);  // set the Widget-specific
+                             // new-handling function to
+                             // nothing (i.e., null)
 
-Widget *pw2 = new Widget;                 // if mem. alloc. fails, throw an
-                                          // exception immediately. (There is
-                                          // no new- handling function for
-                                          // class Widget.)
+Widget* pw2 = new Widget;  // if mem. alloc. fails, throw an
+                           // exception immediately. (There is
+                           // no new- handling function for
+                           // class Widget.)
 ```
 
 The code for implementing this scheme is the same regardless of the class, so a reasonable goal would be to reuse it in other places. An easy way to make that possible is to create a “mixin-style” base class, i.e., a base class that’s designed to allow derived classes to inherit a single specific capability — in this case, the ability to set a class-specific new-handler. Then turn the base class into a template, so that you get a different copy of the class data for each inheriting class.
@@ -179,47 +177,44 @@ The code for implementing this scheme is the same regardless of the class, so a 
 The base class part of this design lets derived classes inherit the `set_new_handler` and `operator` `new` functions they all need, while the template part of the design ensures that each inheriting class gets a different `currentHandler` data member. That may sound a bit complicated, but the code looks reassuringly familiar. In fact, the only real difference is that it’s now available to any class that wants it:
 
 ```cpp
-template<typename T>                // "mixin-style" base class for
-class NewHandlerSupport {           // class-specific set_new_handler
-public:                             // support
-
+template <typename T>      // "mixin-style" base class for
+class NewHandlerSupport {  // class-specific set_new_handler
+public:                    // support
   static std::new_handler set_new_handler(std::new_handler p) throw();
-  static void* operator new(std::size_t size) throw(std::bad_alloc);
+  static void*            operator new(std::size_t size) throw(std::bad_alloc);
 
-  ...                               // other versions of op. new —
-                                    // see Item 52
+  ...  // other versions of op. new —
+       // see Item 52
 private:
   static std::new_handler currentHandler;
 };
 
-template<typename T>
-std::new_handler
-NewHandlerSupport<T>::set_new_handler(std::new_handler p) throw()
-{
+template <typename T>
+std::new_handler NewHandlerSupport<T>::set_new_handler(
+    std::new_handler p) throw() {
   std::new_handler oldHandler = currentHandler;
-  currentHandler = p;
+  currentHandler              = p;
   return oldHandler;
 }
 
-template<typename T>
-void* NewHandlerSupport<T>::operator new(std::size_t size)
-  throw(std::bad_alloc)
-{
+template <typename T>
+void* NewHandlerSupport<T>::operator new(std::size_t size) throw(
+    std::bad_alloc) {
   NewHandlerHolder h(std::set_new_handler(currentHandler));
   return ::operator new(size);
 }
 
 // this initializes each currentHandler to null
-template<typename T>
+template <typename T>
 std::new_handler NewHandlerSupport<T>::currentHandler = 0;
 ```
 
 With this class template, adding `set_new_handler` support to `Widget` is easy: `Widget` just inherits from `NewHandlerSupport<Widget>`. (That may look peculiar, but I’ll explain in more detail below exactly what’s going on.)
 
 ```cpp
-class Widget: public NewHandlerSupport<Widget> {
-  ...                          // as before, but without declarations for
-};                             // set_new_handler or operator new
+class Widget : public NewHandlerSupport<Widget> {
+  ...  // as before, but without declarations for
+};  // set_new_handler or operator new
 ```
 
 That’s all `Widget` needs to do to offer a class-specific `set_new_handler`.
@@ -235,17 +230,20 @@ Templates like `NewHandlerSupport` make it easy to add a class-specific new-hand
 Until 1993, C++ required that `operator` `new` return null when it was unable to allocate the requested memory. `operator` `new` is now specified to throw a `bad_alloc` exception, but a lot of C++ was written before compilers began supporting the revised specification. The C++ standardization committee didn’t want to abandon the test-for-null code base, so they provided alternative forms of `operator` `new` that offer the traditional failure-yields-null behavior. These forms are called “nothrow” forms, in part because they employ `nothrow` objects (defined in the header `<new>`) at the point where `new` is used:
 
 ```cpp
-class Widget { ... };
+class Widget {
+  ...
+};
 
-Widget *pw1 = new Widget;                    // throws bad_alloc if
-                                             // allocation fails
+Widget* pw1 = new Widget;  // throws bad_alloc if
+                           // allocation fails
 
-if (pw1 == 0) ...                            // this test must fail
+if (pw1 == 0)
+  ...  // this test must fail
 
-Widget *pw2 = new (std::nothrow) Widget;     // returns 0 if allocation for
-                                             // the Widget fails
+      Widget* pw2 = new (std::nothrow) Widget;  // returns 0 if allocation for
+                                                // the Widget fails
 
-if (pw2 == 0) ...                            // this test may succeed
+if (pw2 == 0) ...  // this test may succeed
 ```
 
 Nothrow `new` offers a less compelling guarantee about exceptions than is initially apparent. In the expression “`new (std::nothrow) Widget`,” two things happen. First, the nothrow version of `operator new` is called to allocate enough memory for a `Widget` object. If that allocation fails, `operator new` returns the null pointer, just as advertised. If it succeeds, however, the `Widget` constructor is called, and at that point, all bets are off. The `Widget` constructor can do whatever it likes. It might itself `new` up some memory, and if it does, it’s not constrained to use nothrow `new`. Although the `operator new` call in “`new (std::nothrow) Widget`” won’t throw, then, the `Widget` constructor might. If it does, the exception will be propagated as usual. Conclusion? Using nothrow `new` guarantees only that `operator new` won’t throw, not that an expression like “`new (std::nothrow) Widget`” will never yield an exception. In all likelihood, you will never have a need for nothrow `new`.

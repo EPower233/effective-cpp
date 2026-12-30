@@ -17,9 +17,13 @@ public:
   ...
 };
 
-class Rectangle: public Shape { ... };
+class Rectangle : public Shape {
+  ...
+};
 
-class Ellipse: public Shape { ... };
+class Ellipse : public Shape {
+  ...
+};
 ```
 
 `Shape` is an abstract class; its pure virtual function `draw` marks it as such. As a result, clients cannot create instances of the `Shape` class, only of classes derived from it. Nonetheless, `Shape` exerts a strong influence on all classes that (publicly) inherit from it, because
@@ -47,17 +51,17 @@ This makes perfect sense for the `Shape::draw` function, because it is a reasona
 Incidentally, it <em>is</em> possible to provide a definition for a pure virtual function. That is, you could provide an implementation for `Shape::draw`, and C++ wouldn’t complain, but the only way to call it would be to qualify the call with the class name:
 
 ```cpp
-Shape *ps = new Shape;               // error! Shape is abstract
+Shape* ps = new Shape;  // error! Shape is abstract
 
-Shape *ps1 = new Rectangle;          // fine
-ps1->draw();                         // calls Rectangle::draw
+Shape* ps1 = new Rectangle;  // fine
+ps1->draw();                 // calls Rectangle::draw
 
-Shape *ps2 = new Ellipse;            // fine
-ps2->draw();                         // calls Ellipse::draw
+Shape* ps2 = new Ellipse;  // fine
+ps2->draw();               // calls Ellipse::draw
 
-ps1->Shape::draw();                  // calls Shape::draw
+ps1->Shape::draw();  // calls Shape::draw
 
-ps2->Shape::draw();                  // calls Shape::draw
+ps2->Shape::draw();  // calls Shape::draw
 ```
 
 Aside from helping you impress fellow programmers at cocktail parties, knowledge of this feature is generally of limited utility. As you’ll see below, however, it can be employed as a mechanism for providing a safer-than-usual default implementation for simple (impure) virtual functions.
@@ -110,22 +114,21 @@ Now suppose that XYZ, its fortunes on the rise, decides to acquire a new type of
 XYZ’s programmers add the class for Model C to the hierarchy, but in their haste to get the new model into service, they forget to redefine the `fly` function:
 
 ```cpp
-class ModelC: public Airplane {
-
-  ...                               // no fly function is declared
+class ModelC : public Airplane {
+  ...  // no fly function is declared
 };
 ```
 
 In their code, then, they have something akin to the following:
 
 ```cpp
-Airport PDX(...);                     // PDX is the airport near my home
+Airport PDX(...);  // PDX is the airport near my home
 
-Airplane *pa = new ModelC;
+Airplane* pa = new ModelC;
 
 ...
 
-pa->fly(PDX);                         // calls Airplane::fly!
+pa->fly(PDX);  // calls Airplane::fly!
 ```
 
 This is a disaster: an attempt is being made to fly a `ModelC` object as if it were a `ModelA` or a `ModelB`. That’s not the kind of behavior that inspires confidence in the traveling public.
@@ -152,22 +155,18 @@ void Airplane::defaultFly(const Airport& destination)
 Notice how `Airplane::fly` has been turned into a <em>pure</em> virtual function. That provides the interface for flying. The default implementation is also present in the `Airplane` class, but now it’s in the form of an independent function, `defaultFly`. Classes like `ModelA` and `ModelB` that want to use the default behavior simply make an inline call to `defaultFly` inside their body of `fly` (but see [Item 30](./item-30.md) for information on the interaction of inlining and virtual functions):
 
 ```cpp
-class ModelA: public Airplane {
+class ModelA : public Airplane {
 public:
-  virtual void fly(const Airport& destination)
-  { defaultFly(destination); }
+  virtual void fly(const Airport& destination) { defaultFly(destination); }
 
   ...
-
 };
 
-class ModelB: public Airplane {
+class ModelB : public Airplane {
 public:
-  virtual void fly(const Airport& destination)
-  { defaultFly(destination); }
+  virtual void fly(const Airport& destination) { defaultFly(destination); }
 
   ...
-
 };
 ```
 

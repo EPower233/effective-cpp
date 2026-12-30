@@ -27,7 +27,7 @@ public:
                                         // 指向当前对象。
   {
     ...
-    return *this;                       // 返回左侧对象
+    return *this;  // 返回左侧对象
   }
   ...
 };
@@ -45,9 +45,9 @@ public:
     return *this;
   }
 
-  Widget& operator=(int rhs)             // 此函数也适用，即使
-                                         // 此一操作符的参数类型
-                                         // 不符协定。
+  Widget& operator=(int rhs)  // 此函数也适用，即使
+                              // 此一操作符的参数类型
+                              // 不符协定。
   {
     ...
     return *this;

@@ -7,13 +7,13 @@ Unfortunately, casts subvert the type system. That can lead to all kinds of trou
 Let’s begin with a review of casting syntax, because there are usually three different ways to write the same cast. C-style casts look like this:
 
 ```cpp
-(T) expression                     // cast expression to be of type T
+(T) expression  // cast expression to be of type T
 ```
 
 Function-style casts use this syntax:
 
 ```cpp
-T(expression)                       // cast expression to be of type T
+T(expression)  // cast expression to be of type T
 ```
 
 There is no difference in meaning between these forms; it’s purely a matter of where you put the parentheses. I call these two forms <em>old-style casts</em>.
@@ -23,11 +23,11 @@ C++ also offers four new cast forms (often called <em>new-style</em> or <em>C++-
 ```cpp
 const_cast<T>(expression)
 
-dynamic_cast<T>(expression)
+    dynamic_cast<T>(expression)
 
-reinterpret_cast<T>(expression)
+        reinterpret_cast<T>(expression)
 
-static_cast<T>(expression)
+            static_cast<T>(expression)
 ```
 
 Each serves a distinct purpose:
@@ -53,11 +53,11 @@ public:
 
 void doSomeWork(const Widget& w);
 
-doSomeWork(Widget(15));                   // create Widget from int
-                                          // with function-style cast
+doSomeWork(Widget(15));  // create Widget from int
+                         // with function-style cast
 
-doSomeWork(static_cast<Widget>(15));      // create Widget from int
-                                          // with C++-style cast
+doSomeWork(static_cast<Widget>(15));  // create Widget from int
+                                      // with C++-style cast
 ```
 
 Somehow, deliberate object creation doesn’t “feel” like a cast, so I’d probably use the function-style cast instead of the `static_cast` in this case. (They do exactly the same thing here: create a temporary `Widget` object to pass to `doSomeWork`.) Then again, code that leads to a core dump usually feels pretty reasonable when you write it, so perhaps you’d best ignore feelings and use new-style casts all the time.
@@ -67,20 +67,24 @@ Many programmers believe that casts do nothing but tell compilers to treat one t
 ```cpp
 int x, y;
 ...
-double d = static_cast<double>(x)/y;           // divide x by y, but use
-                                               // floating point division
+double d = static_cast<double>(x) / y;  // divide x by y, but use
+                                        // floating point division
 ```
 
 the cast of the `int` `x` to a `double` almost certainly generates code, because on most architectures, the underlying representation for an `int` is different from that for a `double`. That’s perhaps not so surprising, but this example may widen your eyes a bit:
 
 ```cpp
-class Base { ... };
+class Base {
+  ...
+};
 
-class Derived: public Base { ... };
+class Derived : public Base {
+  ...
+};
 
 Derived d;
 
-Base *pb = &d;                  // implicitly convert Derived* ⇒ Base*
+Base* pb = &d;  // implicitly convert Derived* ⇒ Base*
 ```
 
 Here we’re just creating a base class pointer to a derived class object, but sometimes, the two pointer values will not be the same. When that’s the case, an offset is applied <em>at runtime</em> to the `Derived*` pointer to get the correct `Base*` pointer value.
@@ -92,24 +96,23 @@ But note that I said that an offset is “sometimes” required. The way objects
 An interesting thing about casts is that it’s easy to write something that looks right (and might be right in other languages) but is wrong. Many application frameworks, for example, require that virtual member function implementations in derived classes call their base class counterparts first. Suppose we have a `Window` base class and a `SpecialWindow` derived class, both of which define the virtual function `onResize`. Further suppose that `SpecialWindow`’s `onResize` is expected to invoke `Window`’s `onResize` first. Here’s a way to implement this that looks like it does the right thing, but doesn’t:
 
 ```cpp
-class Window {                                     // base class
+class Window {  // base class
 public:
-  virtual void onResize() { ... }                  // base onResize impl
+  virtual void onResize(){...}  // base onResize impl
   ...
 };
 
-class SpecialWindow: public Window {               // derived class
+class SpecialWindow : public Window {  // derived class
 public:
-  virtual void onResize() {                        // derived onResize impl;
-    static_cast<Window>(*this).onResize();         // cast *this to Window,
-                                                   // then call its onResize;
-                                                   // this doesn't work!
+  virtual void onResize() {                 // derived onResize impl;
+    static_cast<Window>(*this).onResize();  // cast *this to Window,
+                                            // then call its onResize;
+                                            // this doesn't work!
 
-    ...                                            // do SpecialWindow-
-  }                                                // specific stuff
+    ...  // do SpecialWindow-
+  }  // specific stuff
 
   ...
-
 };
 ```
 
@@ -118,15 +121,14 @@ I’ve highlighted the cast in the code. (It’s a new-style cast, but using an 
 The solution is to eliminate the cast, replacing it with what you really want to say. You don’t want to trick compilers into treating `*this` as a base class object; you want to call the base class version of `onResize` on the current object. So say that:
 
 ```cpp
-class SpecialWindow: public Window {
+class SpecialWindow : public Window {
 public:
   virtual void onResize() {
-    Window::onResize();                      // call Window::onResize
-    ...                                      // on *this
+    Window::onResize();  // call Window::onResize
+    ...                  // on *this
   }
 
   ...
-
 };
 ```
 
@@ -139,25 +141,28 @@ The need for `dynamic_cast` generally arises because you want to perform derived
 First, use containers that store pointers (often smart pointers — see [Item 13](./item-13.md)) to derived class objects directly, thus eliminating the need to manipulate such objects through base class interfaces. For example, if, in our `Window`/`SpecialWindow` hierarchy, only `SpecialWindow`s support blinking, instead of doing this:
 
 ```cpp
-class Window { ... };
+class Window {
+  ...
+};
 
-class SpecialWindow: public Window {
+class SpecialWindow : public Window {
 public:
   void blink();
   ...
 };
 
-typedef                                               // see Item 13 for info
-  std::vector<std::tr1::shared_ptr<Window> > VPW;     // on tr1::shared_ptr
+typedef  // see Item 13 for info
+    std::vector<std::tr1::shared_ptr<Window> >
+        VPW;  // on tr1::shared_ptr
 
 VPW winPtrs;
 
 ...
 
-for (VPW::iterator iter = winPtrs.begin();            // undesirable code:
-    iter != winPtrs.end();                            // uses dynamic_cast
-    ++iter) {
-  if (SpecialWindow *psw = dynamic_cast<SpecialWindow*>(iter->get()))
+for (VPW::iterator iter = winPtrs.begin();  // undesirable code:
+     iter != winPtrs.end();                 // uses dynamic_cast
+     ++iter) {
+  if (SpecialWindow* psw = dynamic_cast<SpecialWindow*>(iter->get()))
     psw->blink();
 }
 ```
@@ -171,9 +176,9 @@ VPSW winPtrs;
 
 ...
 
-for (VPSW::iterator iter = winPtrs.begin();           // better code: uses
-    iter != winPtrs.end();                            // no dynamic_cast
-    ++iter)
+for (VPSW::iterator iter = winPtrs.begin();  // better code: uses
+     iter != winPtrs.end();                  // no dynamic_cast
+     ++iter)
   (*iter)->blink();
 ```
 
@@ -184,27 +189,26 @@ An alternative that will let you manipulate all possible `Window` derivatives th
 ```cpp
 class Window {
 public:
-  virtual void blink() {}                           // default impl is no-op;
-  ...                                               // see Item 34 for why
-};                                                  // a default impl may be
-                                                    // a bad idea
+  virtual void blink() {}  // default impl is no-op;
+  ...                      // see Item 34 for why
+};  // a default impl may be
+// a bad idea
 
-class SpecialWindow: public Window {
+class SpecialWindow : public Window {
 public:
-  virtual void blink() { ... }                      // in this class, blink
-  ...                                               // does something
+  virtual void blink(){...}  // in this class, blink
+  ...                        // does something
 };
 
 typedef std::vector<std::tr1::shared_ptr<Window> > VPW;
 
-VPW winPtrs;                                        // container holds
-                                                    // (ptrs to) all possible
-...                                                 // Window types
+VPW winPtrs;  // container holds
+              // (ptrs to) all possible
+...           // Window types
 
-for (VPW::iterator iter = winPtrs.begin();
-    iter != winPtrs.end();
-    ++iter)                                         // note lack of
-  (*iter)->blink();                                 // dynamic_cast
+for (VPW::iterator iter = winPtrs.begin(); iter != winPtrs.end();
+     ++iter)         // note lack of
+  (*iter)->blink();  // dynamic_cast
 ```
 
 Neither of these approaches — using type-safe containers or moving virtual functions up the hierarchy — is universally applicable, but in many cases, they provide a viable alternative to `dynamic_cast`ing. When they do, you should embrace them.
@@ -212,9 +216,11 @@ Neither of these approaches — using type-safe containers or moving virtual fun
 One thing you definitely want to avoid is designs that involve cascading `dynamic_cast`s, i.e., anything that looks like this:
 
 ```cpp
-class Window { ... };
+class Window {
+  ...
+};
 
-...                                 // derived classes are defined here
+...  // derived classes are defined here
 
 typedef std::vector<std::tr1::shared_ptr<Window> > VPW;
 
@@ -222,19 +228,20 @@ VPW winPtrs;
 
 ...
 
-for (VPW::iterator iter = winPtrs.begin(); iter != winPtrs.end(); ++iter)
-{
-  if (SpecialWindow1 *psw1 =
-      dynamic_cast<SpecialWindow1*>(iter->get())) { ... }
+for (VPW::iterator iter = winPtrs.begin(); iter != winPtrs.end(); ++iter) {
+  if (SpecialWindow1* psw1 = dynamic_cast<SpecialWindow1*>(iter->get())) {
+    ...
+  }
 
-  else if (SpecialWindow2 *psw2 =
-          dynamic_cast<SpecialWindow2*>(iter->get())) { ... }
+  else if (SpecialWindow2* psw2 = dynamic_cast<SpecialWindow2*>(iter->get())) {
+    ...
+  }
 
-  else if (SpecialWindow3 *psw3 =
-          dynamic_cast<SpecialWindow3*>(iter->get())) { ... }
+  else if (SpecialWindow3* psw3 = dynamic_cast<SpecialWindow3*>(iter->get())) {
+    ...
+  }
 
   ...
-
 }
 ```
 

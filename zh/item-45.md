@@ -7,33 +7,39 @@ Use member function templates to accept “all compatible types.”
 真实指针做得很好的-件事是，支持隐式转换（implicit conversions）。`Derived` `class` 指针可以隐式转换为 base `class` 指针，“指向 non-const 对象”的指针可以转换为“指向 `const` 对象”…等等。下面是可能发生于三层继承体系的一些转换：
 
 ```cpp
-class Top { ... };
-class Middle: public Top { ... };
-class Bottom: public Middle { ... };
+class Top {
+  ...
+};
+class Middle : public Top {
+  ...
+};
+class Bottom : public Middle {
+  ...
+};
 
-Top* pt1 = new Middle;                 // 将 Middle* 转换为 Top*
-Top* pt2 = new Bottom;                 // 将 Bottom* 转换为 Top*
-const Top* pct2 = pt1;                 // 将 Top* 转换为 const Top*
+Top*       pt1  = new Middle;  // 将 Middle* 转换为 Top*
+Top*       pt2  = new Bottom;  // 将 Bottom* 转换为 Top*
+const Top* pct2 = pt1;         // 将 Top* 转换为 const Top*
 ```
 
 但如果想在用户自定的智能指针中模拟上述转换，稍稍有点麻烦。我们希望以下代码通过编译：
 
 ```cpp
-template<typename T>
+template <typename T>
 class SmartPtr {
 public:                           // 智能指针通常
-  explicit SmartPtr(T *realPtr);  // 以内置（原始）指针完成初始化
+  explicit SmartPtr(T* realPtr);  // 以内置（原始）指针完成初始化
   ...
 };
 
-SmartPtr<Top> pt1 =               // 将SmartPtr<Middle>转换为
-  SmartPtr<Middle>(new Middle);   // SmartPtr<Top>
+SmartPtr<Top> pt1 =                // 将SmartPtr<Middle>转换为
+    SmartPtr<Middle>(new Middle);  // SmartPtr<Top>
 
-SmartPtr<Top> pt2 =               // 将SmartPtr<Bottom>转换为
-  SmartPtr<Bottom>(new Bottom);   // SmartPtr<Top>
+SmartPtr<Top> pt2 =                // 将SmartPtr<Bottom>转换为
+    SmartPtr<Bottom>(new Bottom);  // SmartPtr<Top>
 
-SmartPtr<const Top> pct2 = pt1;   // 将SmartPtr<Top>转换为
-                                  // SmartPtr<constTop>
+SmartPtr<const Top> pct2 = pt1;  // 将SmartPtr<Top>转换为
+                                 // SmartPtr<constTop>
 ```
 
 但是，同一个 `template` 的不同具现体（instantiations）之间并不存在什么与生俱来的固有关系（译注：这里意指如果以带有 base-derived 关系的 B，D 两类型分别具现化某个 `template`，产生出来的两个具现体并不带有 base-derived 关系），所以编译器视 `SmartPtr`&lt;Middle&gt; 和 `SmartPtr`&lt;Top&gt; 为完全不同的 classes，它们之间的关系并不比...唔……并不比 `vector`&lt;`float`&gt; 和 widget 更密切，呵呵。为了获得我们希望获得的 `SmartPtr` classes 之间的转换能力，我们必须将它们明确地编写出来。Templates 和泛型编程（Generic Programming）
@@ -41,7 +47,9 @@ SmartPtr<const Top> pct2 = pt1;   // 将SmartPtr<Top>转换为
 在上述智能指针实例中，每一个语句创建了一个新式智能指针对象，所以现在我们应该关注如何编写智能指针的构造函数，使其行为能够满足我们的转型需要。一个很具关键的观察结果是：我们永远无法写出我们需要的所有构造函数。在上述继承体系中，我们根据一个 `SmartPtr`&lt;Middle&gt; 或一个 `SmartPtr`&lt;Bottom&gt; 构造出一个 `SmartPtr`&lt;Top&gt;，但如果这个继承体系未来有所扩充，`SmartPtr`&lt;Top&gt; 对象又必须能够根据其他智能指针构造自己。假设日后添加了：
 
 ```cpp
-class BelowBottom: public Bottom { ... };
+class BelowBottom : public Bottom {
+  ...
+};
 ```
 
 我们因此必须令 `SmartPtr`&lt;BelowBottom&gt; 对象得以生成 `SmartPtr`&lt;Top&gt; 对象，但我们当然不希望一再修改 `SmartPtr` `template` 以满足此类需求。
@@ -49,10 +57,10 @@ class BelowBottom: public Bottom { ... };
 就原理而言，此例中我们需要的构造函数数量没有止尽，因为一个 `template` 可被无限量具现化，以致生成无限量函数。因此，似乎我们需要的不是为 `SmartPtr` 写一个构造函数，而是为它写一个构造模板。这样的模板（templates）是所谓 member `function` templates（常简称为 member templates），其作用是为 `class` 生成函数：
 
 ```cpp
-template<typename T>
+template <typename T>
 class SmartPtr {
 public:
-  template<typename U>                 // membertemplate,
+  template <typename U>                // membertemplate,
   SmartPtr(const SmartPtr<U>& other);  // 为了生成copy构造函数
   ...
 };
@@ -67,18 +75,21 @@ public:
 假设 `SmartPtr` 遵循 `auto_ptr` 和 `tr1`::`shared_ptr` 所提供的榜样，也提供一个 `get` 成员函数，返回智能指针对象（见[条款 15](./item-15.md)）所持有的那个原始指针的副本，那么我们可以在“构造模板”实现代码中约束转换行为，使它符合我们的期望：
 
 ```cpp
-template<typename T>
+template <typename T>
 class SmartPtr {
 public:
-  template<typename U>
-  SmartPtr(const SmartPtr<U>& other)  // 以other的heldPtr
-  : heldPtr(other.get()) { ... }      // 初始化this的heldPtr
+  template <typename U>
+      SmartPtr(const SmartPtr<U>& other)  // 以other的heldPtr
+      : heldPtr(other.get()){...}         // 初始化this的heldPtr
 
-  T* get() const { return heldPtr; }
+        T
+        * get() const {
+    return heldPtr;
+  }
   ...
 
 private:
-  T *heldPtr;                         // 这个SmartPtr持有的内置（原始）指针
+  T* heldPtr;  // 这个SmartPtr持有的内置（原始）指针
 };
 ```
 
@@ -87,20 +98,21 @@ private:
 member `function` templates（成员函数模板）的效用不限于构造函数，它们常扮演的另一个角色是支持赋值操作。例如 TR1 的 `shared_ptr`（见[条款 13](./item-13.md)）支持所有“来自兼容之内置指针、`tr1`::shared&#95;ptrs、auto&#95;ptrs 和 tr1::weak&#95;ptrs（见[条款 54](./item-54.md)）”的构造行为，以及所有来自上述各物（tr1::weak&#95;ptrs 除外）的赋值操作。下面是 TR1 规范中关于 `tr1`::`shared_ptr` 的一份摘录，其中强烈倾向声明 `template` 参数时采用关键字 `class` 而不采用 `typename`（[条款 42](./item-42.md) 曾说过，两者的意义在此语境下完全相同）。
 
 ```cpp
-template<class T> class shared_ptr {
+template <class T>
+class shared_ptr {
 public:
-  template<class Y>                             // 构造，来自任何兼容的
-    explicit shared_ptr(Y * p);                 // 内置指针、
-  template<class Y>
-    shared_ptr(shared_ptr<Y> const& r);         // 或shared_ptr、
-  template<class Y>
-    explicit shared_ptr(weak_ptr<Y> const& r);  // 或weak_ptr、
-  template<class Y>
-    explicit shared_ptr(auto_ptr<Y>& r);        // 或auto_ptr.
-  template<class Y>                                 // 赋值，来自任何兼容的
-    shared_ptr& operator=(shared_ptr<Y> const& r);  // shared_ptr、
-  template<class Y>                                 // 或auto_ptr.
-    shared_ptr& operator=(auto_ptr<Y>& r);
+  template <class Y>          // 构造，来自任何兼容的
+  explicit shared_ptr(Y* p);  // 内置指针、
+  template <class Y>
+  shared_ptr(shared_ptr<Y> const& r);  // 或shared_ptr、
+  template <class Y>
+  explicit shared_ptr(weak_ptr<Y> const& r);  // 或weak_ptr、
+  template <class Y>
+  explicit shared_ptr(auto_ptr<Y>& r);            // 或auto_ptr.
+  template <class Y>                              // 赋值，来自任何兼容的
+  shared_ptr& operator=(shared_ptr<Y> const& r);  // shared_ptr、
+  template <class Y>                              // 或auto_ptr.
+  shared_ptr& operator=(auto_ptr<Y>& r);
   ...
 };
 ```
@@ -112,15 +124,16 @@ member `function` templates（成员函数模板）是个奇妙的东西，但�
 一如我所说，member templates 并不改变语言规则，而语言规则说，如果程序需要一个 copy 构造函数，你却没有声明它，编译器会为你暗自生成一个。在 `class` 内声明泛化 copy 构造函数（是个 member `template`）并不会阻止编译器生成它们自己的 copy 构造函数（一个 non-template），所以如果你想要控制 copy 构造的方方面面，你必须同时声明泛化 copy 构造函数和“正常的”copy 构造函数。相同规则也适用于赋值（assignment）操作。下面是 `tr1`::`shared_ptr` 的一份定义摘要，例证上述所言：
 
 ```cpp
-template<class T> class shared_ptr {
+template <class T>
+class shared_ptr {
 public:
-  shared_ptr(shared_ptr const& r);             // copy构造函数.
-  template<class Y>                            // 泛化copy构造函数.
-    shared_ptr(shared_ptr<Y> const& r);
+  shared_ptr(shared_ptr const& r);  // copy构造函数.
+  template <class Y>                // 泛化copy构造函数.
+  shared_ptr(shared_ptr<Y> const& r);
 
   shared_ptr& operator=(shared_ptr const& r);  // copy assignment.
-  template<class Y>                            // 泛化copyassignment.
-    shared_ptr& operator=(shared_ptr<Y> const& r);
+  template <class Y>                           // 泛化copyassignment.
+  shared_ptr& operator=(shared_ptr<Y> const& r);
   ...
 };
 ```

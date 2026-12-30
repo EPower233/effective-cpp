@@ -5,29 +5,28 @@ Define non-member functions inside templates when type conversions are desired.
 [条款 24](./item-24.md) 讨论过为什么惟有 non-member 函数才有能力“在所有实参身上实施隐式类型转换”，该条款并以 `Rational` `class` 的 `operator`&#42;函数为例。我强烈建议你继续看下去之前先让自己熟稔那个例子，因为本条款首先以一个看似无害的改动扩充[条款 24](./item-24.md) 的讨论；本条款将 `Rational` 和 `operator`&#42;模板化了：
 
 ```cpp
-template<typename T>
+template <typename T>
 class Rational {
 public:
-  Rational(const T& numerator = 0,     // 条款20告诉你为什么参数以
+  Rational(const T& numerator   = 0,   // 条款20告诉你为什么参数以
            const T& denominator = 1);  // passedbyreference方式传递。
 
-  const T numerator() const;           // 条款28告诉你为什么返回值
-  const T denominator() const;         // 以passedbyvalue方式传递。
-  ...                                  // 条款3告诉你为什么它们是const.
-
+  const T numerator() const;    // 条款28告诉你为什么返回值
+  const T denominator() const;  // 以passedbyvalue方式传递。
+  ...                           // 条款3告诉你为什么它们是const.
 };
 
-template<typename T>
-const Rational<T> operator*(const Rational<T>& lhs,
-                            const Rational<T>& rhs)
-{ ... }
+template <typename T>
+const Rational<T> operator*(const Rational<T>& lhs, const Rational<T>& rhs) {
+  ...
+}
 ```
 
 就像[条款 24](./item-24.md) 一样，我们希望支持混合式（mixed-mode）算术运算，所以我们希望以下代码顺利通过编译。我们也预期它会，因为它正是[条款 24](./item-24.md) 所列的同一份代码，唯-一不同的是 `Rational` 和 `operator`&#42;如今都成了 templates：
 
 ```cpp
-Rational<int> oneHalf(1, 2);         // 这个例子米自条款24，
-                                     // 唯一不同是Rational改为template。
+Rational<int> oneHalf(1, 2);  // 这个例子米自条款24，
+                              // 唯一不同是Rational改为template。
 
 Rational<int> result = oneHalf * 2;  // 错误！无法通过编译。
 ```
@@ -41,18 +40,19 @@ Rational<int> result = oneHalf * 2;  // 错误！无法通过编译。
 只要利用一个事实，我们就可以缓和编译器在 `template` 实参推导方面受到的挑战：`template` `class` 内的 `friend` 声明式可以指涉某个特定函数。那意味 `class` `Rational`&lt;T&gt; 可以声明 `operator`&#42;是它的一个 `friend` 函数。Class templates 并不倚赖 `template` 实参推导（后者只施行于 `function` templates 身上），所以编译器总是能够在 `class` `Rational`&lt;T&gt; 具现化时得知 T。因此，令 `Rational`&lt;T&gt;`class` 声明适当的 `operator`&#42;为其 `friend` 函数，可简化整个问题：
 
 ```cpp
-template<typename T>
+template <typename T>
 class Rational {
 public:
-friend                                               // 声明
-  const Rational operator*(const Rational& lhs,      // operator*函数，
-                          const Rational& rhs);      // 细节详下。
+  friend                                              // 声明
+      const Rational operator*(const Rational& lhs,   // operator*函数，
+                               const Rational& rhs);  // 细节详下。
 };
 
-template<typename T>                                 // 定义
+template <typename T>                                // 定义
 const Rational<T> operator*(const Rational<T>& lhs,  // operator*函数。
-                            const Rational<T>& rhs)
-{ ... }
+                            const Rational<T>& rhs) {
+  ...
+}
 ```
 
 现在对 `operator`&#42;的混合式调用可以通过编译了，因为当对象 `oneHalf` 被声明为一个 `Rational`&lt;`int`&gt;，`class` `Rational`&lt;`int`&gt; 于是被具现化出来，而作为过程的一部分，`friend` 函数 `operator`&#42;（接受 `Rational`&lt;`int`&gt; 参数）也就被自动声明出来。后者身为一个函数而非函数模板（`function` `template`），因此编译器可在调用它时使用隐式转换函数（例如 `Rational` 的 non-explicit 构造函数），而这便是混合式调用之所以成功的原因。
@@ -62,14 +62,13 @@ const Rational<T> operator*(const Rational<T>& lhs,  // operator*函数。
 在一个 `class` `template` 内，`template` 名称可被用来作为“`template` 和其参数”的简略表达方式，所以在 `Rational`&lt;T&gt; 内我们可以只写 `Rational` 而不必写 `Rational`&lt;T&gt;。本例中这只节省我们少打几个字，但若出现许多参数，或参数名称很长，这可以节省我们的时间，也可以让代码比较干净。我谈这个是因为，本例中的 `operator`&#42;被声明为接受并返回 Rationals（而非 `Rational`&lt;T&gt;s）。如果它被声明如下，一样有效：
 
 ```cpp
-template<typename T>
+template <typename T>
 class Rational {
 public:
   ...
 
-friend
-  const Rational<T> operator*(const Rational<T>& lhs,
-                              const Rational<T>& rhs);
+  friend const Rational<T> operator*(const Rational<T>& lhs,
+                                     const Rational<T>& rhs);
   ...
 };
 ```
@@ -81,17 +80,15 @@ friend
 或许最简单的可行办法就是将 `operator`&#42;函数本体合并至其声明式内：
 
 ```cpp
-template<typename T>
+template <typename T>
 class Rational {
 public:
   ...
 
-friend const Rational operator*(const Rational& lhs, const Rational& rhs)
-{
-  return Rational(lhs.numerator() * rhs.numerator(),      // 实现码与
-                 lhs.denominator() * rhs.denominator());  // 条款24同
-}
-
+  friend const Rational operator*(const Rational& lhs, const Rational& rhs) {
+    return Rational(lhs.numerator() * rhs.numerator(),       // 实现码与
+                    lhs.denominator() * rhs.denominator());  // 条款24同
+  }
 };
 ```
 
@@ -104,20 +101,20 @@ friend const Rational operator*(const Rational& lhs, const Rational& rhs)
 “`Rational` 是个 `template`”这一事实意味上述的辅助函数通常也是个 `template`，所以定义了 `Rational` 的头文件代码，很典型地长这个样子：
 
 ```cpp
-template<typename T> class Rational;  // 声明Rationaltemplate
-template<typename T>                // 声明helpertemplate
-const Rational<T> doMultiply( const Rational<T>& lhs,
-                              const Rational<T>& rhs);
+template <typename T>
+class Rational;        // 声明Rationaltemplate
+template <typename T>  // 声明helpertemplate
+const Rational<T> doMultiply(const Rational<T>& lhs, const Rational<T>& rhs);
 
-template<typename T>
+template <typename T>
 class Rational {
 public:
   ...
 
-friend
-  const Rational<T> operator*(const Rational<T>& lhs,
-                              const Rational<T>& rhs)
-  { return doMultiply(lhs, rhs); }  // 令friend调用helper
+  friend const Rational<T> operator*(const Rational<T>& lhs,
+                                     const Rational<T>& rhs) {
+    return doMultiply(lhs, rhs);
+  }  // 令friend调用helper
   ...
 };
 ```
@@ -125,9 +122,9 @@ friend
 许多编译器实质上会强迫你把所有 `template` 定义式放进头文件内，所以你或许需要在头文件内定义 `doMultiply`（一如[条款 30](./item-30.md) 所言，这样的 templates 不需非得是 `inline` 不可），看起来像这样：
 
 ```cpp
-template<typename T>                                      // 若有必要，
-const Rational<T> doMultiply(const Rational<T>& lhs,       // 在头文件内定义
-                             const Rational<T>& rhs)      // helper template
+template <typename T>                                 // 若有必要，
+const Rational<T> doMultiply(const Rational<T>& lhs,  // 在头文件内定义
+                             const Rational<T>& rhs)  // helper template
 {
   return Rational<T>(lhs.numerator() * rhs.numerator(),
                      lhs.denominator() * rhs.denominator());

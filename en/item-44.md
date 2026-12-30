@@ -13,12 +13,12 @@ When writing templates, you do the same analysis, and you avoid replication in t
 For example, suppose you’d like to write a template for fixed-size square matrices that, among other things, support matrix inversion.
 
 ```cpp
-template<typename T,             // template for n x n matrices of
-          std::size_t n>         // objects of type T; see below for info
-class SquareMatrix {             // on the size_t parameter
+template <typename T,     // template for n x n matrices of
+          std::size_t n>  // objects of type T; see below for info
+class SquareMatrix {      // on the size_t parameter
 public:
   ...
-  void invert();                 // invert the matrix in place
+  void invert();  // invert the matrix in place
 };
 ```
 
@@ -29,11 +29,11 @@ Now consider this code:
 ```cpp
 SquareMatrix<double, 5> sm1;
 ...
-sm1.invert();                   // call SquareMatrix<double, 5>::invert
+sm1.invert();  // call SquareMatrix<double, 5>::invert
 
 SquareMatrix<double, 10> sm2;
 ...
-sm2.invert();                   // call SquareMatrix<double, 10>::invert
+sm2.invert();  // call SquareMatrix<double, 10>::invert
 ```
 
 Two copies of `invert` will be instantiated here. The functions won’t be identical, because one will work on 5 ×5 matrices and one will work on 10 ×10 matrices, but other than the constants 5 and 10, the two functions will be the same. This is a classic way for template-induced code bloat to arise.
@@ -41,24 +41,24 @@ Two copies of `invert` will be instantiated here. The functions won’t be ident
 What would you do if you saw two functions that were character-forcharacter identical except for the use of 5 in one version and 10 in the other? Your instinct would be to create a version of the function that took a value as a parameter, then call the parameterized function with 5 or 10 instead of replicating the code. Your instinct serves you well! Here’s a first pass at doing that for `SquareMatrix`:
 
 ```cpp
-template<typename T>                     // size-independent base class for
-class SquareMatrixBase {                 // square matrices
+template <typename T>     // size-independent base class for
+class SquareMatrixBase {  // square matrices
 protected:
   ...
-  void invert(std::size_t matrixSize);   // invert matrix of the given size
+  void invert(std::size_t matrixSize);  // invert matrix of the given size
   ...
 };
 
-template<typename T, std::size_t n>
-class SquareMatrix: private SquareMatrixBase<T> {
+template <typename T, std::size_t n>
+class SquareMatrix : private SquareMatrixBase<T> {
 private:
-  using SquareMatrixBase<T>::invert;     // make base class version of invert
-                                         // visible in this class; see Items 33
-                                         // and 43
+  using SquareMatrixBase<T>::invert;  // make base class version of invert
+                                      // visible in this class; see Items 33
+                                      // and 43
 public:
   ...
-  void invert() { invert(n); }           // make inline call to base class
-};                                       // version of invert
+  void invert() { invert(n); }  // make inline call to base class
+};  // version of invert
 ```
 
 As you can see, the parameterized version of `invert` is in a base class, `SquareMatrixBase`. Like `SquareMatrix`, `SquareMatrixBase` is a template, but unlike `SquareMatrix`, it’s templatized only on the type of objects in the matrix, not on the size of the matrix. Hence, all matrices holding a given type of object will share a single `SquareMatrixBase` class. They will thus share a single copy of that class’s version of `invert`. (Provided, of course, you refrain from declaring that function inline. If it’s inlined, each instantiation of `SquareMatrix::invert` will get a copy of `SquareMatrixBase::invert`’s code (see [Item 30](./item-30.md)), and you’ll find yourself back in the land of object code replication.)
@@ -72,52 +72,54 @@ One possibility would be to add another parameter to `SquareMatrixBase::invert`,
 An alternative is to have `SquareMatrixBase` store a pointer to the memory for the matrix values. And as long as it’s storing that, it might as well store the matrix size, too. The resulting design looks like this:
 
 ```cpp
-template<typename T>
+template <typename T>
 class SquareMatrixBase {
 protected:
-  SquareMatrixBase(std::size_t n, T *pMem)       // store matrix size and a
-  : size(n), pData(pMem) {}                      // ptr to matrix values
+  SquareMatrixBase(std::size_t n, T* pMem)  // store matrix size and a
+      : size(n), pData(pMem) {}             // ptr to matrix values
 
-  void setDataPtr(T *ptr) { pData = ptr; }       // reassign pData
+  void setDataPtr(T* ptr) { pData = ptr; }  // reassign pData
   ...
 
 private:
-  std::size_t size;                              // size of matrix
+  std::size_t size;  // size of matrix
 
-  T *pData;                                      // pointer to matrix values
+  T* pData;  // pointer to matrix values
 };
 ```
 
 This lets derived classes decide how to allocate the memory. Some implementations might decide to store the matrix data right inside the `SquareMatrix` object:
 
 ```cpp
-template<typename T, std::size_t n>
-class SquareMatrix: private SquareMatrixBase<T> {
+template <typename T, std::size_t n>
+class SquareMatrix : private SquareMatrixBase<T> {
 public:
-  SquareMatrix()                              // send matrix size and
-  : SquareMatrixBase<T>(n, data) {}           // data ptr to base class
+  SquareMatrix()                         // send matrix size and
+      : SquareMatrixBase<T>(n, data) {}  // data ptr to base class
   ...
 
 private:
-  T data[n*n];
+  T data[n * n];
 };
 ```
 
 Objects of such types have no need for dynamic memory allocation, but the objects themselves could be very large. An alternative would be to put the data for each matrix on the heap:
 
 ```cpp
-template<typename T, std::size_t n>
-class SquareMatrix: private SquareMatrixBase<T> {
+template <typename T, std::size_t n>
+class SquareMatrix : private SquareMatrixBase<T> {
 public:
-  SquareMatrix()                          // set base class data ptr to null,
-  : SquareMatrixBase<T>(n, 0),            // allocate memory for matrix
-    pData(new T[n*n])                     // values, save a ptr to the
-  { this->setDataPtr(pData.get()); }      // memory, and give a copy of it
-  ...                                     // to the base class
+  SquareMatrix()                    // set base class data ptr to null,
+      : SquareMatrixBase<T>(n, 0),  // allocate memory for matrix
+        pData(new T[n * n])         // values, save a ptr to the
+  {
+    this->setDataPtr(pData.get());
+  }    // memory, and give a copy of it
+  ...  // to the base class
 
 private:
-  boost::scoped_array<T> pData;           // see Item 13 for info on
-};                                        // boost::scoped_array
+  boost::scoped_array<T> pData;  // see Item 13 for info on
+};  // boost::scoped_array
 ```
 
 Regardless of where the data is stored, the key result from a bloat point of view is that now many — maybe all — of `SquareMatrix`’s member functions can be simple inline calls to (non-inline) base class versions that are shared with all other matrices holding the same type of data, regardless of their size. At the same time, `SquareMatrix` objects of different sizes are distinct types, so even though, e.g., `SquareMatrix<double, 5>` and `SquareMatrix<double, 10>` objects use the same member functions in `SquareMatrixBase<double>`, there’s no chance of passing a `SquareMatrix<double, 5> object` to a function expecting a `SquareMatrix<double, 10>`. Nice, no?

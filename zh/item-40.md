@@ -7,9 +7,9 @@ Use multiple inheritance judiciously.
 最先需要认清的一件事是，当 MI 进入设计景框，程序有可能从一个以上的 base classes 继承相同名称（如函数、`typedef` 等等）。那会导致较多的歧义（ambiguity）机会。例如：
 
 ```cpp
-class BorrowableItem {    // 图书馆允许你借某些东西
+class BorrowableItem {  // 图书馆允许你借某些东西
 public:
-  void checkOut();        // 离开时进行检查
+  void checkOut();  // 离开时进行检查
   ...
 };
 
@@ -19,14 +19,15 @@ private:
   ...
 };
 
-class MP3Player:          // 注意这里的多重继承
-  public BorrowableItem,  // （某些图书馆愿意借出MP3播放器）
-  public ElectronicGadget
-{ ... };                  // 这里，class的定义不是我们的关心重点
+class MP3Player :                          // 注意这里的多重继承
+                   public BorrowableItem,  // （某些图书馆愿意借出MP3播放器）
+                   public ElectronicGadget {
+  ...
+};  // 这里，class的定义不是我们的关心重点
 
 MP3Player mp;
 
-mp.checkOut();            // 歧义！调用的是哪个checkOut？
+mp.checkOut();  // 歧义！调用的是哪个checkOut？
 ```
 
 注意此例之中对 `checkOut` 的调用是歧义（模棱两可）的，即使两个函数之中只有一个可取用（`BorrowableItem` 内的 `checkOut` 是 `public`，`ElectronicGadget` 内的却是 `private`）。这与 C++ 用来解析（resolving）重载函数调用的规则相符：在看到是否有个函数可取用之前，C++ 首先确认这个函数对此调用之言是最佳匹配。找出最佳匹配函数后才检验其可取用性。本例的两个 checkOuts 有相同的匹配程度（译注：因此才造成歧义），没有所谓最佳匹配。因此 `ElectronicGadget`::`checkOut` 的可取用性也就从未被编译器审查。
@@ -48,15 +49,21 @@ mp.BorrowableItem::checkOut();  // 哎呀，原来是这个checkOut...
 </div>
 
 ```cpp
-class File { ... };
+class File {
+  ...
+};
 
-class InputFile: public File { ... };
+class InputFile : public File {
+  ...
+};
 
-class OutputFile: public File { ... };
+class OutputFile : public File {
+  ...
+};
 
-class IOFile: public InputFile,
-              public OutputFile
-{ ... };
+class IOFile : public InputFile, public OutputFile {
+  ...
+};
 ```
 
 任何时候如果你有一个继承体系而其中某个 base `class` 和某个 derived `class` 之间有一条以上的相通路线（就像上述的 `File` 和 `IOFile` 之间有两条路径，分别穿越 `InputFile` 和 `OutputFile`），你就必须面对这样一个问题：是否打算让 base `class` 内的成员变量经由每一条路径被复制？假设 `File` `class` 有个成员变量 `fileName`，那么 `IOFile` 内该有多少笔这个名称的数据呢？从某个角度说，`IOFile` 从其每一个 base `class` 继承一份，所以其对象内应该有两份 `fileName` 成员变量。但从另一个角度说，简单的逻辑告诉我们，`IOFile` 对象只该有一个文件名称，所以它继承自两个 base classes 而来的 `fileName` 不该重复。
@@ -70,15 +77,21 @@ C++ 在这场辩论中并没有倾斜立场；两个方案它都支持一一虽�
 </div>
 
 ```cpp
-class File { ... };
+class File {
+  ...
+};
 
-class InputFile: virtual public File { ... };
+class InputFile : virtual public File {
+  ...
+};
 
-class OutputFile: virtual public File { ... };
+class OutputFile : virtual public File {
+  ...
+};
 
-class IOFile: public InputFile,
-              public OutputFile
-{ ... };
+class IOFile : public InputFile, public OutputFile {
+  ...
+};
 ```
 
 C++ 标准程序库内含一个多重继承体系，其结构就如右图那样，只不过其 classes 其实是 `class` templates，名称分别是 `basic_ios`，`basic_istream`,`basic_ostream` 和 `basic_iostream`,而非这里的 `File`,`InputFile`,`OutputFile` 和 `IOFile`。
@@ -96,7 +109,7 @@ class IPerson {
 public:
   virtual ~IPerson();
 
-  virtual std::string name() const = 0;
+  virtual std::string name() const      = 0;
   virtual std::string birthDate() const = 0;
 };
 ```
@@ -106,14 +119,16 @@ public:
 ```cpp
 // factoryfunction（工厂函数），根据一个独一无二的数据库D创建一个Person对象。
 // 条款18告诉你为什么返回类型不是原始指针。
-std::tr1::shared_ptr<IPerson> makePerson(DatabaseID personIdentifier);  // 这个函数从使用者手上取得一个数据库ID
+std::tr1::shared_ptr<IPerson> makePerson(
+    DatabaseID personIdentifier);  // 这个函数从使用者手上取得一个数据库ID
 
 DatabaseID askUserForDatabaseID();
 
 DatabaseID id(askUserForDatabaseID());
 
-std::tr1::shared_ptr<IPerson> pp(makePerson(id));                       // 创建一个对象支持Iperson接口。
-                                                                        // 藉由Iperson成员函数处理*pp。
+std::tr1::shared_ptr<IPerson> pp(
+    makePerson(id));  // 创建一个对象支持Iperson接口。
+                      // 藉由Iperson成员函数处理*pp。
 
 ...
 ```
@@ -128,13 +143,13 @@ public:
   explicit PersonInfo(DatabaseID pid);
   virtual ~PersonInfo();
 
-  virtual const char * theName() const;
-  virtual const char * theBirthDate() const;
+  virtual const char* theName() const;
+  virtual const char* theBirthDate() const;
   ...
 
 private:
-  virtual const char * valueDelimOpen() const;  // 详下
-  virtual const char * valueDelimClose() const;
+  virtual const char* valueDelimOpen() const;  // 详下
+  virtual const char* valueDelimClose() const;
   ...
 };
 ```
@@ -144,7 +159,7 @@ private:
 你会发现，`PersonInfo` 被设计用来协助以各种格式打印数据库字段，每个字段值的起始点和结束点以特殊字符串为界。缺省的头尾界限符号是方括号（中括号），所以（例如）字段值“Ring-tailed Lemur”将被格式化为：
 
 ```cpp
-[Ring-tailed Lemur]
+[Ring - tailed Lemur]
 ```
 
 但由于方括号并非放之四海人人喜爱的界限符号，所以两个 `virtual` 函数 `valueDelimOpen` 和 `valueDelimClose` 允许 derived classes 设定它们自己的头尾界限符号。`PersonInfo` 成员函数将调用这些 `virtual` 函数，把适当的界限符号添加到它们的返回值上。以 `PersonInfo`::`theName` 为例，代码看起来像这样：
@@ -182,17 +197,19 @@ const char * PersonInfo::theName() const
 但 `CPerson` 也必须实现 `IPerson` 接口，那需得以 `public` 继承才能完成。这导致多重继承的一个通情达理的应用：将“`public` 继承自某接口”和“`private` 继承自某实现”结合在一起：
 
 ```cpp
-class IPerson {                              // 这个 class 指出需实现的接口
+class IPerson {  // 这个 class 指出需实现的接口
 public:
   virtual ~IPerson();
-  virtual std::string name() const = 0;
+  virtual std::string name() const      = 0;
   virtual std::string birthDate() const = 0;
 };
 
-class DatabaseID { ... };                    // 稍后被使用；细节不重要。
+class DatabaseID {
+  ...
+};  // 稍后被使用；细节不重要。
 
-class PersonInfo {                           // 这个 class 有若干有用函数，
-public:                                      // 可用以实现 IPerson 接口。
+class PersonInfo {  // 这个 class 有若干有用函数，
+public:             // 可用以实现 IPerson 接口。
   explicit PersonInfo(DatabaseID pid);
   virtual ~PersonInfo();
   virtual const char* theName() const;
@@ -202,19 +219,23 @@ public:                                      // 可用以实现 IPerson 接口�
   ...
 };
 
-class CPerson: public IPerson, private PersonInfo {    // 注意，多重继承
+class CPerson : public IPerson, private PersonInfo {  // 注意，多重继承
 public:
-  explicit CPerson(DatabaseID pid): PersonInfo(pid) {}
+  explicit CPerson(DatabaseID pid) : PersonInfo(pid) {}
 
-  virtual std::string name() const                     // 实现必要的IPerson成员函数
-  { return PersonInfo::theName(); }
-  virtual std::string birthDate() const                // 实现必要的IPerson成员函数
-  { return PersonInfo::theBirthDate(); }
+  virtual std::string name() const  // 实现必要的IPerson成员函数
+  {
+    return PersonInfo::theName();
+  }
+  virtual std::string birthDate() const  // 实现必要的IPerson成员函数
+  {
+    return PersonInfo::theBirthDate();
+  }
 
-private:                                               // 重新定义
-  const char * valueDelimOpen() const { return ""; }   // 继承而来的
-  const char * valueDelimClose() const { return ""; }  // virtual
-                                                       // "界限函数“
+private:                                              // 重新定义
+  const char* valueDelimOpen() const { return ""; }   // 继承而来的
+  const char* valueDelimClose() const { return ""; }  // virtual
+                                                      // "界限函数“
 };
 ```
 

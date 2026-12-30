@@ -7,18 +7,17 @@ Consider a class for representing rational numbers, including a function for mul
 ```cpp
 class Rational {
 public:
-  Rational(int numerator = 0,             // see Item 24 for why this
-           int denominator = 1);          // ctor isn't declared explicit
+  Rational(int numerator   = 0,   // see Item 24 for why this
+           int denominator = 1);  // ctor isn't declared explicit
 
   ...
 
 private:
-  int n, d;                               // numerator and denominator
+  int n, d;  // numerator and denominator
 
-friend
-  const Rational                          // see Item 3 for why the
-    operator*(const Rational& lhs,        // return type is const
-              const Rational& rhs);
+  friend const Rational           // see Item 3 for why the
+  operator*(const Rational& lhs,  // return type is const
+            const Rational& rhs);
 };
 ```
 
@@ -29,10 +28,10 @@ Well, you don’t have to if you can return a reference instead. But remember th
 There is certainly no reason to expect that such an object exists prior to the call to `operator*`. That is, if you have
 
 ```cpp
-Rational a(1, 2);                     // a = 1/2
-Rational b(3, 5);                     // b = 3/5
+Rational a(1, 2);  // a = 1/2
+Rational b(3, 5);  // b = 3/5
 
-Rational c = a * b;                   // c should be 3/10
+Rational c = a * b;  // c should be 3/10
 ```
 
 it seems unreasonable to expect that there already happens to exist a rational number with the value three-tenths. No, if `operator*` is to return a reference to such a number, it must create that number object itself.
@@ -40,9 +39,8 @@ it seems unreasonable to expect that there already happens to exist a rational n
 A function can create a new object in only two ways: on the stack or on the heap. Creation on the stack is accomplished by defining a local variable. Using that strategy, you might try to write `operator*` this way:
 
 ```cpp
-const Rational& operator*(const Rational& lhs,   // warning! bad code!
-                          const Rational& rhs)
-{
+const Rational& operator*(const Rational& lhs,  // warning! bad code!
+                          const Rational& rhs) {
   Rational result(lhs.n * rhs.n, lhs.d * rhs.d);
   return result;
 }
@@ -51,10 +49,10 @@ const Rational& operator*(const Rational& lhs,   // warning! bad code!
 You can reject this approach out of hand, because your goal was to avoid a constructor call, and `result` will have to be constructed just like any other object. A more serious problem is that this function returns a reference to `result`, but `result` is a local object, and local objects are destroyed when the function exits. This version of `operator*`, then, doesn’t return a reference to a `Rational —` it returns a reference to an <em>ex</em>-`Rational`; a <em>former</em> `Rational`; the empty, stinking, rotting carcass of what <em>used</em> to be a `Rational` but is no longer, because it has been destroyed. Any caller so much as <em>glancing</em> at this function’s return value would instantly enter the realm of undefined behavior. The fact is, any function returning a reference to a local object is broken. (The same is true for any function returning a pointer to a local object.) Let us consider, then, the possibility of constructing an object on the heap and returning a reference to it. Heap-based objects come into being through the use of `new`, so you might write a heap-based `operator*` like this:
 
 ```cpp
-const Rational& operator*(const Rational& lhs,   // warning! more bad
-                          const Rational& rhs)   // code!
+const Rational& operator*(const Rational& lhs,  // warning! more bad
+                          const Rational& rhs)  // code!
 {
-  Rational *result = new Rational(lhs.n * rhs.n, lhs.d * rhs.d);
+  Rational* result = new Rational(lhs.n * rhs.n, lhs.d * rhs.d);
   return *result;
 }
 ```
@@ -66,7 +64,7 @@ Even if callers are conscientious and well intentioned, there’s not much they 
 ```cpp
 Rational w, x, y, z;
 
-w = x * y * z;                    // same as operator*(operator*(x, y), z)
+w = x * y * z;  // same as operator*(operator*(x, y), z)
 ```
 
 Here, there are two calls to `operator*` in the same statement, hence two uses of `new` that need to be undone with uses of `delete`. Yet there is no reasonable way for clients of `operator*` to make those calls, because there’s no reasonable way for them to get at the pointers hidden behind the references being returned from the calls to `operator*`. This is a guaranteed resource leak.
@@ -74,14 +72,14 @@ Here, there are two calls to `operator*` in the same statement, hence two uses o
 But perhaps you notice that both the on-the-stack and on-the-heap approaches suffer from having to call a constructor for each result returned from `operator*`. Perhaps you recall that our initial goal was to avoid such constructor invocations. Perhaps you think you know a way to avoid all but one constructor call. Perhaps the following implementation occurs to you, an implementation based on `operator*` returning a reference to a <em>static</em> `Rational` object, one defined <em>inside</em> the function:
 
 ```cpp
-const Rational& operator*(const Rational& lhs,   // warning! yet more
-                          const Rational& rhs)   // bad code!
+const Rational& operator*(const Rational& lhs,  // warning! yet more
+                          const Rational& rhs)  // bad code!
 {
-  static Rational result;                        // static object to which a
-                                                 // reference will be returned
+  static Rational result;  // static object to which a
+                           // reference will be returned
 
-  result = ... ;                                 // multiply lhs by rhs and put the
-                                                 // product inside result
+  result = ...;  // multiply lhs by rhs and put the
+                 // product inside result
   return result;
 }
 ```
@@ -112,7 +110,7 @@ Guess what? The expression `((a*b) == (c*d))` will <em>always</em> evaluate to `
 This revelation is easiest to understand when the code is rewritten in its equivalent functional form:
 
 ```cpp
-if (operator==(operator*(a, b), operator*(c, d)))
+if (operator==(operator*(a, b), operator*(c, d))) 
 ```
 
 Notice that when `operator==` is called, there will already be <em>two</em> active calls to `operator*`, each of which will return a reference to the static `Rational` object inside `operator*`. Thus, `operator==` will be asked to compare the value of the static `Rational` object inside `operator*` with the value of the static `Rational` object inside `operator*`. It would be surprising indeed if they did not compare equal. Always.
@@ -124,8 +122,7 @@ I can’t bring myself to dignify this design with example code, but I can sketc
 The right way to write a function that must return a new object is to have that function return a new object. For `Rational`’s `operator*`, that means either the following code or something essentially equivalent:
 
 ```cpp
-inline const Rational operator*(const Rational& lhs, const Rational& rhs)
-{
+inline const Rational operator*(const Rational& lhs, const Rational& rhs) {
   return Rational(lhs.n * rhs.n, lhs.d * rhs.d);
 }
 ```

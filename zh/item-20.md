@@ -7,31 +7,33 @@ Prefer pass-by-reference-to-const to pass-by-value.
 ```cpp
 class Person {
 public:
-    Person();                 // 为求简化，省略参数
-    virtual ~Person();        // 条款 7 告诉你为什么它是 virtual
-    ...
+  Person();           // 为求简化，省略参数
+  virtual ~Person();  // 条款 7 告诉你为什么它是 virtual
+  ...
+
 private:
-    std::string name;
-    std::string address;
+  std::string name;
+  std::string address;
 };
 
-class Student: public Person {
+class Student : public Person {
 public:
-    Student();                // 再次省略参数
-    ~Student();
-    ...
+  Student();  // 再次省略参数
+  ~Student();
+  ...
+
 private:
-    std::string schoolName;
-    std::string schoolAddress;
+  std::string schoolName;
+  std::string schoolAddress;
 };
 ```
 
 现在考虑以下代码，其中调用函数 `validateStudent`，后者需要一个 `Student` 实参（by `value`）并返回它是否有效：
 
 ```cpp
-bool validateStudent(Student s);          // 函数以byvalue方式接受学生
+bool validateStudent(Student s);  // 函数以byvalue方式接受学生
 
-Student plato;                            // 柏拉图，苏格拉底的学生
+Student plato;  // 柏拉图，苏格拉底的学生
 
 bool platoIsOK = validateStudent(plato);  // 调用函数
 ```
@@ -56,11 +58,11 @@ bool validateStudent(const Student& s);
 class Window {
 public:
   ...
-  std::string name() const;      // 返回窗口名称
+  std::string  name() const;     // 返回窗口名称
   virtual void display() const;  // 显示窗口和其内容
 };
 
-class WindowWithScrollBars: public Window {
+class WindowWithScrollBars : public Window {
 public:
   ...
   virtual void display() const;

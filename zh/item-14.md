@@ -7,9 +7,9 @@ Think carefully about copying behavior in resource-managing classes.
 例如，假设我们使用 C API 函数处理类型为 `Mutex` 的互斥器对象（mutex objects），共有 `lock` 和 `unlock` 两函数可用：
 
 ```cpp
-void lock(Mutex *pm);    // 锁定pm所指的互斥器.
+void lock(Mutex* pm);  // 锁定pm所指的互斥器.
 
-void unlock(Mutex *pm);  // 将互斥器解除锁定.
+void unlock(Mutex* pm);  // 将互斥器解除锁定.
 ```
 
 为确保绝不会忘记将一个被锁住的 `Mutex` 解锁，你可能会希望建立一个 `class` 用来管理机锁。这样的 `class` 的基本结构由 RAII 守则支配，也就是“资源在构造期间获得，在析构期间释放”：
@@ -17,39 +17,35 @@ void unlock(Mutex *pm);  // 将互斥器解除锁定.
 ```cpp
 class Lock {
 public:
-  explicit Lock(Mutex *pm)
-  : mutexPtr(pm)
-  { lock(mutexPtr); }  // 获得资源
-  ~Lock() { unlock(mutexPtr); }  // 释放资源
+  explicit Lock(Mutex* pm) : mutexPtr(pm) { lock(mutexPtr); }  // 获得资源
+  ~Lock() { unlock(mutexPtr); }                                // 释放资源
 
 private:
-  Mutex *mutexPtr;
+  Mutex* mutexPtr;
 };
 ```
 
 客户对 `Lock` 的用法符合 RAII 方式：
 
 ```cpp
-Mutex m;        // 定义你需要的互斥器
-                // 建立一个区块用来定义criticalsection
+Mutex m;  // 定义你需要的互斥器
+          // 建立一个区块用来定义criticalsection
 
 ...
 
 {
-
   Lock ml(&m);  // 锁定互斥器.
                 // 执行criticalsection内的操作
                 // 在区块最末尾，自动解除互斥器锁定.
 
   ...
-
 }
 ```
 
 这很好，但如果 `Lock` 对象被复制，会发生什么事？
 
 ```cpp
-Lock ml1(&m);   // 锁定m
+Lock ml1(&m);  // 锁定m
 
 Lock ml2(ml1);  // 将ml1复制到ml2身上。这会发生什么事？
 ```
@@ -59,12 +55,10 @@ Lock ml2(ml1);  // 将ml1复制到ml2身上。这会发生什么事？
 - 禁止复制。许多时候允许 RAII 对象被复制并不合理。对一个像 `Lock` 这样的 `class` 这是有可能的，因为很少能够合理拥有“同步化基础器物”（synchronization primitives）的复件（副本）。如果复制动作对 RAII `class` 并不合理，你便应该禁止之。[条款 6](./item-06.md) 告诉你怎么做：将 copying 操作声明为 `private`。对 `Lock` 而言看起来是这样：
 
 ```cpp
-  class Lock: private Uncopyable {  // 禁止复制。见条款6。
-  public:                           // 如前
-
-    ...
-
-  };
+class Lock : private Uncopyable {  // 禁止复制。见条款6。
+public:                            // 如前
+  ...
+};
 ```
 
 - 对底层资源祭出“引用计数法”（reference-count）。有时候我们希望保有资源，直到它的最后一个使用者（某对象）被销毁。这种情况下复制 RAII 对象时，应该将资源的“被引用数”递增。`tr1`::`shared_ptr` 便是如此。
@@ -74,19 +68,18 @@ Lock ml2(ml1);  // 将ml1复制到ml2身上。这会发生什么事？
 幸运的是 `tr1`::`shared_ptr` 允许指定所谓的“删除器”（deleter），那是一个函数或函数对象（`function` object），当引用次数为 0 时便被调用（此机能并不存在于 `auto_ptr`——它总是将其指针删除）。删除器对 `tr1`::`shared_ptr` 构造函数而言是可有可无的第二参数，所以代码看起来像这样：
 
 ```cpp
-    class Lock {
-    public:
-      explicit Lock(Mutex *pm)               // 以某个Mutex初始化sharedptr
-      : mutexPtr(pm, unlock)                 // 并以unlock函数为删除器.
-      {
+class Lock {
+public:
+  explicit Lock(Mutex* pm)    // 以某个Mutex初始化sharedptr
+      : mutexPtr(pm, unlock)  // 并以unlock函数为删除器.
+  {
+    lock(mutexPtr.get());  // 条款15谈到"get"
+  }
 
-        lock(mutexPtr.get());                // 条款15谈到"get"
-      }
-
-    private:
-      std::tr1::shared_ptr<Mutex> mutexPtr;  // 使用shared_ptr
-                                             // 替换rawpointer
-    };
+private:
+  std::tr1::shared_ptr<Mutex> mutexPtr;  // 使用shared_ptr
+                                         // 替换rawpointer
+};
 ```
 
 请注意，本例的 `Lock` `class` 不再声明析构函数。因为没有必要。[条款 5](./item-05.md) 说过，`class` 析构函数（无论是编译器生成的，或用户自定的）会自动调用其 non-static 成员变量（本例为 `mutexPtr`）的析构函数。而 `mutexPtr` 的析构函数会在互斥器的引用次数为 0 时自动调用 `tr1`::`shared_ptr` 的删除器（本例为 `unlock`）。（当你阅读这个 `class` 的原始码，或许会感谢其中有一条注释指出：你并没有忘记析构，你只是倚赖了编译器生成的缺省行为。）

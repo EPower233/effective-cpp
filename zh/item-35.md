@@ -24,15 +24,14 @@ public:
 ```cpp
 class GameCharacter {
 public:
-  int healthValue() const            // derivedclasses不重新定义它，
-                                     // 见条款36。
-                                     // 做一些事前工作，详下。
+  int healthValue() const  // derivedclasses不重新定义它，
+                           // 见条款36。
+                           // 做一些事前工作，详下。
   {
-
     ...
 
-    int retVal = doHealthValue();    // 做真正的工作。
-                                     // 做一些事后工作，详下。
+    int retVal = doHealthValue();  // 做真正的工作。
+                                   // 做一些事后工作，详下。
 
     ...
 
@@ -73,11 +72,9 @@ public:
   typedef int (*HealthCalcFunc)(const GameCharacter&);
 
   explicit GameCharacter(HealthCalcFunc hcf = defaultHealthCalc)
-  : healthFunc(hcf)
-  {}
+      : healthFunc(hcf) {}
 
-  int healthValue() const
-  { return healthFunc(*this); }
+  int healthValue() const { return healthFunc(*this); }
 
   ...
 
@@ -91,21 +88,19 @@ private:
 - 同一人物类型之不同实体可以有不同的健康计算函数。例如：
 
 ```cpp
-  class EvilBadGuy: public GameCharacter {
-  public:
-    explicit EvilBadGuy(HealthCalcFunc hcf = defaultHealthCalc)
-    : GameCharacter(hcf)
-    { ... }
+class EvilBadGuy : public GameCharacter {
+public:
+  explicit EvilBadGuy(HealthCalcFunc hcf = defaultHealthCalc)
+      : GameCharacter(hcf){...}
 
-    ...
+        ...
+};
 
-  };
+int loseHealthQuickly(const GameCharacter&);  // 健康指数计算函数1
+int loseHealthSlowly(const GameCharacter&);   // 健康指数计算函数2
 
-  int loseHealthQuickly(const GameCharacter&);  // 健康指数计算函数1
-  int loseHealthSlowly(const GameCharacter&);   // 健康指数计算函数2
-
-  EvilBadGuy ebg1(loseHealthQuickly);           // 相同类型的人物搭配
-  EvilBadGuy ebg2(loseHealthSlowly);            // 不同的健康计算方式
+EvilBadGuy ebg1(loseHealthQuickly);  // 相同类型的人物搭配
+EvilBadGuy ebg2(loseHealthSlowly);   // 不同的健康计算方式
 ```
 
 - 某已知人物之健康指数计算函数可在运行期变更。例如 `GameCharacter` 可提供一个成员函数 `setHealthCalculator`，用来替换当前的健康指数计算函数。
@@ -123,19 +118,17 @@ private:
 如果我们不再使用函数指针（如前例的 `healthFunc`），而是改用一个类型为 tr1::`function` 的对象，这些约束就全都挥发不见了。就像[条款 54](./item-54.md) 所说，这样的对象可持有（保存）任何可调用物（callable entity，也就是函数指针、函数对象、或成员函数指针），只要其签名式兼容于需求端。以下将刚才的设计改为使用`tr1::function`：
 
 ```cpp
-class GameCharacter;                            // 如前
+class GameCharacter;                             // 如前
 int defaultHealthCalc(const GameCharacter& gc);  // 如前
 class GameCharacter {
 public:
   // HealthCalcFunc 可以是任何“可调用物”（callable entity），可被调用并接受
   // 任何兼容于 GameCharacter 之物，返回任何兼容于 int 的东西。详下。
-  typedef std::tr1::function<int (const GameCharacter&)> HealthCalcFunc;
+  typedef std::tr1::function<int(const GameCharacter&)> HealthCalcFunc;
   explicit GameCharacter(HealthCalcFunc hcf = defaultHealthCalc)
-  : healthFunc(hcf)
-  {}
+      : healthFunc(hcf) {}
 
-  int healthValue() const
-  { return healthFunc(*this); }
+  int healthValue() const { return healthFunc(*this); }
 
   ...
 
@@ -147,7 +140,7 @@ private:
 如你所见，`HealthCalcFunc` 是个 `typedef`，用来表现 tr1::`function` 的某个具现体，意味该具现体的行为像一般的函数指针。现在我们靠近一点瞧瞧 `HealthCalcFunc` 是个什么样的 `typedef`：
 
 ```cpp
-std::tr1::function<int (const GameCharacter&)>
+std::tr1::function<int(const GameCharacter&)>
 ```
 
 这里我把 `tr1`::`function` 具现体（instantiation）的目标签名式（target signature）以不同颜色强调出来。那个签名代表的函数是“接受一个 reference 指向 `const` `GameCharacter`，并返回 `int`”。这个 tr1::`function` 类型（也就是我们所定义的 `HealthCalcFunc` 类型）产生的对象可以持有（保存）任何与此签名式兼容的可调用物（callable entity）。所谓兼容，意思是这个可调用物的参数可被隐式转换为 `const` `GameCharacter`&，而其返回类型可被隐式转换为 `int`。
@@ -155,12 +148,11 @@ std::tr1::function<int (const GameCharacter&)>
 和前一个设计（其 `GameCharacter` 持有的是函数指针）比较，这个设计几乎相同。唯一不同的是如今 `GameCharacter` 持有一个 `tr1`::`function` 对象，相当于个指向函数的泛化指针。这个改变如此细小，我总说它没有什么外显影响，除非客户在“指定健康计算函数”这件事上需要更惊人的弹性：
 
 ```cpp
-short calcHealth(const GameCharacter&);      // 健康计算函数；
-                                             // 注意其返回类型为non-int
+short calcHealth(const GameCharacter&);  // 健康计算函数；
+                                         // 注意其返回类型为non-int
 
-struct HealthCalculator {                    // 为计算健康而设计的函数对象
-  int operator()(const GameCharacter&) const
-  { ... }
+struct HealthCalculator {  // 为计算健康而设计的函数对象
+  int operator()(const GameCharacter&) const { ... }
 };
 
 class GameLevel {
@@ -170,29 +162,29 @@ public:
   ...
 };
 
-class EvilBadGuy: public GameCharacter {     // 同前
+class EvilBadGuy : public GameCharacter {  // 同前
   ...
 };
 
-class EyeCandyCharacter: public GameCharacter {  // 另一个人物类型；
-                                                 // 假设其构造函数与
-                                                 // EvilBadGuy同
+class EyeCandyCharacter : public GameCharacter {  // 另一个人物类型；
+                                                  // 假设其构造函数与
+                                                  // EvilBadGuy同
   ...
 };
 
-EvilBadGuy ebg1(calcHealth);                     // 人物1，使用某个
-                                                 // 函数计算健康指数
+EvilBadGuy ebg1(calcHealth);  // 人物1，使用某个
+                              // 函数计算健康指数
 
-EyeCandyCharacter ecc1(HealthCalculator());      // 人物2，使用某个
-                                                 // 函数对象计算健康指数
+EyeCandyCharacter ecc1(HealthCalculator());  // 人物2，使用某个
+                                             // 函数对象计算健康指数
 
 GameLevel currentLevel;
 ...
 
-EvilBadGuy ebg2(                                 // 人物3，使用某个
-  std::tr1::bind(&GameLevel::health,             // 成员函数计算健康指数
-               currentLevel,
-               _1)                               // 详见以下
+EvilBadGuy ebg2(                        // 人物3，使用某个
+    std::tr1::bind(&GameLevel::health,  // 成员函数计算健康指数
+                   currentLevel,
+                   _1)  // 详见以下
 );
 ```
 

@@ -23,7 +23,7 @@ Date d(30, 3, 1995);  // 喔欧！应该是"3,30"而不是“30,3"
 第二，他们可能传递一个无效的月份或天数：
 
 ```cpp
-Date d(2, 30, 1995);    // 喔欧！应该是 "3, 30" 而不是 "2, 30"
+Date d(2, 30, 1995);  // 喔欧！应该是 "3, 30" 而不是 "2, 30"
 ```
 
 （上个例子也许看起来很，但别忘了，键盘上的 2 就在 3 旁边。打岔一个键的情况并不是太罕见。）
@@ -46,17 +46,19 @@ struct Year {
   int val;
 };
 
-  explicit Day(int d)      explicit Month(int m)       explicit Year(int y)
-  : val(d) {}              : val(m) {}                 : val(y){}
+explicit Day(int d) explicit Month(int m) explicit Year(int y)
+    : val(d){} : val(m){} : val(y) {}
 
-  int val;                int val;                    int val;
+int val;
+int val;
+int val;
 class Date {
 public:
   Date(const Month& m, const Day& d, const Year& y);
   ...
 };
 
-Date d(30, 3, 1995);                    // 错误！不正确的类型
+Date d(30, 3, 1995);  // 错误！不正确的类型
 
 Date d(Day(30), Month(3), Year(1995));  // 错误！不正确的类型
 
@@ -70,17 +72,17 @@ Date d(Month(3), Day(30), Year(1995));  // OK，类型正确
 ```cpp
 class Month {
 public:
-  static Month Jan() { return Month(1); }   // 函数，返回有效月份。
-  static Month Feb() { return Month(2); }   // 稍后解释为什么。
-                                            // 这些是函数而非对象。
+  static Month Jan() { return Month(1); }  // 函数，返回有效月份。
+  static Month Feb() { return Month(2); }  // 稍后解释为什么。
+                                           // 这些是函数而非对象。
   ...
   static Month Dec() { return Month(12); }  // 其他成员函数
 
   ...
 
 private:
-  explicit Month(int m);                    // 阻止生成新的月份。
-                                            // 这是月份专属数据。
+  explicit Month(int m);  // 阻止生成新的月份。
+                          // 这是月份专属数据。
 
   ...
 };
@@ -93,7 +95,7 @@ Date d(Month::Mar(), Day(30), Year(1995));
 预防客户错误的另一个办法是，限制类型内什么事可做，什么事不能做。常见的限制是加上 `const`。例如[条款 3](./item-03.md) 曾经说明为什么“以 `const` 修饰 `operator`&#42;的返回类型”可阻止客户因“用户自定义类型”而犯错：
 
 ```cpp
-if (a*b=c)... // 喔欧，原意其实是要做一次比较动作！
+if (a* b = c) ...  // 喔欧，原意其实是要做一次比较动作！
 ```
 
 下面是另一个一般性准则“让 types 容易被正确使用，不容易被误用”的表现形式：“除非有好理由，否则应该尽量令你的 types 的行为与内置 types 一致”。客户已经知道像 `int` 这样的 type 有些什么行为，所以你应该努力让你的 types 在合样合理的前提下也有相同表现。例如，如果 a 和 b 都是 ints，那么对 a&#42;b 赋值并不合法，所以除非你有好的理由与此行为分道扬，否则应该让你的 types 也有相同的表现。是的，一旦怀疑，就请拿 ints 做范本。
@@ -124,27 +126,26 @@ std::tr1::shared_ptr<Investment> createInvestment();
 
 ```cpp
 std::tr1::shared_ptr<Investment>  // 企图创建一个nullsharedptr
-  pInv(0, getRidOfInvestment);    // 并携带一个自定的删除器。
+    pInv(0, getRidOfInvestment);  // 并携带一个自定的删除器。
                                   // 此式无法通过编译。
 ```
 
 啊呀，这不是有效的 C++。`tr1`::`shared_ptr` 构造函数坚持其第一参数必须是个指针，而 0 不是指针，是个 `int`。是的，它可被转换为指针，但在此情况下并不够好，因为 `tr1`::`shared_ptr` 坚持要一个不折不扣的指针。转型（cast）可以解决这个问题：
 
 ```cpp
-std::tr1::shared_ptr<Investment>     // 建立一个null shared_ptr并以
-  pInv(static_cast<Investment*>(0),  // getRidOfInvestment为删除器；
-       getRidOfInvestment);          // 条款27提到static_cast
+std::tr1::shared_ptr<Investment>       // 建立一个null shared_ptr并以
+    pInv(static_cast<Investment*>(0),  // getRidOfInvestment为删除器；
+         getRidOfInvestment);          // 条款27提到static_cast
 ```
 
 因此，如果我们要实现 `createInvestment` 使它返回一个 `tr1`::`shared_ptr` 并夹带 `getRidOfInvestment` 函数作为删除器，代码看起来像这样：
 
 ```cpp
-std::tr1::shared_ptr<Investment> createInvestment()
-{
+std::tr1::shared_ptr<Investment> createInvestment() {
   std::tr1::shared_ptr<Investment> retVal(static_cast<Investment*>(0),
-                                         getRidOfInvestment);
+                                          getRidOfInvestment);
 
-  retVal = ... ;  // 令retVal指向正确对象
+  retVal = ...;  // 令retVal指向正确对象
 
   return retVal;
 }
@@ -155,8 +156,7 @@ std::tr1::shared_ptr<Investment> createInvestment()
 `tr1`::`shared_ptr` 有一个特别好的性质是：它会自动使用它的“每个指针专属的删除器”，因而消除另一个潜在的客户错误：所谓的"cross-DLL problem"。这个问题发生于“对象在动态连接程序库（DLL）中被 `new` 创建，却在另一个 DLL 内被 `delete` 销毁”。在许多平台上，这一类“跨 DLL 之 `new`/`delete` 成对运用”会导致运行期错误。`tr1`::`shared_ptr` 没有这个问题，因为它缺省的删除器是来自“`tr1`::`shared_ptr` 诞生所在的那个 DLL”的 `delete`。这意思是.…唔……让我举个例子，如果 `Stock` 派生自 `Investment` 而 `createInvestment` 实现如下：
 
 ```cpp
-std::tr1::shared_ptr<Investment> createInvestment()
-{
+std::tr1::shared_ptr<Investment> createInvestment() {
   return std::tr1::shared_ptr<Investment>(new Stock);
 }
 ```

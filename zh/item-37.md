@@ -20,18 +20,19 @@ public:
   ...
 };
 
-class Rectangle: public Shape {
-public:                                       // 注意，赋予不同的缺省参数值。这真糟糕！
+class Rectangle : public Shape {
+public:  // 注意，赋予不同的缺省参数值。这真糟糕！
   virtual void draw(ShapeColor color = Green) const;
   ...
 };
 
-class Circle: public Shape {
+class Circle : public Shape {
 public:
-  virtual void draw(ShapeColor color) const;  // 译注：请注意，以上这么写则当客户以对象调用此函数，一定要指定参数值。
-                                              // 因为静态绑定下这个函数并不从其base继承缺省参数值。
-                                              // 但若以指针（或reference）调用此函数，可以不指定参数值，
-                                              // 因为动态绑定下这个函数会从其base继承缺省参数值。
+  virtual void draw(ShapeColor color)
+      const;  // 译注：请注意，以上这么写则当客户以对象调用此函数，一定要指定参数值。
+              // 因为静态绑定下这个函数并不从其base继承缺省参数值。
+              // 但若以指针（或reference）调用此函数，可以不指定参数值，
+              // 因为动态绑定下这个函数会从其base继承缺省参数值。
   ...
 };
 ```
@@ -47,11 +48,11 @@ public:
 现在考虑这些指针：
 
 ```cpp
-Shape *ps;                  // 静态类型为Shape*
+Shape* ps;  // 静态类型为Shape*
 
-Shape *pc = new Circle;     // 静态类型为Shape*
+Shape* pc = new Circle;  // 静态类型为Shape*
 
-Shape *pr = new Rectangle;  // 静态类型为Shape*
+Shape* pr = new Rectangle;  // 静态类型为Shape*
 ```
 
 本例中 `ps`,`pc` 和 `pr` 都被声明为 pointer-to-Shape 类型，所以它们都以它为静态类型。注意，不论它们真正指向什么，它们的静态类型都是 `Shape`&#42;。
@@ -96,7 +97,7 @@ public:
   ...
 };
 
-class Rectangle: public Shape {
+class Rectangle : public Shape {
 public:
   virtual void draw(ShapeColor color = Red) const;
   ...
@@ -111,21 +112,23 @@ public:
 class Shape {
 public:
   enum ShapeColor { Red, Green, Blue };
-  void draw(ShapeColor color = Red) const       // 如今它是 non-virtual
+  void draw(ShapeColor color = Red) const  // 如今它是 non-virtual
   {
-    doDraw(color);                              // 调用一个 virtual
+    doDraw(color);  // 调用一个 virtual
   }
   ...
-private:
-  virtual void doDraw(ShapeColor color) const = 0;   // 真正的工作
-};                                                   // 在此处完成
 
-class Rectangle: public Shape {
+private:
+  virtual void doDraw(ShapeColor color) const = 0;  // 真正的工作
+};  // 在此处完成
+
+class Rectangle : public Shape {
 public:
   ...
+
 private:
-  virtual void doDraw(ShapeColor color) const;       // 注意，不须指定
-  ...                                                // 缺省参数值。
+  virtual void doDraw(ShapeColor color) const;  // 注意，不须指定
+  ...                                           // 缺省参数值。
 };
 ```
 

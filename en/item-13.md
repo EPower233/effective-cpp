@@ -3,8 +3,10 @@
 Suppose we’re working with a library for modeling investments (e.g., stocks, bonds, etc.), where the various investment types inherit from a root class `Investment`:
 
 ```cpp
-class Investment { ... };            // root class of hierarchy of
-                                     // investment types
+class Investment {
+  ...
+};  // root class of hierarchy of
+    // investment types
 ```
 
 Further suppose that the way the library provides us with specific `Investment` objects is through a factory function (see [Item 7](./item-07.md)):
@@ -19,13 +21,12 @@ Investment* createInvestment();  // return ptr to dynamically allocated
 As the comment indicates, callers of `createInvestment` are responsible for deleting the object that function returns when they are done with it. Consider, then, a function `f` written to fulfill this obligation:
 
 ```cpp
-void f()
-{
-  Investment *pInv = createInvestment();       // call factory function
+void f() {
+  Investment* pInv = createInvestment();  // call factory function
 
-  ...                                          // use pInv
+  ...  // use pInv
 
-  delete pInv;                                 // release object
+  delete pInv;  // release object
 }
 ```
 
@@ -38,17 +39,16 @@ To make sure that the resource returned by `createInvestment` is always released
 Many resources are dynamically allocated on the heap, are used only within a single block or function, and should be released when control leaves that block or function. The standard library’s `auto_ptr` is tailor-made for this kind of situation. `auto_ptr` is a pointer-like object (a <em>smart pointer</em>) whose destructor automatically calls `delete` on what it points to. Here’s how to use `auto_ptr` to prevent `f`’s potential resource leak:
 
 ```cpp
-void f()
-{
+void f() {
   std::auto_ptr<Investment> pInv(createInvestment());  // call factory
                                                        // function
 
-  ...                                                  // use pInv as
-                                                       // before
+  ...  // use pInv as
+       // before
 
-}                                                      // automatically
-                                                       // delete pInv via
-                                                       // auto_ptr's dtor
+}  // automatically
+// delete pInv via
+// auto_ptr's dtor
 ```
 
 This simple example demonstrates the two critical aspects of using objects to manage resources:
@@ -60,15 +60,15 @@ This simple example demonstrates the two critical aspects of using objects to ma
 Because an `auto_ptr` automatically deletes what it points to when the `auto_ptr` is destroyed, it’s important that there never be more than one `auto_ptr` pointing to an object. If there were, the object would be deleted more than once, and that would put your program on the fast track to undefined behavior. To prevent such problems, `auto_ptr`s have an unusual characteristic: copying them (via copy constructor or copy assignment operator) sets them to null, and the copying pointer assumes sole ownership of the resource!
 
 ```cpp
-std::auto_ptr<Investment>                  // pInv1 points to the
-  pInv1(createInvestment());               // object returned from
-                                           // createInvestment
+std::auto_ptr<Investment>       // pInv1 points to the
+    pInv1(createInvestment());  // object returned from
+                                // createInvestment
 
-std::auto_ptr<Investment> pInv2(pInv1);    // pInv2 now points to the
-                                           // object; pInv1 is now null
+std::auto_ptr<Investment> pInv2(pInv1);  // pInv2 now points to the
+                                         // object; pInv1 is now null
 
-pInv1 = pInv2;                             // now pInv1 points to the
-                                           // object, and pInv2 is null
+pInv1 = pInv2;  // now pInv1 points to the
+                // object, and pInv2 is null
 ```
 
 This odd copying behavior, plus the underlying requirement that resources managed by `auto_ptr`s must never have more than one `auto_ptr` pointing to them, means that `auto_ptr`s aren’t the best way to manage all dynamically allocated resources. For example, STL containers require that their contents exhibit “normal” copying behavior, so containers of `auto_ptr` aren’t allowed.
@@ -78,39 +78,37 @@ An alternative to `auto_ptr` is a <em>reference-counting smart pointer</em> (RCS
 TR1’s `tr1::shared_ptr` (see [Item 54](./item-54.md)) is an RCSP, so you could write `f` this way:
 
 ```cpp
-void f()
-{
+void f() {
   ...
 
-  std::tr1::shared_ptr<Investment>
-    pInv(createInvestment());              // call factory function
+  std::tr1::shared_ptr<Investment> pInv(
+      createInvestment());  // call factory function
 
-  ...                                      // use pInv as before
+  ...  // use pInv as before
 
-}                                          // automatically delete
-                                           // pInv via shared_ptr's dtor
+}  // automatically delete
+// pInv via shared_ptr's dtor
 ```
 
 This code looks almost the same as that employing `auto_ptr`, but copying `shared_ptr`s behaves much more naturally:
 
 ```cpp
-void f()
-{
+void f() {
   ...
 
-  std::tr1::shared_ptr<Investment>         // pInv1 points to the
-    pInv1(createInvestment());             // object returned from
-                                           // createInvestment
-  std::tr1::shared_ptr<Investment>         // both pInv1 and pInv2 now
-    pInv2(pInv1);                          // point to the object
+  std::tr1::shared_ptr<Investment>  // pInv1 points to the
+      pInv1(createInvestment());    // object returned from
+                                    // createInvestment
+  std::tr1::shared_ptr<Investment>  // both pInv1 and pInv2 now
+      pInv2(pInv1);                 // point to the object
 
-  pInv1 = pInv2;                           // ditto — nothing has
-                                           // changed
+  pInv1 = pInv2;  // ditto — nothing has
+                  // changed
   ...
-}                                          // pInv1 and pInv2 are
-                                           // destroyed, and the
-                                           // object they point to is
-                                           // automatically deleted
+}  // pInv1 and pInv2 are
+// destroyed, and the
+// object they point to is
+// automatically deleted
 ```
 
 Because copying `tr1::shared_ptr`s works “as expected,” they can be used in STL containers and other contexts where `auto_ptr`’s unorthodox copying behavior is inappropriate.
@@ -120,10 +118,10 @@ Don’t be misled, though. This Item isn’t about `auto_ptr`, `tr1::shared_ptr`
 Both `auto_ptr` and `tr1::shared_ptr` use `delete` in their destructors, not `delete []`. ([Item 16](./item-16.md) describes the difference.) That means that using `auto_ptr` or `tr1::shared_ptr` with dynamically allocated arrays is a bad idea, though, regrettably, one that will compile:
 
 ```cpp
-std::auto_ptr<std::string>                      // bad idea! the wrong
-  aps(new std::string[10]);                     // delete form will be used
+std::auto_ptr<std::string>     // bad idea! the wrong
+    aps(new std::string[10]);  // delete form will be used
 
-std::tr1::shared_ptr<int> spi(new int[1024]);   // same problem
+std::tr1::shared_ptr<int> spi(new int[1024]);  // same problem
 ```
 
 You may be surprised to discover that there is nothing like `auto_ptr` or `tr1::shared_ptr` for dynamically allocated arrays in C++, not even in TR1. That’s because `vector` and `string` can almost always replace dynamically allocated arrays. If you still think it would be nice to have `auto_ptr`- and `tr1::shared_ptr`-like classes for arrays, look to Boost (see [Item 55](./item-55.md)). There you’ll be pleased to find the `boost::scoped_array` and `boost::shared_array` classes that offer the behavior you’re looking for.

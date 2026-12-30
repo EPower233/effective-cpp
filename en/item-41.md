@@ -8,8 +8,8 @@ public:
   Widget();
   virtual ~Widget();
   virtual std::size_t size() const;
-  virtual void normalize();
-  void swap(Widget& other);                  // see Item 25
+  virtual void        normalize();
+  void                swap(Widget& other);  // see Item 25
 
   ...
 };
@@ -18,8 +18,7 @@ public:
 and this (equally meaningless) function,
 
 ```cpp
-void doProcessing(Widget& w)
-{
+void doProcessing(Widget& w) {
   if (w.size() > 10 && w != someNastyWidget) {
     Widget temp(w);
     temp.normalize();
@@ -37,9 +36,8 @@ we can say this about `w` in `doProcessing`:
 The world of templates and generic programming is fundamentally different. In that world, explicit interfaces and runtime polymorphism continue to exist, but they’re less important. Instead, <em>implicit interfaces</em> and <em>compile-time polymorphism</em> move to the fore. To see how this is the case, look what happens when we turn `doProcessing` from a function into a function template:
 
 ```cpp
-template<typename T>
-void doProcessing(T& w)
-{
+template <typename T>
+void doProcessing(T& w) {
   if (w.size() > 10 && w != someNastyWidget) {
     T temp(w);
     temp.normalize();
@@ -65,8 +63,8 @@ public:
   virtual ~Widget();
 
   virtual std::size_t size() const;
-  virtual void normalize();
-  void swap(Widget& other);
+  virtual void        normalize();
+  void                swap(Widget& other);
 };
 ```
 
@@ -75,11 +73,10 @@ consists of a constructor, a destructor, and the functions `size`, `normalize`, 
 An implicit interface is quite different. It is not based on function signatures. Rather, it consists of valid <em>expressions</em>. Look again at the conditional at the beginning of the `doProcessing` template:
 
 ```cpp
-template<typename T>
-void doProcessing(T& w)
-{
+template <typename T>
+void doProcessing(T& w) {
   if (w.size() > 10 && w != someNastyWidget) {
-  ...
+    ...
 ```
 
 The implicit interface for `T` (`w`’s type) appears to have these constraints:

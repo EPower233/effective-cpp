@@ -7,17 +7,17 @@ The `const` keyword is remarkably versatile. Outside of classes, you can use it 
 ```cpp
 char greeting[] = "Hello";
 
-char *p = greeting;                    // non-const pointer,
-                                       // non-const data
+char* p = greeting;  // non-const pointer,
+                     // non-const data
 
-const char *p = greeting;              // non-const pointer,
-                                       // const data
+const char* p = greeting;  // non-const pointer,
+                           // const data
 
-char * const p = greeting;             // const pointer,
-                                       // non-const data
+char* const p = greeting;  // const pointer,
+                           // non-const data
 
-const char * const p = greeting;       // const pointer,
-                                       // const data
+const char* const p = greeting;  // const pointer,
+                                 // const data
 ```
 
 This syntax isn’t as capricious as it may seem. If the word `const` appears to the left of the asterisk, what’s <em>pointed to</em> is constant; if the word `const` appears to the right of the asterisk, the <em>pointer itself</em> is constant; if `const` appears on both sides, both are constant.†
@@ -25,10 +25,10 @@ This syntax isn’t as capricious as it may seem. If the word `const` appears to
 When what’s pointed to is constant, some programmers list `const` before the type. Others list it after the type but before the asterisk. There is no difference in meaning, so the following functions take the same parameter type:
 
 ```cpp
-void f1(const Widget *pw);           // f1 takes a pointer to a
-                                     // constant Widget object
+void f1(const Widget* pw);  // f1 takes a pointer to a
+                            // constant Widget object
 
-void f2(Widget const *pw);           // so does f2
+void f2(Widget const* pw);  // so does f2
 ```
 
 Because both forms exist in real code, you should accustom yourself to both of them.
@@ -39,15 +39,15 @@ STL iterators are modeled on pointers, so an `iterator` acts much like a `T*` po
 std::vector<int> vec;
 ...
 
-const std::vector<int>::iterator iter =    // iter acts like a T* const
-  vec.begin();
-*iter = 10;                                // OK, changes what iter points to
-++iter;                                    // error! iter is const
+const std::vector<int>::iterator iter =  // iter acts like a T* const
+    vec.begin();
+*iter = 10;  // OK, changes what iter points to
+++iter;      // error! iter is const
 
-std::vector<int>::const_iterator cIter =   //cIter acts like a const T*
-  vec.begin();
-*cIter = 10;                               // error! *cIter is const
-++cIter;                                   // fine, changes cIter
+std::vector<int>::const_iterator cIter =  //cIter acts like a const T*
+    vec.begin();
+*cIter = 10;  // error! *cIter is const
+++cIter;      // fine, changes cIter
 ```
 
 Some of the most powerful uses of `const` stem from its application to function declarations. Within a function declaration, `const` can refer to the function’s return value, to individual parameters, and, for member functions, to the function as a whole.
@@ -55,7 +55,9 @@ Some of the most powerful uses of `const` stem from its application to function 
 Having a function return a constant value often makes it possible to reduce the incidence of client errors without giving up safety or efficiency. For example, consider the declaration of the `operator*` function for rational numbers that is explored in [Item 24](./item-24.md):
 
 ```cpp
-class Rational { ... };
+class Rational {
+  ...
+};
 
 const Rational operator*(const Rational& lhs, const Rational& rhs);
 ```
@@ -67,14 +69,14 @@ Rational a, b, c;
 
 ...
 
-(a * b) = c;                          // invoke operator= on the
-                                      // result of a*b!
+(a* b) = c;  // invoke operator= on the
+             // result of a*b!
 ```
 
 I don’t know why any programmer would want to make an assignment to the product of two numbers, but I do know that many programmers have tried to do it without wanting to. All it takes is a simple typo (and a type that can be implicitly converted to `bool`):
 
 ```cpp
-if (a * b = c) ...                       // oops, meant to do a comparison!
+if (a* b = c) ...  // oops, meant to do a comparison!
 ```
 
 Such code would be flat-out illegal if `a` and `b` were of a built-in type. One of the hallmarks of good user-defined types is that they avoid gratuitous incompatibilities with the built-ins (see also [Item 18](./item-18.md)), and allowing assignments to the product of two numbers seems pretty gratuitous to me. Declaring `operator*`’s return value `const` prevents it, and that’s why it’s The Right Thing To Do.
@@ -92,14 +94,18 @@ class TextBlock {
 public:
   ...
 
-  const char& operator[](std::size_t position) const   // operator[] for
-  { return text[position]; }                           // const objects
+  const char& operator[](std::size_t position) const  // operator[] for
+  {
+    return text[position];
+  }  // const objects
 
-  char& operator[](std::size_t position)               // operator[] for
-  { return text[position]; }                           // non-const objects
+  char& operator[](std::size_t position)  // operator[] for
+  {
+    return text[position];
+  }  // non-const objects
 
 private:
-   std::string text;
+  std::string text;
 };
 ```
 
@@ -107,18 +113,18 @@ private:
 
 ```cpp
 TextBlock tb("Hello");
-std::cout << tb[0];                   // calls non-const
-                                      // TextBlock::operator[]
+std::cout << tb[0];  // calls non-const
+                     // TextBlock::operator[]
 const TextBlock ctb("World");
-std::cout << ctb[0];                  // calls const TextBlock::operator[]
+std::cout << ctb[0];  // calls const TextBlock::operator[]
 ```
 
 Incidentally, `const` objects most often arise in real programs as a result of being passed by pointer- or reference-to-`const`. The example of `ctb` above is artificial. This is more realistic:
 
 ```cpp
-void print(const TextBlock& ctb)      // in this function, ctb is const
+void print(const TextBlock& ctb)  // in this function, ctb is const
 {
-  std::cout << ctb[0];                // calls const TextBlock::operator[]
+  std::cout << ctb[0];  // calls const TextBlock::operator[]
   ...
 }
 ```
@@ -126,17 +132,17 @@ void print(const TextBlock& ctb)      // in this function, ctb is const
 By overloading `operator[]` and giving the different versions different return types, you can have `const` and non-`const` `TextBlock`s handled differently:
 
 ```cpp
-std::cout << tb[0];                   // fine — reading a
-                                      // non-const TextBlock
+std::cout << tb[0];  // fine — reading a
+                     // non-const TextBlock
 
-tb[0] = 'x';                          // fine — writing a
-                                      // non-const TextBlock
+tb[0] = 'x';  // fine — writing a
+              // non-const TextBlock
 
-std::cout << ctb[0];                  // fine — reading a
-                                      // const TextBlock
+std::cout << ctb[0];  // fine — reading a
+                      // const TextBlock
 
-ctb[0] = 'x';                         // error! — writing a
-                                      // const TextBlock
+ctb[0] = 'x';  // error! — writing a
+               // const TextBlock
 ```
 
 Note that the error here has only to do with the <em>return type</em> of the `operator[]` that is called; the calls to `operator[]` themselves are all fine. The error arises out of an attempt to make an assignment to a `const char&`, because that’s the return type from the `const` version of `operator[]`.
@@ -160,23 +166,25 @@ class CTextBlock {
 public:
   ...
 
-  char& operator[](std::size_t position) const // inappropriate (but bitwise
-  { return pText[position]; }                  // const) declaration of
-                                               // operator[]
+  char& operator[](std::size_t position) const  // inappropriate (but bitwise
+  {
+    return pText[position];
+  }  // const) declaration of
+     // operator[]
 private:
-  char *pText;
+  char* pText;
 };
 ```
 
 This class (inappropriately) declares `operator[]` as a `const` member function, even though that function returns a reference to the object’s internal data (a topic treated in depth in [Item 28](./item-28.md)). Set that aside and note that `operator[]`’s implementation doesn’t modify `pText` in any way. As a result, compilers will happily generate code for `operator[]`; it is, after all, bitwise `const`, and that’s all compilers check for. But look what it allows to happen:
 
 ```cpp
-const CTextBlock cctb("Hello");        // declare constant object
+const CTextBlock cctb("Hello");  // declare constant object
 
-char *pc = &cctb[0];                   // call the const operator[] to get a
-                                       // pointer to cctb's data
+char* pc = &cctb[0];  // call the const operator[] to get a
+                      // pointer to cctb's data
 
-*pc = 'J';                             // cctb now has the value "Jello"
+*pc = 'J';  // cctb now has the value "Jello"
 ```
 
 Surely there is something wrong when you create a constant object with a particular value and you invoke only `const` member functions on it, yet you still change its value!
@@ -191,17 +199,16 @@ public:
   std::size_t length() const;
 
 private:
-  char *pText;
-  std::size_t textLength;             // last calculated length of textblock
-  bool lengthIsValid;                 // whether length is currently valid
+  char*       pText;
+  std::size_t textLength;     // last calculated length of textblock
+  bool        lengthIsValid;  // whether length is currently valid
 };
 
-std::size_t CTextBlock::length() const
-{
+std::size_t CTextBlock::length() const {
   if (!lengthIsValid) {
-    textLength = std::strlen(pText);  // error! can't assign to textLength
-    lengthIsValid = true;             // and lengthIsValid in a const
-  }                                   // member function
+    textLength    = std::strlen(pText);  // error! can't assign to textLength
+    lengthIsValid = true;                // and lengthIsValid in a const
+  }  // member function
 
   return textLength;
 }
@@ -219,17 +226,16 @@ public:
   std::size_t length() const;
 
 private:
-  char *pText;
+  char* pText;
 
-  mutable std::size_t textLength;          // these data members may
-  mutable bool lengthIsValid;              // always be modified, even in
-};                                         // const member functions
+  mutable std::size_t textLength;     // these data members may
+  mutable bool        lengthIsValid;  // always be modified, even in
+};  // const member functions
 
-std::size_t CTextBlock::length() const
-{
+std::size_t CTextBlock::length() const {
   if (!lengthIsValid) {
-    textLength = std::strlen(pText);       // now fine
-    lengthIsValid = true;                  // also fine
+    textLength    = std::strlen(pText);  // now fine
+    lengthIsValid = true;                // also fine
   }
 
   return textLength;
@@ -245,24 +251,22 @@ class TextBlock {
 public:
   ...
 
-  const char& operator[](std::size_t position) const
-  {
-    ...                             // do bounds checking
-    ...                             // log access data
-    ...                             // verify data integrity
+  const char& operator[](std::size_t position) const {
+    ...  // do bounds checking
+    ...  // log access data
+    ...  // verify data integrity
     return text[position];
   }
 
-  char& operator[](std::size_t position)
-  {
-    ...                             // do bounds checking
-    ...                             // log access data
-    ...                             // verify data integrity
+  char& operator[](std::size_t position) {
+    ...  // do bounds checking
+    ...  // log access data
+    ...  // verify data integrity
     return text[position];
   }
 
 private:
-   std::string text;
+  std::string text;
 };
 ```
 
@@ -275,10 +279,9 @@ As a general rule, casting is such a bad idea, I’ve devoted an entire Item to 
 ```cpp
 class TextBlock {
 public:
-
   ...
 
-  const char& operator[](std::size_t position) const     // same as before
+  const char& operator[](std::size_t position) const  // same as before
   {
     ...
     ...
@@ -286,18 +289,16 @@ public:
     return text[position];
   }
 
-  char& operator[](std::size_t position)                 // now just calls const op[]
+  char& operator[](std::size_t position)  // now just calls const op[]
   {
-    return
-      const_cast<char&>(                                 // cast away const on
-                                                         // op[]'s return type;
-        static_cast<const TextBlock&>(*this)             // add const to *this's type;
-          [position]                                     // call const version of op[]
-      );
+    return const_cast<char&>(                 // cast away const on
+                                              // op[]'s return type;
+        static_cast<const TextBlock&>(*this)  // add const to *this's type;
+            [position]                        // call const version of op[]
+    );
   }
 
-...
-
+  ...
 };
 ```
 

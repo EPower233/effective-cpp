@@ -51,11 +51,11 @@ But consider what will happen if the call to `priority` yields an exception. In 
 The way to avoid problems like this is simple: use a separate statement to create the `Widget` and store it in a smart pointer, then pass the smart pointer to `processWidget`:
 
 ```cpp
-std::tr1::shared_ptr<Widget> pw(new Widget);   // store newed object
-                                               // in a smart pointer in a
-                                               // standalone statement
+std::tr1::shared_ptr<Widget> pw(new Widget);  // store newed object
+                                              // in a smart pointer in a
+                                              // standalone statement
 
-processWidget(pw, priority());                 // this call won't leak
+processWidget(pw, priority());  // this call won't leak
 ```
 
 This works because compilers are given less leeway in reordering operations <em>across</em> statements than <em>within</em> them. In this revised code, the “`new Widget`” expression and the call to the `tr1::shared_ptr` constructor are in a different statement from the one calling `priority`, so compilers are not allowed to move the call to `priority` between them.

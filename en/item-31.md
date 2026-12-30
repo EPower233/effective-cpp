@@ -7,17 +7,16 @@ The problem is that C++ doesn’t do a very good job of separating interfaces fr
 ```cpp
 class Person {
 public:
-  Person(const std::string& name, const Date& birthday,
-         const Address& addr);
+  Person(const std::string& name, const Date& birthday, const Address& addr);
   std::string name() const;
   std::string birthDate() const;
   std::string address() const;
   ...
 
 private:
-  std::string theName;               // implementation detail
-  Date theBirthDate;                 // implementation detail
-  Address theAddress;                // implementation detail
+  std::string theName;       // implementation detail
+  Date        theBirthDate;  // implementation detail
+  Address     theAddress;    // implementation detail
 };
 ```
 
@@ -35,16 +34,15 @@ You might wonder why C++ insists on putting the implementation details of a clas
 
 ```cpp
 namespace std {
-  class string;                      // forward declaration (an incorrect
-}                                    // one — see below)
+class string;  // forward declaration (an incorrect
+}  // one — see below)
 
-class Date;                          // forward declaration
-class Address;                       // forward declaration
+class Date;     // forward declaration
+class Address;  // forward declaration
 
 class Person {
 public:
-  Person(const std::string& name, const Date& birthday,
-         const Address& addr);
+  Person(const std::string& name, const Date& birthday, const Address& addr);
   std::string name() const;
   std::string birthDate() const;
   std::string address() const;
@@ -59,11 +57,10 @@ There are two problems with this idea. First, `string` is not a class, it’s a 
 The second (and more significant) difficulty with forward-declaring everything has to do with the need for compilers to know the size of objects during compilation. Consider:
 
 ```cpp
-int main()
-{
-  int x;                         // define an int
+int main() {
+  int x;  // define an int
 
-  Person p( params );            // define a Person
+  Person p(params);  // define a Person
   ...
 }
 ```
@@ -73,11 +70,10 @@ When compilers see the definition for `x`, they know they must allocate enough s
 This question fails to arise in languages like Smalltalk and Java, because, when an object is defined in such languages, compilers allocate only enough space for a <em>pointer</em> to an object. That is, they handle the code above as if it had been written like this:
 
 ```cpp
-int main()
-{
-  int x;                         // define an int
+int main() {
+  int x;  // define an int
 
-  Person *p;                     // define a pointer to a Person
+  Person* p;  // define a pointer to a Person
   ...
 }
 ```
@@ -86,27 +82,26 @@ This, of course, is legal C++, so you can play the “hide the object implementa
 
 ```cpp
 #include <string>                             // standard library components
-                                              // shouldn't be forward-declared
+                   // shouldn't be forward-declared
 
 #include <memory>                             // for tr1::shared_ptr; see below
 
-class PersonImpl;                             // forward decl of Person impl. class
+class PersonImpl;  // forward decl of Person impl. class
 
-class Date;                                   // forward decls of classes used in
-class Address;                                // Person interface
+class Date;     // forward decls of classes used in
+class Address;  // Person interface
 
 class Person {
 public:
-  Person(const std::string& name, const Date& birthday,
-         const Address& addr);
+  Person(const std::string& name, const Date& birthday, const Address& addr);
   std::string name() const;
   std::string birthDate() const;
   std::string address() const;
   ...
 
-private:                                      // ptr to implementation;
-  std::tr1::shared_ptr<PersonImpl> pImpl;     // see Item 13 for info on
-};                                            // std::tr1::shared_ptr
+private:                                   // ptr to implementation;
+  std::tr1::shared_ptr<PersonImpl> pImpl;  // see Item 13 for info on
+};  // std::tr1::shared_ptr
 ```
 
 Here, the main class (`Person`) contains as a data member nothing but a pointer (here, a `tr1::shared_ptr` — see [Item 13](./item-13.md)) to its implementation class (`PersonImpl`). Such a design is often said to be using the <em>pimpl idiom</em> (“pointer to implementation”). Within such classes, the name of the pointer is often `pImpl`, as it is above.
@@ -120,10 +115,10 @@ The key to this separation is replacement of dependencies on <em>definitions</em
 - <strong>Depend on class declarations instead of class definitions whenever you can</strong>. Note that you <em>never</em> need a class definition to declare a function using that class, not even if the function passes or returns the class type by value:
 
 ```cpp
-  class Date;                        // class declaration
+class Date;  // class declaration
 
-  Date today();                      // fine — no definition
-  void clearAppointments(Date d);    // of Date is needed
+Date today();                    // fine — no definition
+void clearAppointments(Date d);  // of Date is needed
 ```
 
 Of course, pass-by-value is generally a bad idea (see [Item 20](./item-20.md)), but if you find yourself using it for some reason, there’s still no justification for introducing unnecessary compilation dependencies.
@@ -134,10 +129,10 @@ The ability to declare `today` and `clearAppointments` without defining `Date` m
 
 ```cpp
   #include "datefwd.h"              // header file declaring (but not
-                                    // defining) class Date
+                      // defining) class Date
 
-  Date today();                     // as before
-  void clearAppointments(Date d);
+Date today();  // as before
+void clearAppointments(Date d);
 ```
 
 The name of the declaration-only header file “`datefwd.h`” is based on the header `<iosfwd>` from the standard C++ library (see [Item 54](./item-54.md)). `<iosfwd>` contains declarations of iostream components whose corresponding definitions are in several different headers, including `<sstream>`, `<streambuf>`, `<fstream>`, and `<iostream>`.
@@ -150,21 +145,20 @@ Classes like `Person` that employ the pimpl idiom are often called <em>Handle cl
 
 ```cpp
 #include "Person.h"          // we're implementing the Person class,
-                             // so we must #include its class definition
+                         // so we must #include its class definition
 #include "PersonImpl.h"      // we must also #include PersonImpl's class
-                             // definition, otherwise we couldn't call
-                             // its member functions; note that
-                             // PersonImpl has exactly the same public
-                             // member functions as Person — their
-                             // interfaces are identical
+                         // definition, otherwise we couldn't call
+                         // its member functions; note that
+                         // PersonImpl has exactly the same public
+                         // member functions as Person — their
+                         // interfaces are identical
 
-Person::Person(const std::string& name, const Date& birthday,
-              const Address& addr)
-: pImpl(new PersonImpl(name, birthday, addr))
-{}
+Person::Person(const std::string& name,
+               const Date&        birthday,
+               const Address&     addr)
+    : pImpl(new PersonImpl(name, birthday, addr)) {}
 
-std::string Person::name() const
-{
+std::string Person::name() const {
   return pImpl->name();
 }
 ```
@@ -182,9 +176,9 @@ class Person {
 public:
   virtual ~Person();
 
-  virtual std::string name() const = 0;
+  virtual std::string name() const      = 0;
   virtual std::string birthDate() const = 0;
-  virtual std::string address() const = 0;
+  virtual std::string address() const   = 0;
   ...
 };
 ```
@@ -199,9 +193,9 @@ public:
   ...
 
   static std::tr1::shared_ptr<Person>  // return a tr1::shared_ptr to a new
-    create(const std::string& name,    // Person initialized with the
-           const Date& birthday,       // given params; see Item 18 for
-           const Address& addr);       // why a tr1::shared_ptr is returned
+  create(const std::string& name,      // Person initialized with the
+         const Date&        birthday,  // given params; see Item 18 for
+         const Address&     addr);     // why a tr1::shared_ptr is returned
   ...
 };
 ```
@@ -210,8 +204,8 @@ Clients use them like this:
 
 ```cpp
 std::string name;
-Date dateOfBirth;
-Address address;
+Date        dateOfBirth;
+Address     address;
 ...
 
 // create an object supporting the Person interface
@@ -219,37 +213,33 @@ std::tr1::shared_ptr<Person> pp(Person::create(name, dateOfBirth, address));
 
 ...
 
-std::cout << pp->name()              // use the object via the
-         << " was born on "          // Person interface
-         << pp->birthDate()
-         << " and now lives at "
-         << pp->address();
+std::cout << pp->name()       // use the object via the
+          << " was born on "  // Person interface
+          << pp->birthDate() << " and now lives at " << pp->address();
 
-...                                  // the object is automatically
-                                     // deleted when pp goes out of
-                                     // scope — see Item 13
+...  // the object is automatically
+     // deleted when pp goes out of
+     // scope — see Item 13
 ```
 
 At some point, of course, concrete classes supporting the Interface class’s interface must be defined and real constructors must be called. That all happens behind the scenes inside the files containing the implementations of the virtual constructors. For example, the Interface class `Person` might have a concrete derived class `RealPerson` that provides implementations for the virtual functions it inherits:
 
 ```cpp
-class RealPerson: public Person {
+class RealPerson : public Person {
 public:
-  RealPerson(const std::string& name, const Date& birthday,
-             const Address& addr)
-  : theName(name), theBirthDate(birthday), theAddress(addr)
-  {}
+  RealPerson(const std::string& name, const Date& birthday, const Address& addr)
+      : theName(name), theBirthDate(birthday), theAddress(addr) {}
 
   virtual ~RealPerson() {}
 
-  std::string name() const;             // implementations of these
-  std::string birthDate() const;        // functions are not shown, but
-  std::string address() const;          // they are easy to imagine
+  std::string name() const;       // implementations of these
+  std::string birthDate() const;  // functions are not shown, but
+  std::string address() const;    // they are easy to imagine
 
 private:
   std::string theName;
-  Date theBirthDate;
-  Address theAddress;
+  Date        theBirthDate;
+  Address     theAddress;
 };
 ```
 
@@ -257,11 +247,9 @@ Given `RealPerson`, it is truly trivial to write `Person::create`:
 
 ```cpp
 std::tr1::shared_ptr<Person> Person::create(const std::string& name,
-                                          const Date& birthday,
-                                          const Address& addr)
-{
-  return std::tr1::shared_ptr<Person>(new RealPerson(name, birthday,
-                                                     addr));
+                                            const Date&        birthday,
+                                            const Address&     addr) {
+  return std::tr1::shared_ptr<Person>(new RealPerson(name, birthday, addr));
 }
 ```
 

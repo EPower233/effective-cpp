@@ -5,35 +5,32 @@ I’ll begin with the recap: you shouldn’t call virtual functions during const
 Suppose you’ve got a class hierarchy for modeling stock transactions, e.g., buy orders, sell orders, etc. It’s important that such transactions be auditable, so each time a transaction object is created, an appropriate entry needs to be created in an audit log. This seems like a reasonable way to approach the problem:
 
 ```cpp
-class Transaction {                                // base class for all
-public:                                            // transactions
+class Transaction {  // base class for all
+public:              // transactions
   Transaction();
 
-  virtual void logTransaction() const = 0;         // make type-dependent
-                                                   // log entry
+  virtual void logTransaction() const = 0;  // make type-dependent
+                                            // log entry
   ...
-
 };
-Transaction::Transaction()                         // implementation of
-{                                                  // base class ctor
+Transaction::Transaction()  // implementation of
+{                           // base class ctor
   ...
-  logTransaction();                                // as final action, log this
-}                                                  // transaction
+  logTransaction();  // as final action, log this
+}  // transaction
 
-class BuyTransaction: public Transaction {         // derived class
+class BuyTransaction : public Transaction {  // derived class
 public:
-  virtual void logTransaction() const;             // how to log trans-
-                                                   // actions of this type
+  virtual void logTransaction() const;  // how to log trans-
+                                        // actions of this type
   ...
-
 };
 
-class SellTransaction: public Transaction {        // derived class
+class SellTransaction : public Transaction {  // derived class
 public:
-  virtual void logTransaction() const;             // how to log trans-
-                                                   // actions of this type
+  virtual void logTransaction() const;  // how to log trans-
+                                        // actions of this type
   ...
-
 };
 ```
 
@@ -58,17 +55,15 @@ It’s not always so easy to detect calls to virtual functions during constructi
 ```cpp
 class Transaction {
 public:
-  Transaction()
-  { init(); }                                   // call to non-virtual...
+  Transaction() { init(); }  // call to non-virtual...
 
   virtual void logTransaction() const = 0;
   ...
 
 private:
-  void init()
-  {
+  void init() {
     ...
-    logTransaction();                           // ...that calls a virtual!
+    logTransaction();  // ...that calls a virtual!
   }
 };
 ```
@@ -84,27 +79,25 @@ class Transaction {
 public:
   explicit Transaction(const std::string& logInfo);
 
-  void logTransaction(const std::string& logInfo) const;   // now a non-
-                                                           // virtual func
+  void logTransaction(const std::string& logInfo) const;  // now a non-
+                                                          // virtual func
   ...
-
 };
 
-Transaction::Transaction(const std::string& logInfo)
-{
+Transaction::Transaction(const std::string& logInfo) {
   ...
-  logTransaction(logInfo);                                 // now a non-
-}                                                          // virtual call
+  logTransaction(logInfo);  // now a non-
+}  // virtual call
 
-class BuyTransaction: public Transaction {
+class BuyTransaction : public Transaction {
 public:
-  BuyTransaction( parameters )
-  : Transaction(createLogString( parameters ))             // pass log info
-  { ... }                                                  // to base class
-  ...                                                      // constructor
+  BuyTransaction(parameters)
+      : Transaction(createLogString(parameters))  // pass log info
+        {...}                                     // to base class
+        ...                                       // constructor
 
 private:
-  static std::string createLogString( parameters );
+  static std::string createLogString(parameters);
 };
 ```
 

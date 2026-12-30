@@ -5,16 +5,20 @@ Use private inheritance judiciously.
 [条款 32](./item-32.md) 曾经论证过 C++ 如何将 `public` 继承视为 is-a 关系。在那个例子中我们有个继承体系，其中 `class` `Student` 以 `public` 形式继承 `class` `Person`，于是编译器在必要时刻（为了让函数调用成功）将 `Student` s 暗自转换为 Persons。现在我再重复该例的一部分，并以 `private` 继承替换 `public` 继承：
 
 ```cpp
-class Person { ... };
-class Student: private Person { ... };      // 这次改用 private 继承
-void eat(const Person& p);                  // 任何人都会吃
-void study(const Student& s);               // 只有学生才在校学习
+class Person {
+  ...
+};
+class Student : private Person {
+  ...
+};                             // 这次改用 private 继承
+void eat(const Person& p);     // 任何人都会吃
+void study(const Student& s);  // 只有学生才在校学习
 
-Person p;                                   // p 是人
-Student s;                                  // s 是学生
+Person  p;  // p 是人
+Student s;  // s 是学生
 
-eat(p);                                     // 没问题，p 是人，会吃。
-eat(s);                                     // 错误！吓，难道学生不是人?!
+eat(p);  // 没问题，p 是人，会吃。
+eat(s);  // 错误！吓，难道学生不是人?!
 ```
 
 显然 `private` 继承并不意味 is-a 关系。那么它意味什么？
@@ -36,10 +40,9 @@ class Timer {
 public:
   explicit Timer(int tickFrequency);
 
-   virtual void onTick() const;  // 定时器每滴答一次，
+  virtual void onTick() const;  // 定时器每滴答一次，
 
-  ...                            // 此函数就被自动调用一次。
-
+  ...  // 此函数就被自动调用一次。
 };
 ```
 
@@ -50,7 +53,7 @@ public:
 我们必须以 `private` 形式继承 `Timer`：
 
 ```cpp
-class Widget: private Timer {
+class Widget : private Timer {
 private:
   virtual void onTick() const;  // 查看widget的数据...等等。
   ...
@@ -70,13 +73,13 @@ private:
 ```cpp
 class Widget {
 private:
-   class WidgetTimer: public Timer {
-   public:
-        virtual void onTick() const;
-        ...
-   };
-   WidgetTimer timer;
-   ...
+  class WidgetTimer : public Timer {
+  public:
+    virtual void onTick() const;
+    ...
+  };
+  WidgetTimer timer;
+  ...
 };
 ```
 
@@ -91,12 +94,12 @@ private:
 这个激进情况真是有够激进，只适用于你所处理的 `class` 不带任何数据时。这样的 classes 没有 non-static 成员变量，没有 `virtual` 函数（因为这种函数的存在会为每个对象带来一个 `vptr`，见[条款 7](./item-07.md)），也没有 `virtual` base classes（因为这样的 base classes 也会招致体积上的额外开销，见[条款 40](./item-40.md)）。于是这种所谓的 empty classes 对象不使用任何空间，因为没有任何隶属对象的数据需要存储。然而由于技术上的理由，C++ 裁定凡是独立（非附属）对象都必须有非零大小，所以如果你这样做：
 
 ```cpp
-class Empty {};     // 没有数据，所以其对象应该不使用任何内存
+class Empty {};  // 没有数据，所以其对象应该不使用任何内存
 
 class HoldsAnInt {  // 应该只需要一个int空间
 private:
-  int x;
-  Empty e;          // 应该不需要任何内存
+  int   x;
+  Empty e;  // 应该不需要任何内存
 };
 ```
 
@@ -105,7 +108,7 @@ private:
 但或许你注意到了，我很小心地说“独立（非附属）”对象的大小一定不为零。也就是说，这个约束不适用于 derived `class` 对象内的 base `class` 成分，因为它们并非独立（非附属）。如果你继承 `Empty`，而不是内含一个那种类型的对象：
 
 ```cpp
-class HoldsAnInt: private Empty {
+class HoldsAnInt : private Empty {
 private:
   int x;
 };

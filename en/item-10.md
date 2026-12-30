@@ -5,7 +5,7 @@ One of the interesting things about assignments is that you can chain them toget
 ```cpp
 int x, y, z;
 
-x = y = z = 15;                      // chain of assignments
+x = y = z = 15;  // chain of assignments
 ```
 
 Also interesting is that assignment is right-associative, so the above assignment chain is parsed like this:
@@ -22,10 +22,10 @@ The way this is implemented is that assignment returns a reference to its left-h
 class Widget {
 public:
   ...
-  Widget& operator=(const Widget& rhs)    // return type is a reference to
-  {                                       // the current class
+  Widget& operator=(const Widget& rhs)  // return type is a reference to
+  {                                     // the current class
     ...
-    return *this;                         // return the left-hand object
+    return *this;  // return the left-hand object
   }
   ...
 };
@@ -43,9 +43,9 @@ public:
     return *this;
   }
 
-  Widget& operator=(int rhs)             // it applies even if the
-  {                                      // operator's parameter type
-    ...                                  // is unconventional
+  Widget& operator=(int rhs)  // it applies even if the
+  {                           // operator's parameter type
+    ...                       // is unconventional
     return *this;
   }
   ...

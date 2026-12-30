@@ -13,21 +13,21 @@ class AccessLevels {
 public:
   ...
 
-  int getReadOnly() const      { return readOnly; }
+  int getReadOnly() const { return readOnly; }
 
   void setReadWrite(int value) { readWrite = value; }
-  int getReadWrite() const { return readWrite; }
+  int  getReadWrite() const { return readWrite; }
 
   void setWriteOnly(int value) { writeOnly = value; }
 
 private:
-  int noAccess;                      // no access to this int
+  int noAccess;  // no access to this int
 
-  int readOnly;                      // read-only access to this int
+  int readOnly;  // read-only access to this int
 
-  int readWrite;                     // read-write access to this int
+  int readWrite;  // read-write access to this int
 
-  int writeOnly;                     // write-only access to this int
+  int writeOnly;  // write-only access to this int
 };
 ```
 
@@ -40,10 +40,11 @@ For example, suppose you are writing an application in which automated equipment
 ```cpp
 class SpeedDataCollection {
   ...
-public:
-  void addValue(int speed);          // add a new data value
 
-  double averageSoFar() const;       // return average speed
+public:
+  void addValue(int speed);  // add a new data value
+
+  double averageSoFar() const;  // return average speed
 
   ...
 };

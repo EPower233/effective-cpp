@@ -31,13 +31,13 @@ p 的成员变量有时候被初始化（为 0），有时候不会。如果你�
 表面上这似乎是个无法决定的状态，而最佳处理办法就是：永远在使用对象之前先将它初始化。对于无任何成员的内置类型，你必须手工完成此事。例如：
 
 ```cpp
-int x = 0;                               // 对int进行手工初始化
+int x = 0;  // 对int进行手工初始化
 
-const char * text = "A C-style string";  // 对指针进行手工初始化
-                                         // （亦见条款3）
+const char* text = "A C-style string";  // 对指针进行手工初始化
+                                        // （亦见条款3）
 
 double d;
-std::cin >> d;                           // 以读取inputstream的方式完成初始化.
+std::cin >> d;  // 以读取inputstream的方式完成初始化.
 ```
 
 至于内置类型以外的任何其他东西，初始化责任落在构造函数（constructors）身上。规则很简单：确保每一个构造函数都将对象的每一个成员初始化。
@@ -45,25 +45,29 @@ std::cin >> d;                           // 以读取inputstream的方式完成�
 这个规则很容易奉行，重要的是别混淆了赋值（assignment）和初始化（initialization）。考虑一个用来表现通讯簿的 `class`，其构造函数如下：
 
 ```cpp
-class PhoneNumber { ... };
-
-class ABEntry {          // ABEntry="AddressBookEntry”
-public:
-  ABEntry(const std::string& name, const std::string& address,
-           const std::list<PhoneNumber>& phones);
-private:
-  std::string theName;
-  std::string theAddress;
-  std::list<PhoneNumber> thePhones;
-  int numTimesConsulted;
+class PhoneNumber {
+  ...
 };
 
-ABEntry::ABEntry(const std::string& name, const std::string& address,
-                 const std::list<PhoneNumber>& phones)
-{
-  theName = name;        // 这些都是赋值（assignments），
-  theAddress = address;  // 而非初始化（initializations）。
-  thePhones = phones;
+class ABEntry {  // ABEntry="AddressBookEntry”
+public:
+  ABEntry(const std::string&            name,
+          const std::string&            address,
+          const std::list<PhoneNumber>& phones);
+
+private:
+  std::string            theName;
+  std::string            theAddress;
+  std::list<PhoneNumber> thePhones;
+  int                    numTimesConsulted;
+};
+
+ABEntry::ABEntry(const std::string&            name,
+                 const std::string&            address,
+                 const std::list<PhoneNumber>& phones) {
+  theName           = name;     // 这些都是赋值（assignments），
+  theAddress        = address;  // 而非初始化（initializations）。
+  thePhones         = phones;
   numTimesConsulted = 0;
 }
 ```
@@ -73,13 +77,13 @@ ABEntry::ABEntry(const std::string& name, const std::string& address,
 `ABEntry` 构造函数的一个较佳写法是，使用所谓的 member initialization `list`（成员初值列）替换赋值动作：
 
 ```cpp
-ABEntry::ABEntry(const std::string& name, const std::string& address,
+ABEntry::ABEntry(const std::string&            name,
+                 const std::string&            address,
                  const std::list<PhoneNumber>& phones)
-: theName(name),
- theAddress(address),  // 现在，这些都是初始化（initializations）
- thePhones(phones),
- numTimesConsulted(0)
-{}                     // 现在，构造函数本体不必有任何动作
+    : theName(name),
+      theAddress(address),  // 现在，这些都是初始化（initializations）
+      thePhones(phones),
+      numTimesConsulted(0) {}  // 现在，构造函数本体不必有任何动作
 ```
 
 这个构造函数和上一个的最终结果相同，但通常效率较高。基于赋值的那个版本（本例第一版本）首先调用 `default` 构造函数为 `theName`，`theAddress` 和 `thePhones` 设初值，然后立刻再对它们赋予新值。`default` 构造函数的一切作为因此浪费了。成员初值列（member initialization `list`）的做法（本例第二版本）避免了这一问题，因为初值列中针对各个成员变量而设的实参，被拿去作为各成员变量之构造函数的实参。本例中的 `theName` 以 `name` 为初值进行 copy 构造，`theAddress` 以 `address` 为初值进行 copy 构造，`thePhones` 以 `phones` 为初值进行 copy 构造。
@@ -88,10 +92,10 @@ ABEntry::ABEntry(const std::string& name, const std::string& address,
 
 ```cpp
 ABEntry::ABEntry()
-: theName(),           // 调用theName的default构造函数；
- theAddress(),         // 为theAddress做类似动作；
- thePhones(),          // 为thePhones做类似动作；
- numTimesConsulted(0)  // 记得将numTimesConsulted显式初始化为0
+    : theName(),            // 调用theName的default构造函数；
+      theAddress(),         // 为theAddress做类似动作；
+      thePhones(),          // 为thePhones做类似动作；
+      numTimesConsulted(0)  // 记得将numTimesConsulted显式初始化为0
 {}
 ```
 
@@ -116,15 +120,15 @@ C++ 有着十分固定的“成员初始化次序”。是的，次序总是相�
 实例可以帮助理解。假设你有一个 `FileSystem` `class`，它让互联网上的文件看起来好像位于本机（local）。由于这个 `class` 使世界看起来像个单一文件系统，你可能会产出一个特殊对象，位于 global 或 `namespace` 作用域内，象征单一文件系统：
 
 ```cpp
-class FileSystem {               // 来自你的程序库
+class FileSystem {  // 来自你的程序库
 public:
   ...
   std::size_t numDisks() const;  // 众多成员函数之一
   ...
 };
 
-extern FileSystem tfs;           // 预备给客户使用的对象；
-                                 // tfs代表"thefilesystem”
+extern FileSystem tfs;  // 预备给客户使用的对象；
+                        // tfs代表"thefilesystem”
 ```
 
 `FileSystem` 对象绝不是一个稀松平常无关痛痒的（trivial）对象，因此你的客户如果在 the `FileSystem` 对象构造完成前就使用它，会得到惨重的灾情。
@@ -132,14 +136,13 @@ extern FileSystem tfs;           // 预备给客户使用的对象；
 现在假设某些客户建立了一个 `class` 用以处理文件系统内的目录（directories）。很自然他们的 `class` 会用上 the `FileSystem` 对象：
 
 ```cpp
-class Directory {                      // 由程序库客户建立
+class Directory {  // 由程序库客户建立
 public:
-   Directory( params );
+  Directory(params);
   ...
 };
 
-Directory::Directory( params )
-{
+Directory::Directory(params) {
   ...
   std::size_t disks = tfs.numDisks();  // 使用tfs对象
   ...
@@ -149,7 +152,7 @@ Directory::Directory( params )
 进一步假设，这些客户决定创建一个 `Directory` 对象，用来放置临时文件：
 
 ```cpp
-Directory tempDir( params );  // 为临时文件而做出的目录
+Directory tempDir(params);  // 为临时文件而做出的目录
 ```
 
 现在，初始化次序的重要性显现出来了：除非 `tfs` 在 `tempDir` 之前先被初始化，否则 `tempDir` 的构造函数会用到尚未初始化的 `tfs`。但 `tfs` 和 `tempDir` 是不同的人在不同的时间于不同的源码文件建立起来的，它们是定义于不同编译单元内的 non-local `static` 对象。如何能够确定 `tfs` 会在 `tempDir` 之前先被初始化？
@@ -163,27 +166,31 @@ Directory tempDir( params );  // 为临时文件而做出的目录
 以此技术施行于 `tfs` 和 `tempDir` 身上，结果如下：
 
 ```cpp
-class FileSystem { ... };             // 同前
+class FileSystem {
+  ...
+};  // 同前
 
-FileSystem& tfs()                     // 这个函数用来替换 tfs 对象；它在
-{                                     // FileSystem class 中可能是个 static。
-    static FileSystem fs;             // 定义并初始化一个 local static 对象，
-    return fs;                        // 返回一个 reference 指向上述对象。
+FileSystem& tfs()        // 这个函数用来替换 tfs 对象；它在
+{                        // FileSystem class 中可能是个 static。
+  static FileSystem fs;  // 定义并初始化一个 local static 对象，
+  return fs;             // 返回一个 reference 指向上述对象。
 }
 
-class Directory { ... };              // 同前
+class Directory {
+  ...
+};  // 同前
 
-Directory::Directory(params)          // 同前，但原本的 reference to tfs
-{                                     // 现在改为 tfs()
-    ...
-    std::size_t disks = tfs().numDisks();
-    ...
+Directory::Directory(params)  // 同前，但原本的 reference to tfs
+{                             // 现在改为 tfs()
+  ...
+  std::size_t disks = tfs().numDisks();
+  ...
 }
 
-Directory& tempDir()                  // 这个函数用来替换 tempDir 对象；
-{                                     // 它在 Directory class 中可能是个 static。
-    static Directory td;              // 定义并初始化 local static 对象，
-    return td;                        // 返回一个 reference 指向上述对象。
+Directory& tempDir()    // 这个函数用来替换 tempDir 对象；
+{                       // 它在 Directory class 中可能是个 static。
+  static Directory td;  // 定义并初始化 local static 对象，
+  return td;            // 返回一个 reference 指向上述对象。
 }
 ```
 

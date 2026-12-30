@@ -3,20 +3,24 @@
 [Item 32](./item-32.md) demonstrates that C++ treats public inheritance as an is-a relationship. It does this by showing that compilers, when given a hierarchy in which a class `Student` publicly inherits from a class `Person`, implicitly convert `Student`s to `Person`s when that is necessary for a function call to succeed. It’s worth repeating a portion of that example using private inheritance instead of public inheritance:
 
 ```cpp
-class Person { ... };
+class Person {
+  ...
+};
 
-class Student: private Person { ... }; // inheritance is now private
+class Student : private Person {
+  ...
+};  // inheritance is now private
 
-void eat(const Person& p);             // anyone can eat
+void eat(const Person& p);  // anyone can eat
 
-void study(const Student& s);          // only students study
+void study(const Student& s);  // only students study
 
-Person p;                              // p is a Person
-Student s;                             // s is a Student
+Person  p;  // p is a Person
+Student s;  // s is a Student
 
-eat(p);                                // fine, p is a Person
+eat(p);  // fine, p is a Person
 
-eat(s);                                // error! a Student isn't a Person
+eat(s);  // error! a Student isn't a Person
 ```
 
 Clearly, private inheritance doesn’t mean is-a. What does it mean then?
@@ -38,10 +42,9 @@ class Timer {
 public:
   explicit Timer(int tickFrequency);
 
-   virtual void onTick() const;         // automatically called for each tick
+  virtual void onTick() const;  // automatically called for each tick
 
   ...
-
 };
 ```
 
@@ -52,9 +55,9 @@ In order for `Widget` to redefine a virtual function in `Timer`, `Widget` must i
 We thus inherit privately:
 
 ```cpp
-class Widget: private Timer {
+class Widget : private Timer {
 private:
-  virtual void onTick() const;         // look at Widget usage data, etc.
+  virtual void onTick() const;  // look at Widget usage data, etc.
   ...
 };
 ```
@@ -66,14 +69,13 @@ This is a nice design, but it’s worth noting that private inheritance isn’t 
 ```cpp
 class Widget {
 private:
-
-  class WidgetTimer: public Timer {
+  class WidgetTimer : public Timer {
   public:
     virtual void onTick() const;
     ...
   };
 
-   WidgetTimer timer;
+  WidgetTimer timer;
   ...
 };
 ```
@@ -95,13 +97,13 @@ I remarked earlier that private inheritance is useful primarily when a would-be 
 The edge case is edgy indeed: it applies only when you’re dealing with a class that has no data in it. Such classes have no non-static data members; no virtual functions (because the existence of such functions adds a `vptr` to each object — see [Item 7](./item-07.md)); and no virtual base classes (because such base classes also incur a size overhead — see [Item 40](./item-40.md)). Conceptually, objects of such <em>empty classes</em> should use no space, because there is no per-object data to be stored. However, there are technical reasons for C++ decreeing that freestanding objects must have non-zero size, so if you do this,
 
 ```cpp
-class Empty {};                      // has no data, so objects should
-                                     // use no memory
+class Empty {};  // has no data, so objects should
+                 // use no memory
 
-class HoldsAnInt {                   // should need only space for an int
+class HoldsAnInt {  // should need only space for an int
 private:
-  int x;
-  Empty e;                           // should require no memory
+  int   x;
+  Empty e;  // should require no memory
 };
 ```
 
@@ -110,7 +112,7 @@ you’ll find that `sizeof(HoldsAnInt) > sizeof(int)`; an `Empty` data member re
 But perhaps you’ve noticed that I’ve been careful to say that “free-standing” objects mustn’t have zero size. This constraint doesn’t apply to base class parts of derived class objects, because they’re not free-standing. If you <em>inherit</em> from `Empty` instead of containing an object of that type,
 
 ```cpp
-class HoldsAnInt: private Empty {
+class HoldsAnInt : private Empty {
 private:
   int x;
 };

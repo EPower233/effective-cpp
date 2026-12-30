@@ -9,29 +9,31 @@ public:
   ...
 };
 
-class D: public B { ... };
+class D : public B {
+  ...
+};
 ```
 
 Even without knowing anything about `B`, `D`, or `mf`, given an object `x` of type `D`,
 
 ```cpp
-D x;                               // x is an object of type D
+D x;  // x is an object of type D
 ```
 
 you would probably be quite surprised if this,
 
 ```cpp
-B *pB = &x;                         // get pointer to x
+B* pB = &x;  // get pointer to x
 
-pB->mf();                           // call mf through pointer
+pB->mf();  // call mf through pointer
 ```
 
 behaved differently from this:
 
 ```cpp
-D *pD = &x;                        // get pointer to x
+D* pD = &x;  // get pointer to x
 
-pD->mf();                          // call mf through pointer
+pD->mf();  // call mf through pointer
 ```
 
 That’s because in both cases you’re invoking the member function `mf` on the object `x`. Because it’s the same function and the same object in both cases, it should behave the same way, right?
@@ -39,17 +41,16 @@ That’s because in both cases you’re invoking the member function `mf` on the
 Right, it should. But it might not. In particular, it won’t if `mf` is non-virtual and `D` has defined its own version of `mf`:
 
 ```cpp
-class D: public B {
+class D : public B {
 public:
-  void mf();                        // hides B::mf; see Item 33
+  void mf();  // hides B::mf; see Item 33
 
   ...
-
 };
 
-pB->mf();                           // calls B::mf
+pB->mf();  // calls B::mf
 
-pD->mf();                           // calls D::mf
+pD->mf();  // calls D::mf
 ```
 
 The reason for this two-faced behavior is that <em>non-virtual</em> functions like `B::mf` and `D::mf` are statically bound (see [Item 37](./item-37.md)). That means that because `pB` is declared to be of type pointer-to-`B`, non-virtual functions invoked through `pB` will <em>always</em> be those defined for class `B`, even if `pB` points to an object of a class derived from `B`, as it does in this example.

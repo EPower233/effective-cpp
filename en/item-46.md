@@ -3,31 +3,30 @@
 [Item 24](./item-24.md) explains why only non-member functions are eligible for implicit type conversions on all arguments, and it uses as an example the `operator*` function for a `Rational` class. I recommend you familiarize yourself with that example before continuing, because this Item extends the discussion with a seemingly innocuous modification to [Item 24](./item-24.md)’s example: it templatizes both `Rational` and `operator*`:
 
 ```cpp
-template<typename T>
+template <typename T>
 class Rational {
 public:
-  Rational(const T& numerator = 0,      // see Item 20 for why params
-           const T& denominator = 1);   // are now passed by reference
+  Rational(const T& numerator   = 0,   // see Item 20 for why params
+           const T& denominator = 1);  // are now passed by reference
 
-  const T numerator() const;            // see Item 28 for why return
-  const T denominator() const;          // values are still passed by value,
-  ...                                   // Item 3 for why they're const
-
+  const T numerator() const;    // see Item 28 for why return
+  const T denominator() const;  // values are still passed by value,
+  ...                           // Item 3 for why they're const
 };
 
-template<typename T>
-const Rational<T> operator*(const Rational<T>& lhs,
-                            const Rational<T>& rhs)
-{ ... }
+template <typename T>
+const Rational<T> operator*(const Rational<T>& lhs, const Rational<T>& rhs) {
+  ...
+}
 ```
 
 As in [Item 24](./item-24.md), we want to support mixed-mode arithmetic, so we want the code below to compile. We expect that it will, because we’re using the same code that works in [Item 24](./item-24.md). The only difference is that `Rational` and operator`*` are now templates:
 
 ```cpp
-Rational<int> oneHalf(1, 2);          // this example is from Item 24,
-                                      // except Rational is now a template
+Rational<int> oneHalf(1, 2);  // this example is from Item 24,
+                              // except Rational is now a template
 
-Rational<int> result = oneHalf * 2;   // error! won't compile
+Rational<int> result = oneHalf * 2;  // error! won't compile
 ```
 
 The fact that this fails to compile suggests that there’s something about the templatized `Rational` that’s different from the non-template version, and indeed there is. In [Item 24](./item-24.md), compilers know what function we’re trying to call (`operator*` taking two `Rational`s), but here, compilers do <em>not</em> know which function we want to call. Instead, they’re trying to <em>figure out</em> what function to instantiate (i.e., create) from the template named `operator*`. They know that they’re supposed to instantiate some function named `operator*` taking two parameters of type `Rational<T>`, but in order to do the instantiation, they have to figure out what `T` is. The problem is, they can’t.
@@ -39,19 +38,20 @@ The deduction using `oneHalf` is easy. `operator*`’s first parameter is declar
 We can relieve compilers of the challenge of template argument deduction by taking advantage of the fact that a `friend` declaration in a template class can refer to a specific function. That means the class `Rational<T>` can declare `operator*` for `Rational<T>` as a friend function. Class templates don’t depend on template argument deduction (that process applies only to function templates), so `T` is always known at the time the class `Rational<T>` is instantiated. That makes it easy for the `Rational<T>` class to declare the appropriate `operator*` function as a friend:
 
 ```cpp
-template<typename T>
+template <typename T>
 class Rational {
 public:
   ...
-friend                                                // declare operator*
-  const Rational operator*(const Rational& lhs,       // function (see
-                          const Rational& rhs);       // below for details)
+  friend                                              // declare operator*
+      const Rational operator*(const Rational& lhs,   // function (see
+                               const Rational& rhs);  // below for details)
 };
 
-template<typename T>                                  // define operator*
-const Rational<T> operator*(const Rational<T>& lhs,   // functions
-                            const Rational<T>& rhs)
-{ ... }
+template <typename T>                                // define operator*
+const Rational<T> operator*(const Rational<T>& lhs,  // functions
+                            const Rational<T>& rhs) {
+  ...
+}
 ```
 
 Now our mixed-mode calls to `operator*` will compile, because when the object `oneHalf` is declared to be of type `Rational<int>`, the class `Rational<int>` is instantiated, and as part of that process, the friend function `operator*` that takes `Rational<int>` parameters is automatically declared. As a declared <em>function</em> (not a function <em>template</em>), compilers can use implicit conversion functions (such as `Rational`’s non-`explicit` constructor) when calling it, and that’s how they make the mixed-mode call succeed.
@@ -61,14 +61,13 @@ Alas, “succeed” is a funny word in this context, because although the code w
 Inside a class template, the name of the template can be used as shorthand for the template and its parameters, so inside `Rational<T>`, we can just write `Rational` instead of `Rational<T>`. That saves us only a few characters in this example, but when there are multiple parameters or longer parameter names, it can both save typing and make the resulting code clearer. I bring this up, because `operator*` is declared taking and returning `Rational`s instead of `Rational<T>`s. It would have been just as valid to declare `operator*` like this:
 
 ```cpp
-template<typename T>
+template <typename T>
 class Rational {
 public:
   ...
 
-friend
-  const Rational<T> operator*(const Rational<T>& lhs,
-                              const Rational<T>& rhs);
+  friend const Rational<T> operator*(const Rational<T>& lhs,
+                                     const Rational<T>& rhs);
   ...
 };
 ```
@@ -80,17 +79,15 @@ Now back to the linking problem. The mixed-mode code compiles, because compilers
 The simplest thing that could possibly work is to merge the body of `operator*` into its declaration:
 
 ```cpp
-template<typename T>
+template <typename T>
 class Rational {
 public:
   ...
 
-friend const Rational operator*(const Rational& lhs, const Rational& rhs)
-{
-  return Rational(lhs.numerator() * rhs.numerator(),       // same impl
-                 lhs.denominator() * rhs.denominator());   // as in
-}                                                          // Item 24
-
+  friend const Rational operator*(const Rational& lhs, const Rational& rhs) {
+    return Rational(lhs.numerator() * rhs.numerator(),       // same impl
+                    lhs.denominator() * rhs.denominator());  // as in
+  }  // Item 24
 };
 ```
 
@@ -103,22 +100,24 @@ As [Item 30](./item-30.md) explains, functions defined inside a class are implic
 The fact that `Rational` is a template means that the helper function will usually also be a template, so the code in the header file defining `Rational` will typically look something like this:
 
 ```cpp
-template<typename T> class Rational;                       // declare
-                                                           // Rational
-                                                           // template
-template<typename T>                                       // declare
-const Rational<T> doMultiply( const Rational<T>& lhs,      // helper
-                              const Rational<T>& rhs);     // template
+template <typename T>
+class Rational;                                        // declare
+                                                       // Rational
+                                                       // template
+template <typename T>                                  // declare
+const Rational<T> doMultiply(const Rational<T>& lhs,   // helper
+                             const Rational<T>& rhs);  // template
 
-template<typename T>
+template <typename T>
 class Rational {
 public:
   ...
 
-friend
-  const Rational<T> operator*(const Rational<T>& lhs,
-                              const Rational<T>& rhs)      // Have friend
-  { return doMultiply(lhs, rhs); }                         // call helper
+  friend const Rational<T> operator*(const Rational<T>& lhs,
+                                     const Rational<T>& rhs)  // Have friend
+  {
+    return doMultiply(lhs, rhs);
+  }  // call helper
   ...
 };
 ```
@@ -126,11 +125,11 @@ friend
 Many compilers essentially force you to put all template definitions in header files, so you may need to define `doMultiply` in your header as well. (As [Item 30](./item-30.md) explains, such templates need not be inline.) That could look like this:
 
 ```cpp
-template<typename T>                                       // define
-const Rational<T> doMultiply(const Rational<T>& lhs,       // helper
-                              const Rational<T>& rhs)      // template in
-{                                                          // header file,
-  return Rational<T>(lhs.numerator() * rhs.numerator(),    // if necessary
+template <typename T>                                    // define
+const Rational<T> doMultiply(const Rational<T>& lhs,     // helper
+                             const Rational<T>& rhs)     // template in
+{                                                        // header file,
+  return Rational<T>(lhs.numerator() * rhs.numerator(),  // if necessary
                      lhs.denominator() * rhs.denominator());
 }
 ```

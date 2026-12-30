@@ -5,7 +5,9 @@ Explicitly disallow the use of compiler-generated functions you do not want.
 地产中介商卖的是房子，一个中介软件系统自然而然想必有个 `class` 用来描述待售房屋：
 
 ```cpp
-class HomeForSale { ... };
+class HomeForSale {
+  ...
+};
 ```
 
 每一位真正的地产中介商都会说，任何一笔资产都是天上地下独一无二，没有两笔完全相像。因此我们也认为，为 `HomeForSale` 对象做一份副本有点没道理。你怎么可以复制某些先天独一无二的东西呢？因此，你应该乐意看到 `HomeForSale` 的对象拷贝动作以失败收场：
@@ -16,7 +18,7 @@ HomeForSale h2;
 
 HomeForSale h3(h1);  // 企图拷贝h1一不该通过编译
 
-h1 = h2;             // 企图拷贝h2一也不该通过编译
+h1 = h2;  // 企图拷贝h2一也不该通过编译
 ```
 
 啊呀，阻止这一类代码的编译并不是很直观。通常如果你不希望 `class` 支持某一特定机能，只要不声明对应函数就是了。但这个策略对 copy 构造函数和 copy assignment 操作符却不起作用，因为[条款 5](./item-05.md) 已经指出，如果你不声明它们，而某些人尝试调用它们，编译器会为你声明它们。
@@ -49,21 +51,22 @@ private:
 
 ```cpp
 class Uncopyable {
-protected:                                    // 允许 derived 对象构造和析构
-    Uncopyable() {}
-    ~Uncopyable() {}
+protected:  // 允许 derived 对象构造和析构
+  Uncopyable() {}
+  ~Uncopyable() {}
+
 private:
-    Uncopyable(const Uncopyable&);            // 但阻止 copying
-    Uncopyable& operator=(const Uncopyable&);
+  Uncopyable(const Uncopyable&);  // 但阻止 copying
+  Uncopyable& operator=(const Uncopyable&);
 };
 ```
 
 为求阻止 `HomeForSale` 对象被拷贝，我们唯一需要做的就是继承 `Uncopyable`：
 
 ```cpp
-class HomeForSale: private Uncopyable {  // class不再声明
-                                         // copy构造函数或
-                                         // copyassign.操作符
+class HomeForSale : private Uncopyable {  // class不再声明
+                                          // copy构造函数或
+                                          // copyassign.操作符
   ...
 };
 ```

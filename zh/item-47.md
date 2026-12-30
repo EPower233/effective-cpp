@@ -5,8 +5,8 @@ Use traits classes for information about types.
 STL 主要由“用以表现容器、迭代器和算法”的 templates 构成，但也覆盖若干工具性 templates，其中一个名为 `advance`，用来将某个迭代器移动某个给定距离：
 
 ```cpp
-template<typename IterT, typename DistT>  // 将迭代器向前移动d单位。
-void advance(IterT& iter, DistT d);       // 如果d<0则向后移动。
+template <typename IterT, typename DistT>  // 将迭代器向前移动d单位。
+void advance(IterT& iter, DistT d);        // 如果d<0则向后移动。
 ```
 
 观念上 `advance` 只是做 `iter`+=d 动作，但其实不可以全然那么实践，因为只有 random access（随机访问）迭代器才支持+=操作。面对其他威力不那么强大的迭代器种类，`advance` 必须反复施行++ 或--，共 d 次。
@@ -26,11 +26,11 @@ struct input_iterator_tag {};
 
 struct output_iterator_tag {};
 
-struct forward_iterator_tag: public input_iterator_tag {};
+struct forward_iterator_tag : public input_iterator_tag {};
 
-struct bidirectional_iterator_tag: public forward_iterator_tag {};
+struct bidirectional_iterator_tag : public forward_iterator_tag {};
 
-struct random_access_iterator_tag: public bidirectional_iterator_tag {};
+struct random_access_iterator_tag : public bidirectional_iterator_tag {};
 ```
 
 这些 structs 之间的继承关系是有效的 is-a 关系（见[条款 32](./item-32.md)）：是的，所有 `forward` 迭代器都是 input 迭代器，依此类推。很快我们会看到这个继承关系的效力。
@@ -60,8 +60,8 @@ Traits 并不是 C++ 关键字或一个预先定义好的构件；它们是一�
 “traits 必须能够施行于内置类型”意味“类型内的嵌套信息（nesting information）”这种东西出局了，因为我们无法将信息嵌套于原始指针内。因此类型的 traits 信息必须位于类型自身之外。标准技术是把它放进一个 `template` 及其一或多个特化版本中。这样的 templates 在标准程序库中有若干个，其中针对迭代器者被命名为 `iterator_traits`:
 
 ```cpp
-template<typename IterT>  // template，用来处理
-struct iterator_traits;   // 选代器分类的相关信息
+template <typename IterT>  // template，用来处理
+struct iterator_traits;    // 选代器分类的相关信息
 ```
 
 如你所见，`iterator_traits` 是个 `struct`。是的，习惯上 traits 总是被实现为 structs，但它们却又往往被称为 traits classes。
@@ -71,7 +71,7 @@ struct iterator_traits;   // 选代器分类的相关信息
 `iterator_traits` 以两个部分实现上述所言。首先它要求每一个“用户自定义的迭代器类型”必须嵌套一个 `typedef`，名为 `iterator_category`，用来确认适当的卷标结构（tag `struct`）。例如 `deque` 的迭代器可随机访问，所以一个针对 `deque` 迭代器而设计的 `class` 看起来会是这样子：
 
 ```cpp
-template < ... >  // 略而未写template参数
+template <...>  // 略而未写template参数
 class deque {
 public:
   class iterator {
@@ -86,7 +86,7 @@ public:
 `list` 的迭代器可双向行进，所以它们应该是这样：
 
 ```cpp
-template < ... >
+template <...>
 class list {
 public:
   class iterator {
@@ -103,7 +103,7 @@ public:
 ```cpp
 // 类型IterT的iterator_category其实就是用来表现“IterT说它自己是什么”。
 // 关于“typedeftypename”的运用，见条款42。
-template<typename IterT>
+template <typename IterT>
 struct iterator_traits {
   typedef typename IterT::iterator_category iterator_category;
   ...
@@ -115,8 +115,8 @@ struct iterator_traits {
 为了支持指针迭代器，`iterator_traits` 特别针对指针类型提供一个偏特化版本（partial `template` specialization）。由于指针的行径与 random access 迭代器类似，所以 `iterator_traits` 为指针指定的迭代器类型是：
 
 ```cpp
-template<typename IterT>                      // template 偏特化
-struct iterator_traits<IterT*>               // 针对内置指针
+template <typename IterT>       // template 偏特化
+struct iterator_traits<IterT*>  // 针对内置指针
 {
   typedef random_access_iterator_tag iterator_category;
   ...
@@ -150,26 +150,31 @@ void advance(IterT& iter, DistT d)
 当你重载某个函数 f，你必须详细叙述各个重载件的参数类型。当你调用 f，编译器便根据传来的实参选择最适当的重载件。编译器的态度是“如果这个重载件最匹配传递过来的实参，就调用这个 f；如果那个重载件最匹配，就调用那个 f；如果第三个 f 最匹配，就调用第三个 f！”依此类推。看到了吗，这正是一个针对类型而发生的“编译期条件句”。为了让 `advance` 的行为如我们所期望，我们需要做的是产生两版重载函数，内含 `advance` 的本质内容，但各自接受不同类型的 `iterator_category` 对象。我将这两个函数取名为 `doAdvance`：
 
 ```cpp
-template<typename IterT, typename DistT>           // 这份实现用于
-void doAdvance(IterT& iter, DistT d,               // randomaccess
-                std::random_access_iterator_tag)   // 选代器
+template <typename IterT, typename DistT>  // 这份实现用于
+void doAdvance(IterT& iter,
+               DistT  d,                         // randomaccess
+               std::random_access_iterator_tag)  // 选代器
 {
   iter += d;
 }
 
-template<typename IterT, typename DistT>           // 这份实现用于
-void doAdvance(IterT& iter, DistT d,               // bidirectional
-                std::bidirectional_iterator_tag)   // 迭代器
+template <typename IterT, typename DistT>  // 这份实现用于
+void doAdvance(IterT& iter,
+               DistT  d,                         // bidirectional
+               std::bidirectional_iterator_tag)  // 迭代器
 {
-  if (d >= 0) { while (d--) ++iter; }
-  else { while (d++) --iter; }
+  if (d >= 0) {
+    while (d--) ++iter;
+  } else {
+    while (d++) --iter;
+  }
 }
 
-template<typename IterT, typename DistT>           // 这份实现用于
-void doAdvance(IterT& iter, DistT d,               // input选代器
-                std::input_iterator_tag)
-{
-  if (d < 0 ) {
+template <typename IterT, typename DistT>  // 这份实现用于
+void doAdvance(IterT& iter,
+               DistT  d,  // input选代器
+               std::input_iterator_tag) {
+  if (d < 0) {
     throw std::out_of_range("Negative distance");  // 详下
   }
   while (d--) ++iter;
@@ -181,14 +186,13 @@ void doAdvance(IterT& iter, DistT d,               // input选代器
 `advance` 函数规范说，如果面对的是 random access 和 bidirectional 迭代器，则接受正距离和负距离；但如果面对的是 `forward` 或 input 迭代器，则移动负距离会导致不明确（未定义）行为。我所检验过的实现码都假设 d 不为负，于是直接进入一个长的循环选代，等待计数器降为 0。上述代码中我以抛出异常取而代之。两种做法都有根据，但“无法预言发生何事”是“不明确行为”之祸源所在。有了这些 `doAdvance` 重载版本，`advance` 需要做的只是调用它们并额外传递一个对象，后者必须带有适当的迭代器分类。于是编译器运用重载解析机制（overloading resolution）调用适当的实现代码：
 
 ```cpp
-template<typename IterT, typename DistT>
-void advance(IterT& iter, DistT d)
-{
+template <typename IterT, typename DistT>
+void advance(IterT& iter, DistT d) {
   doAdvance(  // 调用的doAdvance版本
-    iter, d,  // 对iter之选代器分类而言
-    typename  // 必须是适当的。
-      std::iterator_traits<IterT>::iterator_category()
-  );
+      iter,
+      d,        // 对iter之选代器分类而言
+      typename  // 必须是适当的。
+      std::iterator_traits<IterT>::iterator_category());
 }
 ```
 

@@ -50,23 +50,24 @@ public:
   ...
 };
 
-class Derived: public Base                  // Derived doesn't declare
-{ ... };                                    // operator new
+class Derived : public Base  // Derived doesn't declare
+{
+  ...
+};  // operator new
 
-Derived *p = new Derived;                   // calls Base::operator new!
+Derived* p = new Derived;  // calls Base::operator new!
 ```
 
 If `Base`’s class-specific `operator` `new` wasn’t designed to cope with this — and chances are that it wasn’t — the best way for it to handle the situation is to slough off calls requesting the “wrong” amount of memory to the standard `operator` `new`, like this:
 
 ```cpp
-void* Base::operator new(std::size_t size) throw(std::bad_alloc)
-{
-  if (size != sizeof(Base))                   // if size is "wrong,"
-    return ::operator new(size);              // have standard operator
-                                              // new handle the request
+void* Base::operator new(std::size_t size) throw(std::bad_alloc) {
+  if (size != sizeof(Base))       // if size is "wrong,"
+    return ::operator new(size);  // have standard operator
+                                  // new handle the request
 
-  ...                                         // otherwise handle
-                                              // the request here
+  ...  // otherwise handle
+       // the request here
 }
 ```
 

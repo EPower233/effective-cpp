@@ -49,17 +49,18 @@ public:
   ...
 };
 
-class Derived: public Base  // 假设Derived未声明operatornew
-{ ... };
+class Derived : public Base  // 假设Derived未声明operatornew
+{
+  ...
+};
 
-Derived *p = new Derived;   // 这里调用的是Base::operatornew
+Derived* p = new Derived;  // 这里调用的是Base::operatornew
 ```
 
 如果 `Base` `class` 专属的 `operator` `new` 并非被设计用来对付上述情况（实际上往往如此），处理此情势的最佳做法是将“内存申请量错误”的调用行为改采标准 `operator` `new`，像这样：
 
 ```cpp
-void* Base::operator new(std::size_t size) throw(std::bad_alloc)
-{
+void* Base::operator new(std::size_t size) throw(std::bad_alloc) {
   if (size != sizeof(Base))       // 如果大小错误，
     return ::operator new(size);  // 令标准的operatornew起而处理。
                                   // 否则在这里处理。

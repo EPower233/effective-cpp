@@ -3,7 +3,7 @@
 Placement `new` and placement `delete` aren’t the most commonly encountered beasts in the C++ menagerie, so don’t worry if you’re not familiar with them. Instead, recall from Items 16 and 17 that when you write a `new` expression such as this,
 
 ```cpp
-Widget *pw = new Widget;
+Widget* pw = new Widget;
 ```
 
 two functions are called: one to `operator new` to allocate memory, a second to `Widget`’s default constructor.
@@ -19,12 +19,12 @@ void* operator new(std::size_t) throw(std::bad_alloc);
 corresponds to the normal `operator delete:`
 
 ```cpp
-void operator delete(void *rawMemory) throw();       // normal signature
-                                                     // at global scope
+void operator delete(void* rawMemory) throw();  // normal signature
+                                                // at global scope
 
-void operator delete(void *rawMemory,                // typical normal
-                     std::size_t size) throw();      // signature at class
-                                                     // scope
+void operator delete(void*       rawMemory,      // typical normal
+                     std::size_t size) throw();  // signature at class
+                                                 // scope
 ```
 
 When you’re using only the normal forms of `new` and `delete`, then, the runtime system has no trouble finding the `delete` that knows how to undo what `new` did. The which-`delete`-goes-with-this-`new` issue does arise, however, when you start declaring non-normal forms of `operator new` — forms that take additional parameters.
@@ -36,13 +36,13 @@ class Widget {
 public:
   ...
 
-  static void* operator new(std::size_t size,              // non-normal
-                           std::ostream& logStream)        // form of new
-    throw(std::bad_alloc);
+  static void* operator new(std::size_t   size,       // non-normal
+                            std::ostream& logStream)  // form of new
+      throw(std::bad_alloc);
 
-  static void operator delete(void *pMemory,               // normal class-
-                            std::size_t size) throw();     // specific form
-                                                           // of delete
+  static void operator delete(void*       pMemory,        // normal class-
+                              std::size_t size) throw();  // specific form
+                                                          // of delete
   ...
 };
 ```
@@ -52,8 +52,8 @@ This design is problematic, but before we see why, we need to make a brief termi
 When an `operator new` function takes extra parameters (other than the mandatory `size_t` argument), that function is known as a <em>placement</em> version of `new`. The `operator new` above is thus a placement version. A particularly useful placement `new` is the one that takes a pointer specifying where an object should be constructed. That `operator new` looks like this:
 
 ```cpp
-void* operator new(std::size_t, void *pMemory) throw();   // "placement
-                                                          // new"
+void* operator new(std::size_t, void* pMemory) throw();  // "placement
+                                                         // new"
 ```
 
 This version of `new` is part of C++’s standard library, and you have access to it whenever you `#include <new>`. Among other things, this `new` is used inside `vector` to create objects in the vector’s unused capacity. It’s also the <em>original</em> placement `new`. In fact, that’s how this function is known: as <em>placement</em> `new`. Which means that the term “placement `new`” is overloaded. Most of the time when people talk about placement `new`, they’re talking about this specific function, the `operator new` taking a single extra argument of type `void*`. Less commonly, they’re talking about any version of `operator new` that takes extra arguments. Context generally clears up any ambiguity, but it’s important to understand that the general term “placement `new`” means any version of `new` taking extra arguments, because the phrase “placement `delete`” (which we’ll encounter in a moment) derives directly from it.
@@ -61,7 +61,7 @@ This version of `new` is part of C++’s standard library, and you have access t
 But let’s get back to the declaration of the `Widget` class, the one whose design I said was problematic. The difficulty is that this class will give rise to subtle memory leaks. Consider this client code, which logs allocation information to `cerr` when dynamically creating a `Widget`:
 
 ```cpp
-Widget *pw = new (std::cerr) Widget;  // call operator new, passing cerr as
+Widget* pw = new (std::cerr) Widget;  // call operator new, passing cerr as
                                       // the ostream; this leaks memory
                                       // if the Widget constructor throws
 ```
@@ -81,12 +81,11 @@ class Widget {
 public:
   ...
 
-  static void* operator new(std::size_t size, std::ostream& logStream)
-    throw(std::bad_alloc);
-  static void operator delete(void *pMemory) throw();
+  static void* operator new(std::size_t   size,
+                            std::ostream& logStream) throw(std::bad_alloc);
+  static void  operator delete(void* pMemory) throw();
 
-  static void operator delete(void *pMemory, std::ostream& logStream)
-    throw();
+  static void operator delete(void* pMemory, std::ostream& logStream) throw();
 
   ...
 };
@@ -95,7 +94,7 @@ public:
 With this change, if an exception is thrown from the `Widget` constructor in this statement,
 
 ```cpp
-Widget *pw = new (std::cerr) Widget;    // as before, but no leak this time
+Widget* pw = new (std::cerr) Widget;  // as before, but no leak this time
 ```
 
 the corresponding placement `delete` is automatically invoked, and that allows `Widget` to ensure that no memory is leaked.
@@ -103,8 +102,8 @@ the corresponding placement `delete` is automatically invoked, and that allows `
 However, consider what happens if no exception is thrown (which will usually be the case) and we get to a `delete` in client code:
 
 ```cpp
-delete pw;                           // invokes the normal
-                                     // operator delete
+delete pw;  // invokes the normal
+            // operator delete
 ```
 
 As the comment indicates, this calls the normal `operator delete`, not the placement version. Placement `delete` is called <em>only</em> if an exception arises from a constructor call that’s coupled to a call to a placement `new`. Applying `delete` to a pointer (such as `pw` above) never yields a call to a placement version of `delete`. <em>Never.</em>
@@ -118,37 +117,37 @@ class Base {
 public:
   ...
 
-  static void* operator new(std::size_t size,             // this new hides
-                           std::ostream& logStream)       // the normal
-    throw(std::bad_alloc);                                // global forms
+  static void* operator new(std::size_t   size,       // this new hides
+                            std::ostream& logStream)  // the normal
+      throw(std::bad_alloc);                          // global forms
   ...
 };
 
-Base *pb = new Base;                                      // error! the normal form of
-                                                          // operator new is hidden
+Base* pb = new Base;  // error! the normal form of
+                      // operator new is hidden
 
-Base *pb = new (std::cerr) Base;                          // fine, calls Base's
-                                                          // placement new
+Base* pb = new (std::cerr) Base;  // fine, calls Base's
+                                  // placement new
 ```
 
 Similarly, `operator new`s in derived classes hide both global and inherited versions of `operator new`:
 
 ```cpp
-class Derived: public Base {                   // inherits from Base above
+class Derived : public Base {  // inherits from Base above
 public:
   ...
 
   static void* operator new(std::size_t size)  // redeclares the normal
-    throw(std::bad_alloc);                     // form of new
+      throw(std::bad_alloc);                   // form of new
 
   ...
 };
 
-Derived *pd = new (std::clog) Derived;         // error! Base's placement
-                                               // new is hidden
+Derived* pd = new (std::clog) Derived;  // error! Base's placement
+                                        // new is hidden
 
-Derived *pd = new Derived;                     // fine, calls Derived's
-                                               // operator new
+Derived* pd = new Derived;  // fine, calls Derived's
+                            // operator new
 ```
 
 [Item 33](./item-33.md) discusses this kind of name hiding in considerable detail, but for purposes of writing memory allocation functions, what you need to remember is that by default, C++ offers the following forms of `operator new` at global scope:
@@ -156,10 +155,10 @@ Derived *pd = new Derived;                     // fine, calls Derived's
 ```cpp
 void* operator new(std::size_t) throw(std::bad_alloc);  // normal new
 
-void* operator new(std::size_t, void*) throw();         // placement new
+void* operator new(std::size_t, void*) throw();  // placement new
 
-void* operator new(std::size_t,                         // nothrow new —
-                    const std::nothrow_t&) throw();     // see Item 49
+void* operator new(std::size_t,                     // nothrow new —
+                   const std::nothrow_t&) throw();  // see Item 49
 ```
 
 If you declare any `operator new`s in a class, you’ll hide all these standard forms. Unless you mean to prevent class clients from using these forms, be sure to make them available in addition to any custom `operator new` forms you create. For each `operator new` you make available, of course, be sure to offer the corresponding `operator delete`, too. If you want these functions to behave in the usual way, just have your class-specific versions call the global versions.
@@ -170,40 +169,47 @@ An easy way to do this is to create a base class containing all the normal forms
 class StandardNewDeleteForms {
 public:
   // normal new/delete
-  static void* operator new(std::size_t size) throw(std::bad_alloc)
-  { return ::operator new(size); }
-  static void operator delete(void *pMemory) throw()
-  { ::operator delete(pMemory); }
+  static void* operator new(std::size_t size) throw(std::bad_alloc) {
+    return ::operator new(size);
+  }
+  static void operator delete(void* pMemory) throw() {
+    ::operator delete(pMemory);
+  }
 
   // placement new/delete
-  static void* operator new(std::size_t size, void *ptr) throw()
-  { return ::operator new(size, ptr); }
-  static void operator delete(void *pMemory, void *ptr) throw()
-  { return ::operator delete(pMemory, ptr); }
+  static void* operator new(std::size_t size, void* ptr) throw() {
+    return ::operator new(size, ptr);
+  }
+  static void operator delete(void* pMemory, void* ptr) throw() {
+    return ::operator delete(pMemory, ptr);
+  }
 
   // nothrow new/delete
-  static void* operator new(std::size_t size, const std::nothrow_t& nt) throw()
-  { return ::operator new(size, nt); }
-  static void operator delete(void *pMemory, const std::nothrow_t&) throw()
-  { ::operator delete(pMemory); }
+  static void* operator new(std::size_t           size,
+                            const std::nothrow_t& nt) throw() {
+    return ::operator new(size, nt);
+  }
+  static void operator delete(void* pMemory, const std::nothrow_t&) throw() {
+    ::operator delete(pMemory);
+  }
 };
 ```
 
 Clients who want to augment the standard forms with custom forms can then just use inheritance and `using` declarations (see [Item 33](./item-33.md)) to get the standard forms:
 
 ```cpp
-class Widget: public StandardNewDeleteForms {           // inherit std forms
+class Widget : public StandardNewDeleteForms {  // inherit std forms
 public:
-  using StandardNewDeleteForms::operator new;           // make those
-  using StandardNewDeleteForms::operator delete;        // forms visible
+  using StandardNewDeleteForms::operator new;     // make those
+  using StandardNewDeleteForms::operator delete;  // forms visible
 
-  static void* operator new(std::size_t size,           // add a custom
-                           std::ostream& logStream)     // placement new
-    throw(std::bad_alloc);
+  static void* operator new(std::size_t   size,       // add a custom
+                            std::ostream& logStream)  // placement new
+      throw(std::bad_alloc);
 
-  static void operator delete(void *pMemory,            // add the corres-
-                            std::ostream& logStream)    // ponding place-
-    throw();                                            // ment delete
+  static void operator delete(void*         pMemory,    // add the corres-
+                              std::ostream& logStream)  // ponding place-
+      throw();                                          // ment delete
   ...
 };
 ```

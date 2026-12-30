@@ -23,33 +23,34 @@ private:
 };
 
 Customer::Customer(const Customer& rhs)
-: name(rhs.name)    // 复制rhs的数据
+    : name(rhs.name)  // 复制rhs的数据
 {
   logCall("Customer copy constructor");
 }
 
-Customer& Customer::operator=(const Customer& rhs)
-{
+Customer& Customer::operator=(const Customer& rhs) {
   logCall("Customer copy assignment operator");
 
   name = rhs.name;  // 复制rhs的数据
 
-  return *this;     // 见条款10
+  return *this;  // 见条款10
 }
 ```
 
 这里的每一件事情看起来都很好，而实际上每件事情也的确都好，直到另一个成员变量加入战局：
 
 ```cpp
-class Date { ... };  // 日期
+class Date {
+  ...
+};  // 日期
 
 class Customer {
-public:              // 同前
+public:  // 同前
   ...
 
 private:
   std::string name;
-  Date lastTransaction;
+  Date        lastTransaction;
 };
 ```
 
@@ -58,7 +59,7 @@ private:
 一旦发生继承，可能会造成此一主题最暗中肆虐的一个潜藏危机。试考虑：
 
 ```cpp
-class PriorityCustomer: public Customer {  // -—个derivedclass
+class PriorityCustomer : public Customer {  // -—个derivedclass
 public:
   ...
   PriorityCustomer(const PriorityCustomer& rhs);
@@ -70,14 +71,11 @@ private:
 };
 
 PriorityCustomer::PriorityCustomer(const PriorityCustomer& rhs)
-: priority(rhs.priority)
-{
+    : priority(rhs.priority) {
   logCall("PriorityCustomer copy constructor");
 }
 
-PriorityCustomer&
-PriorityCustomer::operator=(const PriorityCustomer& rhs)
-{
+PriorityCustomer& PriorityCustomer::operator=(const PriorityCustomer& rhs) {
   logCall("PriorityCustomer copy assignment operator");
 
   priority = rhs.priority;
@@ -94,15 +92,12 @@ PriorityCustomer::operator=(const PriorityCustomer& rhs)
 
 ```cpp
 PriorityCustomer::PriorityCustomer(const PriorityCustomer& rhs)
-: Customer(rhs),             // 调用baseclass的copy构造函数
-  priority(rhs.priority)
-{
+    : Customer(rhs),  // 调用baseclass的copy构造函数
+      priority(rhs.priority) {
   logCall("PriorityCustomer copy constructor");
 }
 
-PriorityCustomer&
-PriorityCustomer::operator=(const PriorityCustomer& rhs)
-{
+PriorityCustomer& PriorityCustomer::operator=(const PriorityCustomer& rhs) {
   logCall("PriorityCustomer copy assignment operator");
 
   Customer::operator=(rhs);  // 对baseclass成分进行赋值动作

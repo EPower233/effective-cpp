@@ -49,7 +49,7 @@ std::tr1::shared_ptr<Widget> pw(new Widget);  // 在单独语句内以
                                               // 智能指针存储
                                               // newed所得对象。
 
-processWidget(pw, priority());                // 这个调用动作绝不至于造成泄漏。
+processWidget(pw, priority());  // 这个调用动作绝不至于造成泄漏。
 ```
 
 以上之所以行得通，因为编译器对于“跨越语句的各项操作”没有重新排列的自由（只有在语句内它才拥有那个自由度）。在上述修订后的代码内，"`new` `Widget`"表达式以及“对 `tr1`::`shared_ptr` 构造函数的调用”这两个动作，和“对 `priority` 的调用”是分隔开来的，位于不同语句内，所以编译器不得在它们之间任意选择执行次序。

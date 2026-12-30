@@ -5,26 +5,27 @@ When it comes to multiple inheritance (MI), the C++ community largely breaks int
 One of the first things to recognize is that when MI enters the designscape, it becomes possible to inherit the same name (e.g., function, typedef, etc.) from more than one base class. That leads to new opportunities for ambiguity. For example:
 
 ```cpp
-class BorrowableItem {             // something a library lets you borrow
+class BorrowableItem {  // something a library lets you borrow
 public:
-  void checkOut();                 // check the item out from the library
+  void checkOut();  // check the item out from the library
   ...
 };
 
 class ElectronicGadget {
 private:
-  bool checkOut() const;           // perform self-test, return whether
-  ...                              // test succeeds
+  bool checkOut() const;  // perform self-test, return whether
+  ...                     // test succeeds
 };
 
-class MP3Player:                   // note MI here
-  public BorrowableItem,           // (some libraries loan MP3 players)
-  public ElectronicGadget
-{ ... };                           // class definition is unimportant
+class MP3Player :                          // note MI here
+                   public BorrowableItem,  // (some libraries loan MP3 players)
+                   public ElectronicGadget {
+  ...
+};  // class definition is unimportant
 
 MP3Player mp;
 
-mp.checkOut();                     // ambiguous! which checkOut?
+mp.checkOut();  // ambiguous! which checkOut?
 ```
 
 Note that in this example, the call to `checkOut` is ambiguous, even though only one of the two functions is accessible. (`checkOut` is public in `BorrowableItem` but private in `ElectronicGadget`.) That’s in accord with the C++ rules for resolving calls to overloaded functions: before seeing whether a function is accessible, C++ first identifies the function that’s the best match for the call. It checks accessibility only after finding the best-match function. In this case, the name `checkOut` is ambiguous during name lookup, so neither function overload resolution nor best match determination takes place. The accessibility of `ElectronicGadget::checkOut` is therefore never examined.
@@ -32,7 +33,7 @@ Note that in this example, the call to `checkOut` is ambiguous, even though only
 To resolve the ambiguity, you must specify which base class’s function to call:
 
 ```cpp
-mp.BorrowableItem::checkOut();               // ah, that checkOut...
+mp.BorrowableItem::checkOut();  // ah, that checkOut...
 ```
 
 You could try to explicitly call `ElectronicGadget::checkOut`, too, of course, but then the ambiguity error would be replaced with a “you’re trying to call a private member function” error.
@@ -40,15 +41,21 @@ You could try to explicitly call `ElectronicGadget::checkOut`, too, of course, b
 Multiple inheritance just means inheriting from more than one base class, but it is not uncommon for MI to be found in hierarchies that have higher-level base classes, too. That can lead to what is sometimes known as the “deadly MI diamond”:
 
 ```cpp
-class File { ... };
+class File {
+  ...
+};
 
-class InputFile: public File { ... };
+class InputFile : public File {
+  ...
+};
 
-class OutputFile: public File { ... };
+class OutputFile : public File {
+  ...
+};
 
-class IOFile: public InputFile,
-            public OutputFile
-{ ... };
+class IOFile : public InputFile, public OutputFile {
+  ...
+};
 ```
 
 <div id="fig-en-item-40-p223-1" class="book-figure">
@@ -62,15 +69,21 @@ Any time you have an inheritance hierarchy with more than one path between a bas
 C++ takes no position on this debate. It happily supports both options, though its default is to perform the replication. If that’s not what you want, you must make the class with the data (i.e., `File`) a <em>virtual base class</em>. To do that, you have all classes that immediately inherit from it use <em>virtual inheritance</em>:
 
 ```cpp
-class File { ... };
+class File {
+  ...
+};
 
-class InputFile: virtual public File { ... };
+class InputFile : virtual public File {
+  ...
+};
 
-class OutputFile: virtual public File { ... };
+class OutputFile : virtual public File {
+  ...
+};
 
-class IOFile: public InputFile,
-            public OutputFile
-{ ... };
+class IOFile : public InputFile, public OutputFile {
+  ...
+};
 ```
 
 <div id="fig-en-item-40-p224-1" class="book-figure">
@@ -94,7 +107,7 @@ class IPerson {
 public:
   virtual ~IPerson();
 
-  virtual std::string name() const = 0;
+  virtual std::string name() const      = 0;
   virtual std::string birthDate() const = 0;
 };
 ```
@@ -111,13 +124,13 @@ DatabaseID askUserForDatabaseID();
 
 DatabaseID id(askUserForDatabaseID());
 
-std::tr1::shared_ptr<IPerson> pp(makePerson(id));   // create an object
-                                                    // supporting the
-                                                    // IPerson interface
+std::tr1::shared_ptr<IPerson> pp(makePerson(id));  // create an object
+                                                   // supporting the
+                                                   // IPerson interface
 
-...                                                 // manipulate *pp via
-                                                    // IPerson's member
-                                                    // functions
+...  // manipulate *pp via
+     // IPerson's member
+     // functions
 ```
 
 But how does `makePerson` create the objects to which it returns pointers? Clearly, there must be some concrete class derived from `IPerson` that `makePerson` can instantiate.
@@ -130,13 +143,13 @@ public:
   explicit PersonInfo(DatabaseID pid);
   virtual ~PersonInfo();
 
-  virtual const char * theName() const;
-  virtual const char * theBirthDate() const;
+  virtual const char* theName() const;
+  virtual const char* theBirthDate() const;
   ...
 
 private:
-  virtual const char * valueDelimOpen() const;       // see
-  virtual const char * valueDelimClose() const;      // below
+  virtual const char* valueDelimOpen() const;   // see
+  virtual const char* valueDelimClose() const;  // below
   ...
 };
 ```
@@ -146,7 +159,7 @@ You can tell this is an old class, because the member functions return `const` `
 You come to discover that `PersonInfo` was designed to facilitate printing database fields in various formats, with the beginning and end of each field value delimited by special strings. By default, the opening and closing delimiters for field values are square brackets, so the field value “Ring-tailed Lemur” would be formatted this way:
 
 ```cpp
-[Ring-tailed Lemur]
+[Ring - tailed Lemur]
 ```
 
 In recognition of the fact that square brackets are not universally desired by clients of `PersonInfo`, the virtual functions `valueDelimOpen` and `valueDelimClose` allow derived classes to specify their own opening and closing delimiter strings. The implementations of `PersonInfo`’s member functions call these virtual functions to add the appropriate delimiters to the values they return. Using `PersonInfo::theName` as an example, the code looks like this:
@@ -190,45 +203,51 @@ The relationship between `CPerson` and `PersonInfo` is that `PersonInfo` happens
 But `CPerson` must also implement the `IPerson` interface, and that calls for public inheritance. This leads to one reasonable application of multiple inheritance: combine public inheritance of an interface with private inheritance of an implementation:
 
 ```cpp
-class IPerson {                                         // this class specifies the
-public:                                                 // interface to be implemented
+class IPerson {  // this class specifies the
+public:          // interface to be implemented
   virtual ~IPerson();
 
-  virtual std::string name() const = 0;
+  virtual std::string name() const      = 0;
   virtual std::string birthDate() const = 0;
 };
 
-class DatabaseID { ... };                               // used below; details are
-                                                        // unimportant
+class DatabaseID {
+  ...
+};  // used below; details are
+    // unimportant
 
-class PersonInfo {                                      // this class has functions
-public:                                                 // useful in implementing
-  explicit PersonInfo(DatabaseID pid);                  // the IPerson interface
+class PersonInfo {                      // this class has functions
+public:                                 // useful in implementing
+  explicit PersonInfo(DatabaseID pid);  // the IPerson interface
   virtual ~PersonInfo();
 
-  virtual const char * theName() const;
-  virtual const char * theBirthDate() const;
+  virtual const char* theName() const;
+  virtual const char* theBirthDate() const;
   ...
 
 private:
-  virtual const char * valueDelimOpen() const;
-  virtual const char * valueDelimClose() const;
+  virtual const char* valueDelimOpen() const;
+  virtual const char* valueDelimClose() const;
   ...
 };
-class CPerson: public IPerson, private PersonInfo {     // note use of MI
+class CPerson : public IPerson, private PersonInfo {  // note use of MI
 public:
-  explicit CPerson(DatabaseID pid): PersonInfo(pid) {}
+  explicit CPerson(DatabaseID pid) : PersonInfo(pid) {}
 
-  virtual std::string name() const                      // implementations
-  { return PersonInfo::theName(); }                     // of the required
-                                                        // IPerson member
-  virtual std::string birthDate() const                 // functions
-  { return PersonInfo::theBirthDate(); }
+  virtual std::string name() const  // implementations
+  {
+    return PersonInfo::theName();
+  }                                      // of the required
+                                         // IPerson member
+  virtual std::string birthDate() const  // functions
+  {
+    return PersonInfo::theBirthDate();
+  }
 
-private:                                                // redefinitions of
-  const char * valueDelimOpen() const { return ""; }    // inherited virtual
-  const char * valueDelimClose() const { return ""; }   // delimiter
-};                                                      // functions
+private:                                              // redefinitions of
+  const char* valueDelimOpen() const { return ""; }   // inherited virtual
+  const char* valueDelimClose() const { return ""; }  // delimiter
+};  // functions
 ```
 
 In UML, the design looks like this:

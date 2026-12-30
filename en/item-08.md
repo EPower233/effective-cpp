@@ -6,14 +6,13 @@ C++ doesn’t prohibit destructors from emitting exceptions, but it certainly di
 class Widget {
 public:
   ...
-  ~Widget() { ... }                // assume this might emit an exception
+  ~Widget() { ... }  // assume this might emit an exception
 };
 
-void doSomething()
-{
+void doSomething() {
   std::vector<Widget> v;
   ...
-}                                  // v is automatically destroyed here
+}  // v is automatically destroyed here
 ```
 
 When the `vector` `v` is destroyed, it is responsible for destroying all the `Widget`s it contains. Suppose `v` has ten `Widget`s in it, and during destruction of the first one, an exception is thrown. The other nine `Widget`s still have to be destroyed (otherwise any resources they hold would be leaked), so `v` should invoke their destructors. But suppose that during those calls, a second `Widget` destructor throws an exception. Now there are two simultaneously active exceptions, and that’s one too many for C++. Depending on the precise conditions under which such pairs of simultaneously active exceptions arise, program execution either terminates or yields undefined behavior. In this example, it yields undefined behavior. It would yield equally undefined behavior using any other standard library container (e.g., `list`, `set`), any container in TR1 (see [Item 54](./item-54.md)), or even an array. Not that containers or arrays are required to get into trouble. Premature program termination or undefined behavior can result from destructors emitting exceptions even without using containers and arrays. C++ does <em>not</em> like destructors that emit exceptions!
@@ -25,23 +24,23 @@ class DBConnection {
 public:
   ...
 
-  static DBConnection create();       // function to return
-                                      // DBConnection objects; params
-                                      // omitted for simplicity
+  static DBConnection create();  // function to return
+                                 // DBConnection objects; params
+                                 // omitted for simplicity
 
-  void close();                       // close connection; throw an
-};                                    // exception if closing fails
+  void close();  // close connection; throw an
+};  // exception if closing fails
 ```
 
 To ensure that clients don’t forget to call `close` on `DBConnection` objects, a reasonable idea would be to create a resource-managing class for `DBConnection` that calls `close` in its destructor. Such resource-managing classes are explored in detail in Chapter 3, but here, it’s enough to consider what the destructor for such a class would look like:
 
 ```cpp
-class DBConn {                     // class to manage DBConnection
-public:                            // objects
+class DBConn {  // class to manage DBConnection
+public:         // objects
   ...
 
-  ~DBConn()                        // make sure database connections
-  {                                // are always closed
+  ~DBConn()  // make sure database connections
+  {          // are always closed
     db.close();
   }
 
@@ -53,19 +52,19 @@ private:
 That allows clients to program like this:
 
 ```cpp
-{                                      // open a block
+{  // open a block
 
   DBConn dbc(DBConnection::create());  // create DBConnection object
                                        // and turn it over to a DBConn
                                        // object to manage
 
-  ...                                  // use the DBConnection object
-                                       // via the DBConn interface
+  ...  // use the DBConnection object
+       // via the DBConn interface
 
-}                                      // at end of block, the DBConn
-                                       // object is destroyed, thus
-                                       // automatically calling close on
-                                       // the DBConnection object
+}  // at end of block, the DBConn
+// object is destroyed, thus
+// automatically calling close on
+// the DBConnection object
 ```
 
 This is fine as long as the call to `close` succeeds, but if the call yields an exception, `DBConn`’s destructor will propagate that exception, i.e., allow it to leave the destructor. That’s a problem, because destructors that throw mean trouble.

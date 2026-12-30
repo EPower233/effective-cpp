@@ -11,10 +11,9 @@ public:
   ~Widget() { ... }  // 假设这个可能吐出一个异常
 };
 
-void doSomething()
-{
+void doSomething() {
   std::vector<Widget> v;
-  ...                // v在这里被自动销毁
+  ...  // v在这里被自动销毁
 }
 ```
 
@@ -31,7 +30,7 @@ public:
                                  // DBConnection对象；
                                  // 为求简化暂略参数。
 
-  void close();                  // 关闭联机；失败则抛出异常。
+  void close();  // 关闭联机；失败则抛出异常。
 };
 ```
 
@@ -42,7 +41,7 @@ class DBConn {  // 这个class用来管理DBConnection对象
 public:
   ...
 
-  ~DBConn()     // 确保数据库连接总是会被关闭
+  ~DBConn()  // 确保数据库连接总是会被关闭
   {
     db.close();
   }
@@ -57,7 +56,6 @@ private:
 ```cpp
 // 开启一个区块（block）。
 {
-
   DBConn dbc(DBConnection::create());  // 建立DBConnection对象并
                                        // 交给DBConn对象以便管理。
                                        // 通过DBConn的接口
@@ -67,7 +65,6 @@ private:
                                        // 为DBConnection对象调用close
 
   ...
-
 }
 ```
 

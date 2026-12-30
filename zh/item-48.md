@@ -29,18 +29,20 @@ void advance(IterT& iter, DistT d)
 我们可以使用 `typeid` 让其中的伪码成真，取得 C++ 对此问题的一个“正常”解决方案一—所有工作都在运行期进行：
 
 ```cpp
-template<typename IterT, typename DistT>
-void advance(IterT& iter, DistT d)
-{
-  if (typeid(typename std::iterator_traits<IterT>::iterator_category) ==
-     typeid(std::random_access_iterator_tag)) {
-
-    iter += d;                           // 针对randomaccess选代器，使用选代器算术运算。
+template <typename IterT, typename DistT>
+void advance(IterT& iter, DistT d) {
+  if (typeid(typename std::iterator_traits<IterT>::iterator_category)
+      == typeid(std::random_access_iterator_tag)) {
+    iter += d;  // 针对randomaccess选代器，使用选代器算术运算。
   }
 
   else {
-    if (d >= 0) { while (d--) ++iter; }  // 针对其他迭代器分类
-    else { while (d++) --iter; }         // 反复调用++或--
+    if (d >= 0) {
+      while (d--) ++iter;
+    }  // 针对其他迭代器分类
+    else {
+      while (d++) --iter;
+    }  // 反复调用++或--
   }
 }
 ```
@@ -61,16 +63,16 @@ advance(iter, 10);  // 移动iter向前走10个元素；
 下面这一版 `advance` 便是针对上述调用而产生的。将 `template` 参数 `IterT` 和 `DistT` 分别替换为 `iter` 和 10 的类型之后，我们得到这些：
 
 ```cpp
-void advance(std::list<int>::iterator& iter, int d)
-{
-  if (typeid(std::iterator_traits<std::list<int>::iterator>::iterator_category) ==
-    typeid(std::random_access_iterator_tag)) {
-
+void advance(std::list<int>::iterator& iter, int d) {
+  if (typeid(std::iterator_traits<std::list<int>::iterator>::iterator_category)
+      == typeid(std::random_access_iterator_tag)) {
     iter += d;  // 错误！
-  }
-  else {
-    if (d >= 0) { while (d--) ++iter; }
-    else { while (d++) --iter; }
+  } else {
+    if (d >= 0) {
+      while (d--) ++iter;
+    } else {
+      while (d++) --iter;
+    }
   }
 }
 ```
@@ -84,17 +86,15 @@ TMP 已被证明是个“图灵完全”（Turing-complete）机器，意思是�
 TMP 的起手程序是在编译期计算阶乘（factorial）。这不是个令人特别兴奋的程序，但"hello world"程序也不是，而两者对于语言的导入都很有帮助。TMP 的阶乘运算示范如何通过“递归模板具现化”（recursive `template` instantiation）实现循环，以及如何在 TMP 中创建和使用变量：
 
 ```cpp
-template<unsigned n>   // 一般情况：Factorial<n>的值是
+template <unsigned n>  // 一般情况：Factorial<n>的值是
 struct Factorial {     // n乘以Factorial<n-1>的值。
 
-  enum { value = n * Factorial<n-1>::value };
-
+  enum { value = n * Factorial<n - 1>::value };
 };
 
-template<>             // 特殊情况：
+template <>            // 特殊情况：
 struct Factorial<0> {  // Factorial<0>的值是1
   enum { value = 1 };
-
 };
 ```
 
@@ -107,8 +107,7 @@ struct Factorial<0> {  // Factorial<0>的值是1
 你可以这样使用 `Factorial`：
 
 ```cpp
-int main()
-{
+int main() {
   std::cout << Factorial<5>::value;   // 印出120
   std::cout << Factorial<10>::value;  // 印出3628800
 }
@@ -123,12 +122,12 @@ int main()
 - 优化矩阵运算。[条款 21](./item-21.md) 曾经提过某些函数包括 `operator`&#42;必须返回新对象，而[条款 44](./item-44.md) 又导入了一个 `SquareMatrix` `class`。考虑以下代码：
 
 ```cpp
-  typedef SquareMatrix<double, 10000> BigMatrix;
+typedef SquareMatrix<double, 10000> BigMatrix;
 
-  BigMatrix m1, m2, m3, m4, m5;               // 创建矩阵并
-  ...                                         // 赋予它们数值。
+BigMatrix m1, m2, m3, m4, m5;  // 创建矩阵并
+...                            // 赋予它们数值。
 
-  BigMatrix result = m1 * m2 * m3 * m4 * m5;  // 计算它们的乘积。
+BigMatrix result = m1 * m2 * m3 * m4 * m5;  // 计算它们的乘积。
 ```
 
 以“正常的”函数调用动作来计算 `result`，会创建 4 个暂时性矩阵，每一个用来存储对 `operator`&#42;的调用结果。犹有进者，各自独立的乘法产生了 4 个作用于矩阵元素身上的循环。如果使用高级、与 TMP 相关的 `template` 技术，即所谓 expression templates，就有可能消除那些临时对象并合并循环，这一切都无需改变客户端的用法（像上面那样）。于是 TMP 软件使用较少的内存，执行速度又有戏剧性的提升。

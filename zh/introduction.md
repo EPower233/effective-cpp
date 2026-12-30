@@ -31,14 +31,14 @@ Introduction
 所谓声明式（declaration）是告诉编译器某个东西的名称和类型（type），但略去细节。下面都是声明式：
 
 ```cpp
-extern int x;                       // 对象（object）声明式
+extern int x;  // 对象（object）声明式
 
 std::size_t numDigits(int number);  // 函数（function）声明式
 
-class Widget;                       // 类（class）声明式
+class Widget;  // 类（class）声明式
 
-template<typename T>                // 模板（template）声明式
-class GraphNode;                    // "typename”的使用见条款42
+template <typename T>  // 模板（template）声明式
+class GraphNode;       // "typename”的使用见条款42
 ```
 
 注意，我谈到整数 x 时称其为一个对象（object），即使它是个内置类型。某些人把“对象”一词保留给用户自定义类型（user-defined type）的变量，但我并不如此。也请注意，函数 numDigit 的返回类型是 `std::size_t`，这表示类型 `size_t` 位于命名空间 `std` 内。这个命名空间是几乎所有 C++ 标准程序库元素的栖身处。然而 C（正确说法是 C89）标准程序库也适用于 C++，而继承自 C 的符号（例如 `size_t`）有可能存在于 global 作用域或 `std` 内，甚或两者兼具，取决于哪个头文件被含入（#included）。本书之中我假设含入的都是 C++ 头文件，这也就是为什么我写 `std::size_t` 而不只是写 `size_t`。当我在文本中指称标准程序库内的组件时，往往略去前导的 `std`::，你得自己认清像 `size_t`，`vector`，`cout` 这类东西都在 `std` 内。但范例码中我总是会含入 `std`，因为真实程序编译时不能没有它。
@@ -50,7 +50,7 @@ class GraphNode;                    // "typename”的使用见条款42
 定义式（definition）的任务是提供编译器一些声明式所遗漏的细节。对对象而言，定义式是编译器为此对象拨发内存的地点。对 `function` 或 `function` `template` 而言，定义式提供了代码本体。对 `class` 或 `class` `template` 而言，定义式列出它们的成员：
 
 ```cpp
-int x;                             // 对象的定义式
+int x;  // 对象的定义式
 
 std::size_t numDigits(int number)  // 函数的定义式
 {                                  // 此函数返回其参数的数字个数，
@@ -60,14 +60,14 @@ std::size_t numDigits(int number)  // 函数的定义式
   return digitsSoFar;
 }
 
-class Widget {                     // class的定义式
+class Widget {  // class的定义式
 public:
   Widget();
   ~Widget();
   ...
 };
 
-template<typename T>               // template的定义式
+template <typename T>  // template的定义式
 class GraphNode {
 public:
   GraphNode();
@@ -81,7 +81,7 @@ public:
 ```cpp
 class A {
 public:
-  A();                                   // default构造函数
+  A();  // default构造函数
 };
 
 class B {
@@ -101,20 +101,20 @@ public:
 ```cpp
 void doSomething(B bObject);  // 函数，接受一个类型为B的对象
 
-B bObj1;                      // 一个类型为B的对象
+B bObj1;  // 一个类型为B的对象
 
-doSomething(bObj1);           // 没问题，传递一个B给doSomething函数
+doSomething(bObj1);  // 没问题，传递一个B给doSomething函数
 
-B bObj2(28);                  // 没问题，根据int28建立一个B
-                              // （函数的bool参数缺省为true）
+B bObj2(28);  // 没问题，根据int28建立一个B
+              // （函数的bool参数缺省为true）
 
-doSomething(28);              // 错误！DoSomething应该接受一个B，
-                              // 不是一个int，而int至B之间
-                              // 并没有隐式转换。
+doSomething(28);  // 错误！DoSomething应该接受一个B，
+                  // 不是一个int，而int至B之间
+                  // 并没有隐式转换。
 
-doSomething(B(28));           // 没问题，使用B构造函数将int显式转换
-                              // （也就是转型，cast）为一个B以促成此一调用.
-                              // （条款27对转型谈得更多）
+doSomething(B(28));  // 没问题，使用B构造函数将int显式转换
+                     // （也就是转型，cast）为一个B以促成此一调用.
+                     // （条款27对转型谈得更多）
 ```
 
 被声明为 `explicit` 的构造函数通常比其 non-explici 兄弟更受欢迎，因为它们禁止编译器执行非预期（往往也不被期望）的类型转换。除非我有一个好理由允许构造函数被用于隐式类型转换，否则我会把它声明为 `explicit`。我鼓励你遵循相同的政策。
@@ -132,11 +132,11 @@ public:
   ...
 };
 
-Widget w1;                               // 调用default构造函数
+Widget w1;  // 调用default构造函数
 
-Widget w2(w1);                           // 调用copy构造函数
+Widget w2(w1);  // 调用copy构造函数
 
-w1 = w2;                                 // 调用copyassignment操作符
+w1 = w2;  // 调用copyassignment操作符
 ```
 
 当你看到赋值符号时请小心，因为"=”语法也可用来调用 copy 构造函数：
@@ -166,14 +166,14 @@ STL 是所谓标准模板库（Standard Template Library），是 C++ 标准程�
 C++ 程序员如果原先来自诸如 Java 或 C#语言阵营，可能会对所谓“不明确行为”（undefined behavior）感到惊讶。由于各种因素，某些 C++ 构件的行为没有定义：你无法稳定预估运行期会发生什么事。下面两个代码片段就带有“不明确的行为”：
 
 ```cpp
-int *p = 0;       // p是个null指针
+int* p = 0;  // p是个null指针
 
-std::cout << *p;  // 对一个null指针取值（dereferencing）
-                  // 会导致不明确行为。
+std::cout << *p;        // 对一个null指针取值（dereferencing）
+                        // 会导致不明确行为。
 char name[] = "Darla";  // name是个数组，大小为6（别忘记最尾端的null）
 
-char c = name[10];      // 指涉一个无效的数组索引
-                        // 导致不明确行为。
+char c = name[10];  // 指涉一个无效的数组索引
+                    // 导致不明确行为。
 ```
 
 我要特别强调，不明确（未定义）行为的结果是不可预期的，很可能让人不愉快。经验丰富的 C++ 程序员常说，带有不明确行为的程序会抹煞你的辛勤努力。那是真的：一个带有不明确行为的程序会抹煞你的辛勤努力。但不一定如此，更可能的是这样的程序会出现错误行为，有时执行正常，有时造成崩坏，有时更产出不正确的结果。有战斗力的 C++ 程序员都知道尽可能避开不明确行为。我会在书中指出你需要密切注意的若干地方。
@@ -193,7 +193,7 @@ char c = name[10];      // 指涉一个无效的数组索引
 我尝试挑选有意义的名称用于 object s,classes,functions,templates 等等身上，但某些隐藏于名称背后的意义可能不是那么显而易见，例如我最喜爱的两个参数名称 `lhs` 和 `rhs`。它们分别代表"left-hand side"（左手端）和“right-hand side"（右手端）。我常常以它们作为二元操作符（binary operators）函数如 `operator`==和 `operator`&#42;的参数名称。举个例子，如果 a 和 b 表示两个有理数对象，而如果 `Rational` 对象可被一个 non-member `operator`&#42;函数执行乘法（如[条款 24](./item-24.md) 所言），那么下面表达式：
 
 ```cpp
-a * b
+a* b
 ```
 
 等价于以下的函数调用：
@@ -215,12 +215,12 @@ const Rational operator*(const Rational& lhs, const Rational& rhs);
 我常将“指向一个 T 型对象”的指针命名为 pt，意思是"pointer to T"。下面是一些例子：
 
 ```cpp
-Widget* pw;             // pw = "ptr to Widget".
+Widget* pw;  // pw = "ptr to Widget".
 
 class Airplane;
-Airplane* pa;           // pa = "ptr to Airplane".
+Airplane* pa;  // pa = "ptr to Airplane".
 class GameCharacter;
-GameCharacter* pgc;     // pgc = "ptr to GameCharacter"
+GameCharacter* pgc;  // pgc = "ptr to GameCharacter"
 ```
 
 对于 references 我使用类似习惯：`rw` 可能是个 referencetoWidget，`ra` 则是个 reference to `Airplane`。

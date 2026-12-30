@@ -15,13 +15,13 @@ public:
 At first glance, this interface may seem reasonable (at least in the USA), but there are at least two errors that clients might easily make. First, they might pass parameters in the wrong order:
 
 ```cpp
-Date d(30, 3, 1995);              // Oops! Should be "3, 30" , not "30, 3"
+Date d(30, 3, 1995);  // Oops! Should be "3, 30" , not "30, 3"
 ```
 
 Second, they might pass an invalid month or day number:
 
 ```cpp
-Date d(3, 40, 1995);              // Oops! Should be "3, 30" , not "3, 40"
+Date d(3, 40, 1995);  // Oops! Should be "3, 30" , not "3, 40"
 ```
 
 (This last example may look silly, but remember that on a keyboard, 4 is next to 3. Such “off by one” typing errors are not uncommon.)
@@ -29,12 +29,18 @@ Date d(3, 40, 1995);              // Oops! Should be "3, 30" , not "3, 40"
 Many client errors can be prevented by the introduction of new types. Indeed, the type system is your primary ally in preventing undesirable code from compiling. In this case, we can introduce simple wrapper types to distinguish days, months, and years, then use these types in the `Date` constructor:
 
 ```cpp
-struct Day {            struct Month {             struct Year {
-  explicit Day(int d)      explicit Month(int m)       explicit Year(int y)
-  : val(d) {}              : val(m) {}                 : val(y){}
+struct Day {
+  struct Month {
+    struct Year {
+      explicit Day(int d) explicit Month(int m) explicit Year(int y)
+          : val(d){} : val(m){} : val(y) {}
 
-  int val;                int val;                    int val;
-};                     };                        };
+      int val;
+      int val;
+      int val;
+    };
+  };
+};
 
 class Date {
 public:
@@ -42,11 +48,11 @@ public:
   ...
 };
 
-Date d(30, 3, 1995);                        // error! wrong types
+Date d(30, 3, 1995);  // error! wrong types
 
-Date d(Day(30), Month(3), Year(1995));      // error! wrong types
+Date d(Day(30), Month(3), Year(1995));  // error! wrong types
 
-Date d(Month(3), Day(30), Year(1995));      // okay, types are correct
+Date d(Month(3), Day(30), Year(1995));  // okay, types are correct
 ```
 
 Making `Day`, `Month`, and `Year` full-fledged classes with encapsulated data would be better than the simple use of structs above (see [Item 22](./item-22.md)), but even structs suffice to demonstrate that the judicious introduction of new types can work wonders for the prevention of interface usage errors.
@@ -61,13 +67,13 @@ public:
   ...                                       // why these are functions, not
   static Month Dec() { return Month(12); }  // objects
 
-  ...                                       // other member functions
+  ...  // other member functions
 
 private:
-  explicit Month(int m);                    // prevent creation of new
-                                            // Month values
+  explicit Month(int m);  // prevent creation of new
+                          // Month values
 
-  ...                                       // month-specific data
+  ...  // month-specific data
 };
 
 Date d(Month::Mar(), Day(30), Year(1995));
@@ -78,7 +84,7 @@ If the idea of using functions instead of objects to represent specific months s
 Another way to prevent likely client errors is to restrict what can be done with a type. A common way to impose restrictions is to add `const`. For example, [Item 3](./item-03.md) explains how `const`-qualifying the return type from `operator*` can prevent clients from making this error for user-defined types:
 
 ```cpp
-if (a * b = c) ...                       // oops, meant to do a comparison!
+if (a* b = c) ...  // oops, meant to do a comparison!
 ```
 
 In fact, this is just a manifestation of another general guideline for making types easy to use correctly and hard to use incorrectly: unless there’s a good reason not to, have your types behave consistently with the built-in types. Clients already know how types like `int` behave, so you should strive to have your types behave the same way whenever reasonable. For example, assignment to `a*b` isn’t legal if `a` and `b` are `int`s, so unless there’s a good reason to diverge from this behavior, it should be illegal for your types, too. When in doubt, do as the `int`s do.
@@ -109,30 +115,29 @@ Suppose clients who get an `Investment*` pointer from `createInvestment` are exp
 `tr1::shared_ptr` offers a constructor taking two arguments: the pointer to be managed and the deleter to be called when the reference count goes to zero. This suggests that the way to create a null `tr1::shared_ptr` with `getRidOfInvestment` as its deleter is this:
 
 ```cpp
-std::tr1::shared_ptr<Investment>     // attempt to create a null
-  pInv(0, getRidOfInvestment);       // shared_ptr with a custom deleter;
-                                     // this won't compile
+std::tr1::shared_ptr<Investment>  // attempt to create a null
+    pInv(0, getRidOfInvestment);  // shared_ptr with a custom deleter;
+                                  // this won't compile
 ```
 
 Alas, this isn’t valid C++. The `tr1::shared_ptr` constructor insists on its first parameter being a <em>pointer</em>, and 0 isn’t a pointer, it’s an `int`. Yes, it’s <em>convertible</em> to a pointer, but that’s not good enough in this case; `tr1::shared_ptr` insists on an actual pointer. A cast solves the problem:
 
 ```cpp
-std::tr1::shared_ptr<Investment>     // create a null shared_ptr with
-  pInv(static_cast<Investment*>(0),  // getRidOfInvestment as its
-       getRidOfInvestment);          // deleter; see Item 27 for info on
-                                     // static_cast
+std::tr1::shared_ptr<Investment>       // create a null shared_ptr with
+    pInv(static_cast<Investment*>(0),  // getRidOfInvestment as its
+         getRidOfInvestment);          // deleter; see Item 27 for info on
+                                       // static_cast
 ```
 
 This means that the code for implementing `createInvestment` to return a `tr1::shared_ptr` with `getRidOfInvestment` as its deleter would look something like this:
 
 ```cpp
-std::tr1::shared_ptr<Investment> createInvestment()
-{
+std::tr1::shared_ptr<Investment> createInvestment() {
   std::tr1::shared_ptr<Investment> retVal(static_cast<Investment*>(0),
-                                         getRidOfInvestment);
+                                          getRidOfInvestment);
 
-  retVal = ... ;                         // make retVal point to the
-                                         // correct object
+  retVal = ...;  // make retVal point to the
+                 // correct object
 
   return retVal;
 }
@@ -143,8 +148,7 @@ Of course, if the raw pointer to be managed by `retVal` could be determined prio
 An especially nice feature of `tr1::shared_ptr` is that it automatically uses its per-pointer deleter to eliminate another potential client error, the “cross-DLL problem.” This problem crops up when an object is created using `new` in one dynamically linked library (DLL) but is `delete`d in a different DLL. On many platforms, such cross-DLL `new`/`delete` pairs lead to runtime errors. `tr1::shared_ptr` avoids the problem, because its default deleter uses `delete` from the same DLL where the `tr1::shared_ptr` is created. This means, for example, that if `Stock` is a class derived from `Investment` and `createInvestment` is implemented like this,
 
 ```cpp
-std::tr1::shared_ptr<Investment> createInvestment()
-{
+std::tr1::shared_ptr<Investment> createInvestment() {
   return std::tr1::shared_ptr<Investment>(new Stock);
 }
 ```

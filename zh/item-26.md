@@ -8,15 +8,15 @@ Postpone variable definitions as long as possible.
 
 ```cpp
 // 这个函数过早定义变量“encrypted"
-std::string encryptPassword(const std::string& password)
-{
+std::string encryptPassword(const std::string& password) {
   using namespace std;
 
   string encrypted;
 
   if (password.length() < MinimumPasswordLength) {
-     throw logic_error("Password is too short");  // 必要动作，俾能将一个加密后的密码
-                                                  // 置入变量encrypted内
+    throw logic_error(
+        "Password is too short");  // 必要动作，俾能将一个加密后的密码
+                                   // 置入变量encrypted内
   }
 
   ...
@@ -29,8 +29,7 @@ std::string encryptPassword(const std::string& password)
 
 ```cpp
 // 这个函数延后"encrypted”的定义，直到真正需要它
-std::string encryptPassword(const std::string& password)
-{
+std::string encryptPassword(const std::string& password) {
   using namespace std;
 
   if (password.length() < MinimumPasswordLength) {
@@ -57,11 +56,10 @@ void encrypt(std::string& s);  // 在其中的适当地点对s加密
 ```cpp
 // 这个函数延后 "encrypted" 的定义，直到需要它为止。
 // 但此函数仍然有着不该有的效率低落。
-std::string encryptPassword(const std::string& password)
-{
-  ...                         // 检查 length，如前。
-  std::string encrypted;      // default-construct encrypted
-  encrypted = password;       // 赋值给 encrypted
+std::string encryptPassword(const std::string& password) {
+  ...                     // 检查 length，如前。
+  std::string encrypted;  // default-construct encrypted
+  encrypted = password;   // 赋值给 encrypted
   encrypt(encrypted);
   return encrypted;
 }
@@ -71,11 +69,10 @@ std::string encryptPassword(const std::string& password)
 
 ```cpp
 // 终于，这是定义并初始化 encrypted 的最佳做法
-std::string encryptPassword(const std::string& password)
-{
-  ...                                // 检查长度。
-  std::string encrypted(password);   // 通过 copy 构造函数
-                                     // 定义并初始化。
+std::string encryptPassword(const std::string& password) {
+  ...                               // 检查长度。
+  std::string encrypted(password);  // 通过 copy 构造函数
+                                    // 定义并初始化。
   encrypt(encrypted);
   return encrypted;
 }

@@ -9,17 +9,16 @@ Minimize compilation dependencies between files.
 ```cpp
 class Person {
 public:
-  Person(const std::string& name, const Date& birthday,
-         const Address& addr);
+  Person(const std::string& name, const Date& birthday, const Address& addr);
   std::string name() const;
   std::string birthDate() const;
   std::string address() const;
   ...
 
 private:
-  std::string theName;  // 实现细目
-  Date theBirthDate;    // 实现细目
-  Address theAddress;   // 实现细目
+  std::string theName;       // 实现细目
+  Date        theBirthDate;  // 实现细目
+  Address     theAddress;    // 实现细目
 };
 ```
 
@@ -37,16 +36,15 @@ private:
 
 ```cpp
 namespace std {
-  class string;  // 前置声明（不正确，详下）
+class string;  // 前置声明（不正确，详下）
 }
 
-class Date;      // 前置声明
-class Address;   // 前置声明
+class Date;     // 前置声明
+class Address;  // 前置声明
 
 class Person {
 public:
-  Person(const std::string& name, const Date& birthday,
-         const Address& addr);
+  Person(const std::string& name, const Date& birthday, const Address& addr);
   std::string name() const;
   std::string birthDate() const;
   std::string address() const;
@@ -61,11 +59,10 @@ public:
 关于“前置声明每一件东西”的第二个（同时也是比较重要的）困难是，编译器必须在编译期间知道对象的大小。考虑这个：
 
 ```cpp
-int main()
-{
-  int x;               // 定义一个int
+int main() {
+  int x;  // 定义一个int
 
-  Person p( params );  // 定义一个Person
+  Person p(params);  // 定义一个Person
   ...
 }
 ```
@@ -75,11 +72,10 @@ int main()
 此问题在 Smalltalk，Java 等语言上并不存在，因为当我们以那种语言定义对象时，编译器只分配足够空间给一个指针（用以指向该对象）使用。也就是说它们将上述代码视同这样子：
 
 ```cpp
-int main()
-{
-  int x;      // 定义个int
+int main() {
+  int x;  // 定义个int
 
-  Person *p;  // 定义一个指针指向Person对象
+  Person* p;  // 定义一个指针指向Person对象
   ...
 }
 ```
@@ -91,15 +87,14 @@ int main()
 
 #include <memory>                          // 此乃为了tr1：:shared_ptr而含入；详后。
 
-class PersonImpl;                          // Person实现类的前置声明。
+class PersonImpl;  // Person实现类的前置声明。
 
-class Date;                                // Person接口用到的classes的前置声明。
+class Date;  // Person接口用到的classes的前置声明。
 class Address;
 
 class Person {
 public:
-  Person(const std::string& name, const Date& birthday,
-         const Address& addr);
+  Person(const std::string& name, const Date& birthday, const Address& addr);
   std::string name() const;
   std::string birthDate() const;
   std::string address() const;
@@ -122,9 +117,9 @@ private:
 - 如果能够，尽量以 `class` 声明式替换 `class` 定义式。注意，当你声明一个函数而它用到某个 `class` 时，你并不需要该 `class` 的定义；纵使函数以 by `value` 方式传递该类型的参数（或返回值）亦然：
 
 ```cpp
-class Date;                        // class 声明式。
-Date today();                      // 没问题 — 这里并不需要
-void clearAppointments(Date d);    // Date 的定义式。
+class Date;                      // class 声明式。
+Date today();                    // 没问题 — 这里并不需要
+void clearAppointments(Date d);  // Date 的定义式。
 ```
 
 当然，pass-by-value 一般而言是个糟糕的主意（见[条款 20](./item-20.md)），但如果你发现因为某种因素被迫使用它，并不能够就此为“非必要之编译依存关系”导入正当性。
@@ -136,8 +131,8 @@ void clearAppointments(Date d);    // Date 的定义式。
 ```cpp
   #include "datefwd.h"  // 这个头文件内声明（但未定义）classDate。
 
-  Date today();         // 同前。
-  void clearAppointments(Date d);
+Date today();  // 同前。
+void clearAppointments(Date d);
 ```
 
 只含声明式的那个头文件名为"datefwd.h"，命名方式取法 C++ 标准程序库头文件（见[条款 54](./item-54.md)）的&lt;iosfwd&gt;。&lt;iosfwd&gt; 内含 iostream 各组件的声明式，其对应定义则分布在若干不同的头文件内，包括&lt;sstream&gt;，&lt;streambuf&gt;，&lt;fstream&gt; 和&lt;iostream&gt;。
@@ -150,19 +145,18 @@ C++ 也提供关键字 `export`，允许将 `template` 声明式和 `template` �
 
 ```cpp
 #include "Person.h"  // 我们正在实现Personclass，
-                     // 所以必须#include其class定义式。
+                         // 所以必须#include其class定义式。
 #include "PersonImpl.h"  // 我们也必须#includePersonImpl的
                          // class定义式，否则无法调用其成员函数；
                          // 注意，PersonImpl有着和Person
                          // 完全相同的成员函数，两者接口完全相同。
 
-Person::Person(const std::string& name, const Date& birthday,
-              const Address& addr)
-: pImpl(new PersonImpl(name, birthday, addr))
-{}
+Person::Person(const std::string& name,
+               const Date&        birthday,
+               const Address&     addr)
+    : pImpl(new PersonImpl(name, birthday, addr)) {}
 
-std::string Person::name() const
-{
+std::string Person::name() const {
   return pImpl->name();
 }
 ```
@@ -180,9 +174,9 @@ class Person {
 public:
   virtual ~Person();
 
-  virtual std::string name() const = 0;
+  virtual std::string name() const      = 0;
   virtual std::string birthDate() const = 0;
-  virtual std::string address() const = 0;
+  virtual std::string address() const   = 0;
   ...
 };
 ```
@@ -197,9 +191,9 @@ public:
   ...
 
   static std::tr1::shared_ptr<Person>  // 返回一个tr1::shared_ptr，指向
-    create(const std::string& name,    // 一个新的Person，并以给定之参数
-           const Date& birthday,       // 初始化。条款18告诉你
-           const Address& addr);       // 为什么返回的是trl：：sharedptr
+  create(const std::string& name,      // 一个新的Person，并以给定之参数
+         const Date&        birthday,  // 初始化。条款18告诉你
+         const Address&     addr);     // 为什么返回的是trl：：sharedptr
   ...
 };
 ```
@@ -208,32 +202,27 @@ public:
 
 ```cpp
 std::string name;
-Date dateOfBirth;
-Address address;
+Date        dateOfBirth;
+Address     address;
 ...
 // 创建一个对象，支持 Person 接口
-std::tr1::shared_ptr<Person> pp(Person::create(name, dateOfBirth,
-                                               address));
+std::tr1::shared_ptr<Person> pp(Person::create(name, dateOfBirth, address));
 ...
-std::cout << pp->name()              // 通过 Person 的接口使用这个对象
-          << " was born on "
-          << pp->birthDate()
-          << " and now lives at "
+std::cout << pp->name()  // 通过 Person 的接口使用这个对象
+          << " was born on " << pp->birthDate() << " and now lives at "
           << pp->address();
-...                                  // 当 pp 离开作用域，
-                                     // 对象会被自动删除，
-                                     // 见条款 13。
+...  // 当 pp 离开作用域，
+     // 对象会被自动删除，
+     // 见条款 13。
 ```
 
 当然，支持 Interface `class` 接口的那个具象类（concrete classes）必须被定义出来，而且真正的构造函数必须被调用。一切都在 `virtual` 构造函数实现码所在的文件内秘密发生。假设 Interface `class` `Person` 有个具象的 derived `class` `RealPerson`，后者提供继承而来的 `virtual` 函数的实现：
 
 ```cpp
-class RealPerson: public Person {
+class RealPerson : public Person {
 public:
-  RealPerson(const std::string& name, const Date& birthday,
-             const Address& addr)
-  : theName(name), theBirthDate(birthday), theAddress(addr)
-  {}
+  RealPerson(const std::string& name, const Date& birthday, const Address& addr)
+      : theName(name), theBirthDate(birthday), theAddress(addr) {}
 
   virtual ~RealPerson() {}
 
@@ -243,8 +232,8 @@ public:
 
 private:
   std::string theName;
-  Date theBirthDate;
-  Address theAddress;
+  Date        theBirthDate;
+  Address     theAddress;
 };
 ```
 
@@ -252,11 +241,9 @@ private:
 
 ```cpp
 std::tr1::shared_ptr<Person> Person::create(const std::string& name,
-                                          const Date& birthday,
-                                          const Address& addr)
-{
-  return std::tr1::shared_ptr<Person>(new RealPerson(name, birthday,
-                                                     addr));
+                                            const Date&        birthday,
+                                            const Address&     addr) {
+  return std::tr1::shared_ptr<Person>(new RealPerson(name, birthday, addr));
 }
 ```
 

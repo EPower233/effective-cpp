@@ -14,8 +14,8 @@ Bear in mind that `inline` is a <em>request</em> to compilers, not a command. Th
 class Person {
 public:
   ...
-  int age() const { return theAge; }     // an implicit inline request: age is
-  ...                                    // defined in a class definition
+  int age() const { return theAge; }  // an implicit inline request: age is
+  ...                                 // defined in a class definition
 
 private:
   int theAge;
@@ -27,9 +27,11 @@ Such functions are usually member functions, but [Item 46](./item-46.md) explain
 The explicit way to declare an inline function is to precede its definition with the `inline` keyword. For example, this is how the standard `max` template (from `<algorithm>`) is often implemented:
 
 ```cpp
-template<typename T>                                // an explicit inline
-inline const T& std::max(const T& a, const T& b)    // request: std::max is
-{ return a < b ? b : a; }                           // preceded by "inline"
+template <typename T>                             // an explicit inline
+inline const T& std::max(const T& a, const T& b)  // request: std::max is
+{
+  return a < b ? b : a;
+}  // preceded by "inline"
 ```
 
 The fact that `max` is a template brings up the observation that both inline functions and templates are typically defined in header files. This leads some programmers to conclude that function templates must be inline. This conclusion is both invalid and potentially harmful, so it’s worth looking into it a bit.
@@ -45,15 +47,17 @@ It all adds up to this: whether a given inline function is actually inlined depe
 Sometimes compilers generate a function body for an inline function even when they are perfectly willing to inline the function. For example, if your program takes the address of an inline function, compilers must typically generate an outlined function body for it. How can they come up with a pointer to a function that doesn’t exist? Coupled with the fact that compilers typically don’t perform inlining across calls through function pointers, this means that calls to an inline function may or may not be inlined, depending on how the calls are made:
 
 ```cpp
-inline void f() {...}     // assume compilers are willing to inline calls to f
+inline void f() {
+  ...
+}  // assume compilers are willing to inline calls to f
 
-void (*pf)() = f;         // pf points to f
+void (*pf)() = f;  // pf points to f
 
 ...
 
-f();                      // this call will be inlined, because it's a "normal" call
-pf();                     // this call probably won't be, because it's through
-                          // a function pointer
+f();   // this call will be inlined, because it's a "normal" call
+pf();  // this call probably won't be, because it's through
+       // a function pointer
 ```
 
 The specter of un-inlined inline functions can haunt you even if you never use function pointers, because programmers aren’t necessarily the only ones asking for pointers to functions. Sometimes compilers generate out-of-line copies of constructors and destructors so that they can get pointers to those functions for use during construction and destruction of objects in arrays.
@@ -66,16 +70,16 @@ public:
   ...
 
 private:
-  std::string bm1, bm2;              // base members 1 and 2
+  std::string bm1, bm2;  // base members 1 and 2
 };
 
-class Derived: public Base {
+class Derived : public Base {
 public:
-  Derived() {}                       // Derived's ctor is empty — or is it?
+  Derived() {}  // Derived's ctor is empty — or is it?
   ...
 
 private:
-  std::string dm1, dm2, dm3;         // derived members 1–3
+  std::string dm1, dm2, dm3;  // derived members 1–3
 };
 ```
 
@@ -84,30 +88,36 @@ This constructor looks like an excellent candidate for inlining, since it contai
 C++ makes various guarantees about things that happen when objects are created and destroyed. When you use `new`, for example, your dynamically created objects are automatically initialized by their constructors, and when you use `delete`, the corresponding destructors are invoked. When you create an object, each base class of and each data member in that object is automatically constructed, and the reverse process regarding destruction automatically occurs when an object is destroyed. If an exception is thrown during construction of an object, any parts of the object that have already been fully constructed are automatically destroyed. In all these scenarios, C++ says <em>what</em> must happen, but it doesn’t say <em>how</em>. That’s up to compiler implementers, but it should be clear that those things don’t happen by themselves. There has to be some code in your program to make those things happen, and that code — the code written by compilers and inserted into your program during compilation — has to go somewhere. Sometimes it ends up in constructors and destructors, so we can imagine implementations generating code equivalent to the following for the allegedly empty `Derived` constructor above:
 
 ```cpp
-Derived::Derived()                         // conceptual implementation of
-{                                          // "empty" Derived ctor
+Derived::Derived()  // conceptual implementation of
+{                   // "empty" Derived ctor
 
-  Base::Base();                            // initialize Base part
+  Base::Base();  // initialize Base part
 
-  try { dm1.std::string::string(); }       // try to construct dm1
-  catch (...) {                            // if it throws,
-    Base::~Base();                         // destroy base class part and
-    throw;                                 // propagate the exception
+  try {
+    dm1.std::string::string();
+  }                 // try to construct dm1
+  catch (...) {     // if it throws,
+    Base::~Base();  // destroy base class part and
+    throw;          // propagate the exception
   }
 
-  try { dm2.std::string::string(); }       // try to construct dm2
-  catch(...) {                             // if it throws,
-    dm1.std::string::~string();            // destroy dm1,
-    Base::~Base();                         // destroy base class part, and
-    throw;                                 // propagate the exception
+  try {
+    dm2.std::string::string();
+  }                              // try to construct dm2
+  catch (...) {                  // if it throws,
+    dm1.std::string::~string();  // destroy dm1,
+    Base::~Base();               // destroy base class part, and
+    throw;                       // propagate the exception
   }
 
-  try { dm3.std::string::string(); }       // construct dm3
-  catch(...) {                             // if it throws,
-    dm2.std::string::~string();            // destroy dm2,
-    dm1.std::string::~string();            // destroy dm1,
-    Base::~Base();                         // destroy base class part, and
-    throw;                                 // propagate the exception
+  try {
+    dm3.std::string::string();
+  }                              // construct dm3
+  catch (...) {                  // if it throws,
+    dm2.std::string::~string();  // destroy dm2,
+    dm1.std::string::~string();  // destroy dm1,
+    Base::~Base();               // destroy base class part, and
+    throw;                       // propagate the exception
   }
 }
 ```

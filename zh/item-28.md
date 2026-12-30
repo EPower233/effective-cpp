@@ -15,9 +15,9 @@ public:
   ...
 };
 
-struct RectData {                        // 这些“点”数据用来表现一个矩形
-  Point ulhc;                            // ulhc="upperleft-handcomer”（左上角）
-  Point lrhc;                            // lrhc="lowerright-handcomer"（右下角）
+struct RectData {  // 这些“点”数据用来表现一个矩形
+  Point ulhc;      // ulhc="upperleft-handcomer”（左上角）
+  Point lrhc;      // lrhc="lowerright-handcomer"（右下角）
 };
 
 class Rectangle {
@@ -25,7 +25,7 @@ class Rectangle {
 
 private:
   std::tr1::shared_ptr<RectData> pData;  // 关于tr1::shared_ptr,
-};                                       // 见条款13
+};  // 见条款13
 ```
 
 `Rectangle` 的客户必须能够计算 `Rectangle` 的范围，所以这个 `class` 提供 `upperLeft` 函数和 `lowerRight` 函数。`Point` 是个用户自定义类型，所以根据[条款 20](./item-20.md) 给我们的忠告（它说以 by reference 方式传递用户自定义类型往往比以 by `value` 方式传递更高效），这些函数于是返回 references，代表底层的 `Point` 对象：
@@ -49,8 +49,8 @@ Point coord2(100, 100);
 const Rectangle rec(coord1, coord2);  // rec是个const矩形，
                                       // 从（0，0）到（100，100）
 
-rec.upperLeft().setX(50);             // 现在·rec却变成
-                                      // 从（50，0）到（100，100）
+rec.upperLeft().setX(50);  // 现在·rec却变成
+                           // 从（50，0）到（100，100）
 ```
 
 这里请注意，`upperLeft` 的调用者能够使用被返回的 reference（指向 `rec` 内部的 `Point` 成员变量）来更改成员。但 `rec` 其实应该是不可变的（`const`）！
@@ -78,19 +78,21 @@ public:
 但即使如此，`upperLeft` 和 `lowerRight` 还是返回了“代表对象内部”的 handles，有可能在其他场合带来问题。更明确地说，它可能导致 dangling handles（空悬的号码牌）：这种 handles 所指东西（的所属对象）不复存在。这种“不复存在的对象”最常见的来源就是函数返回值。例如某个函数返回 GUI 对象的外框（bounding box），这个外框采用矩形形式：
 
 ```cpp
-class GUIObject { ... };
-const Rectangle                        // 以 by value 方式返回一个矩形
-  boundingBox(const GUIObject& obj);   // 条款 3 谈过为什么返回类型是 const
+class GUIObject {
+  ...
+};
+const Rectangle                     // 以 by value 方式返回一个矩形
+boundingBox(const GUIObject& obj);  // 条款 3 谈过为什么返回类型是 const
 ```
 
 现在，客户有可能这么使用这个函数：
 
 ```cpp
-GUIObject *pgo;            // 让pgo指向某个GUIObject
+GUIObject* pgo;  // 让pgo指向某个GUIObject
 ...
 
-const Point *pUpperLeft =  // 取得一个指针指向外框左上点
-   &(boundingBox(*pgo).upperLeft());
+const Point* pUpperLeft =  // 取得一个指针指向外框左上点
+    &(boundingBox(*pgo).upperLeft());
 ```
 
 对 `boundingBox` 的调用获得一个新的、暂时的 `Rectangle` 对象。这个对象没有名称，所以我们权且称它为 `temp`。随后 `upperLeft` 作用于 `temp` 身上，返回一个 reference 指向 `temp` 的一个内部成分，更具体地说是指向一个用以标示 `temp` 的 Points。于是 `pUpperLeft` 指向那个 `Point` 对象。目前为止一切还好，但故事尚未结束，因为在那个语句结束之后，`boundingBox` 的返回值，也就是我们所说的 `temp`，将被销毁，而那间接导致 `temp` 内的 Points 析构。最终导致 `pUpperLeft` 指向一个不再存在的对象；也就是说一旦产出 `pUpperLeft` 的那个语句结束，`pUpperLeft` 也就变成空悬、虚吊（dangling）！

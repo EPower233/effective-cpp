@@ -13,7 +13,7 @@ std::tr1::shared_ptr<Investment> pInv(createInvestment());  // 见条款13
 假设你希望以某个函数处理 `Investment` 对象，像这样：
 
 ```cpp
-int daysHeld(const Investment *pi);  // 返回投资天数
+int daysHeld(const Investment* pi);  // 返回投资天数
 ```
 
 你想要这么调用它：
@@ -36,44 +36,44 @@ int days = daysHeld(pInv.get());  // 很好，将pInv内的原始指针
 就像（几乎）所有智能指针一样，`tr1`::`shared_ptr` 和 `auto_ptr` 也重载了指针取值（pointer dereferencing）操作符（`operator`-&gt; 和 `operator`&#42;），它们允许隐式转换至底部原始指针：
 
 ```cpp
-class Investment {                                  // investment继承体系的根类
+class Investment {  // investment继承体系的根类
 public:
   bool isTaxFree() const;
   ...
 };
 
-Investment* createInvestment();                     // factory函数
+Investment* createInvestment();  // factory函数
 
-std::tr1::shared_ptr<Investment>                    // 令tr1::shared_ptr
-  pi1(createInvestment());                          // 管理一笔资源。
+std::tr1::shared_ptr<Investment>  // 令tr1::shared_ptr
+    pi1(createInvestment());      // 管理一笔资源。
 
-bool taxable1 = !(pi1->isTaxFree());                // 经由operator->访问资源。
+bool taxable1 = !(pi1->isTaxFree());  // 经由operator->访问资源。
 ...
 
 std::auto_ptr<Investment> pi2(createInvestment());  // 令auto_ptr
                                                     // 管理一笔资源。
 
-bool taxable2 = !((*pi2).isTaxFree());              // 经由operator*访问资源。
+bool taxable2 = !((*pi2).isTaxFree());  // 经由operator*访问资源。
 ...
 ```
 
 由于有时候还是必须取得 RAII 对象内的原始资源，某些 RAII `class` 设计者于是联想到“将油脂涂在滑轨上”，做法是提供一个隐式转换函数。考虑下面这个用于字体的 RAII `class`（对 CAPI 而言字体是一种原生数据结构）：
 
 ```cpp
-FontHandle getFont();  // 这是个CAPI。为求简化暂略参数。
-void releaseFont(FontHandle fh);  // 来自同一组CAPI
-class Font {                      // RAIIclass
+FontHandle getFont();                   // 这是个CAPI。为求简化暂略参数。
+void       releaseFont(FontHandle fh);  // 来自同一组CAPI
+class Font {                            // RAIIclass
 public:
-  explicit Font(FontHandle fh)    // 获得资源；
-  : f(fh)                         // 采用pass-by-value,
-  {}                              // 因为CAPI这样做。
+  explicit Font(FontHandle fh)  // 获得资源；
+      : f(fh)                   // 采用pass-by-value,
+  {}                            // 因为CAPI这样做。
 
-  ~Font() { releaseFont(f); }     // 释放资源
+  ~Font() { releaseFont(f); }  // 释放资源
 
   ...
 
 private:
-  FontHandle f;                   // 原始（raw）字体资源
+  FontHandle f;  // 原始（raw）字体资源
 };
 ```
 
@@ -94,11 +94,11 @@ public:
 void changeFontSize(FontHandle f, int newSize);  // CAPI
 
 Font f(getFont());
-int newFontSize;
+int  newFontSize;
 
 ...
 
-changeFontSize(f.get(), newFontSize);            // 明白地将Font转换为FontHandle
+changeFontSize(f.get(), newFontSize);  // 明白地将Font转换为FontHandle
 ```
 
 某些程序员可能会认为，如此这般地到处要求显式转换，足以使人们倒尽胃口，不再愿意使用这个 `class`，从而增加了泄漏字体的可能性，而 `Font` `class` 的主要设计目的就是为了防止资源（字体）泄漏。
@@ -110,7 +110,9 @@ class Font {
 public:
   ...
   operator FontHandle() const  // 隐式转换函数
-  { return f; }
+  {
+    return f;
+  }
   ...
 };
 ```
@@ -119,9 +121,9 @@ public:
 
 ```cpp
 Font f(getFont());
-int newFontSize;
+int  newFontSize;
 ...
-changeFontSize(f, newFontSize);     // 将 Font 隐式转换为 FontHandle
+changeFontSize(f, newFontSize);  // 将 Font 隐式转换为 FontHandle
 ```
 
 但是这个隐式转换会增加错误发生机会。例如客户可能会在需要 `Font` 时意外创建-一个 `FontHandle`：

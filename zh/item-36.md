@@ -11,29 +11,31 @@ public:
   ...
 };
 
-class D: public B { ... };
+class D : public B {
+  ...
+};
 ```
 
 虽然我们对 B，D 和 `mf` 一无所知，但面对一个类型为 D 的对象 x：
 
 ```cpp
-D x;                 // x 是一个类型为 D 的对象
+D x;  // x 是一个类型为 D 的对象
 ```
 
 如果以下行为：
 
 ```cpp
-B *pB = &x;  // 获得一个指针指向x
+B* pB = &x;  // 获得一个指针指向x
 
-pB->mf();    // 经由该指针调用mf
+pB->mf();  // 经由该指针调用mf
 ```
 
 异于以下行为：
 
 ```cpp
-D *pD = &x;  // 获得一个指针指向x
+D* pD = &x;  // 获得一个指针指向x
 
-pD->mf();    // 经由该指针调用mf
+pD->mf();  // 经由该指针调用mf
 ```
 
 你可能会相当惊讶。毕竟两者都通过对象 x 调用成员函数 `mf`。由于两者所调用的函数都相同，凭借的对象也相同，所以行为也应该相同，是吗？
@@ -41,17 +43,16 @@ pD->mf();    // 经由该指针调用mf
 是的，理应如此，但事实可能不是如此。更明确地说，如果 `mf` 是个 non-virtual 函数而 D 定义有自己的 `mf` 版本，那就不是如此：
 
 ```cpp
-class D: public B {
+class D : public B {
 public:
   void mf();  // 遮掩（hides）了B：:mf；见条款33
 
   ...
-
 };
 
-pB->mf();     // 调用B：：mf
+pB->mf();  // 调用B：：mf
 
-pD->mf();     // 调用D：：mf
+pD->mf();  // 调用D：：mf
 ```
 
 造成此一两面行为的原因是，non-virtual 函数如 B::`mf` 和 D::`mf` 都是静态绑定（statically bound，见[条款 37](./item-37.md)）。这意思是，由于 `pB` 被声明为一个 pointer-to-B，通过 `pB` 调用的 non-virtual 函数永远是 B 所定义的版本，即使 `pB` 指向一个类型为“B 派生之 `class`”的对象，一如本例。

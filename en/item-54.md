@@ -31,16 +31,16 @@ This book shows examples of the following TR1 components:
 - tr1::function, which makes it possible to represent any <em>callable entity</em> (i.e., any function or function object) whose signature is consistent with a target signature. If we wanted to make it possible to register callback functions that take an `int` and return a `string`, we could do this:
 
 ```cpp
-  void registerCallback(std::string func(int));    // param type is a function
-                                                   // taking an int and
-                                                   // returning a string
+void registerCallback(std::string func(int));  // param type is a function
+                                               // taking an int and
+                                               // returning a string
 ```
 
 The parameter name `func` is optional, so `registerCallback` could be declared this way, instead:
 
 ```cpp
-  void registerCallback(std::string (int));       // same as above; param
-                                                  // name is omitted
+void registerCallback(std::string(int));  // same as above; param
+                                          // name is omitted
 ```
 
 Note here that “`std::string (int)`” is a function signature.
@@ -48,11 +48,11 @@ Note here that “`std::string (int)`” is a function signature.
 `tr1::function` makes it possible to make `registerCallback` much more flexible, accepting as its argument any callable entity that takes an `int` or <em>anything an</em> `int` <em>can be converted into</em> and that returns a `string` or <em>anything convertible to a</em> `string`. `tr1::function` takes as a template parameter its target function signature:
 
 ```cpp
-  void registerCallback(std::tr1::function<std::string (int)> func);
-                                // the param "func" will
-                                // take any callable entity
-                                // with a sig consistent
-                                // with "std::string (int)"
+void registerCallback(std::tr1::function<std::string(int)> func);
+// the param "func" will
+// take any callable entity
+// with a sig consistent
+// with "std::string (int)"
 ```
 
 This kind of flexibility is astonishingly useful, something I do my best to demonstrate in [Item 35](./item-35.md).
@@ -93,8 +93,8 @@ If you’d like to use Boost’s TR1-like libraries as a stopgap until compilers
 
 ```cpp
 namespace std {
-  namespace tr1 = ::boost;           // namespace std::tr1 is an alias
-}                                    // for namespace boost
+namespace tr1 = ::boost;  // namespace std::tr1 is an alias
+}  // for namespace boost
 ```
 
 Technically, this puts you in the realm of undefined behavior, because, as [Item 25](./item-25.md) explains, you’re not allowed to add anything to the `std` namespace. In practice, you’re unlikely to run into any trouble. When your compilers provide their own TR1 implementations, all you’ll need to do is eliminate the above namespace alias; code referring to `std::tr1` will continue to be valid.

@@ -5,7 +5,7 @@ Know what functions C++ silently writes and calls.
 什么时候 empty `class`（空类）不再是个 empty `class` 呢？当 C++ 处理过它之后。是的，如果你自己没声明，编译器就会为它声明（编译器版本的）一个 copy 构造函数、一个 copy assignment 操作符和一个析构函数。此外如果你没有声明任何构造函数，编译器也会为你声明一个 `default` 构造函数。所有这些函数都是 `public` 且 `inline`（见[条款 30](./item-30.md)）。因此，如果你写下：
 
 ```cpp
-class Empty{};
+class Empty {};
 ```
 
 这就好像你写下这样的代码：
@@ -13,25 +13,29 @@ class Empty{};
 ```cpp
 class Empty {
 public:
-  Empty() { ... }                             // default构造函数
-  Empty(const Empty& rhs) { ... }             // copy构造函数
+  Empty(){...}  // default构造函数
+  Empty(const Empty& rhs) {
+    ...
+  }  // copy构造函数
 
-  ~Empty() { ... }                            // 析构函数，是否该是
-                                              // virtual见稍后说明.
+  ~Empty(){...}  // 析构函数，是否该是
+                 // virtual见稍后说明.
 
-  Empty& operator=(const Empty& rhs) { ... }  // copy assignment操作符.
+  Empty& operator=(const Empty& rhs) {
+    ...
+  }  // copy assignment操作符.
 };
 ```
 
 惟有当这些函数被需要（被调用），它们才会被编译器创建出来。程序中需要它们是很平常的事。下面代码造成上述每一个函数被编译器产出：
 
 ```cpp
-Empty e1;      // default构造函数
-               // 析构函数
+Empty e1;  // default构造函数
+           // 析构函数
 
 Empty e2(e1);  // copy构造函数
 
-e2 = e1;       // copyassignment操作符
+e2 = e1;  // copyassignment操作符
 ```
 
 好，我们知道了，编译器为你写函数，但这些函数做了什么呢？唔，`default` 构造函数和析构函数主要是给编译器一个地方用来放置“藏身幕后”的代码，像是调用 base classes 和 non-static 成员变量的构造函数和析构函数。注意，编译器产出的析构函数是个 non-virtual（见[条款 7](./item-07.md)），除非这个 `class` 的 base `class` 自身声明有 `virtual` 析构函数（这种情况下这个函数的虚属性；virtualness；主要来自 base `class`）。
@@ -39,17 +43,17 @@ e2 = e1;       // copyassignment操作符
 至于 copy 构造函数和 copy assignment 操作符，编译器创建的版本只是单纯地将来源对象的每一个 non-static 成员变量拷贝到目标对象。考虑一个 `NamedObject` `template`，它允许你将一个个名称和类型为 T 的对象产生关联：
 
 ```cpp
-template<typename T>
+template <typename T>
 class NamedObject {
 public:
-  NamedObject(const char *name, const T& value);
+  NamedObject(const char* name, const T& value);
   NamedObject(const std::string& name, const T& value);
 
   ...
 
 private:
   std::string nameValue;
-  T objectValue;
+  T           objectValue;
 };
 ```
 
@@ -70,17 +74,17 @@ NamedObject<int> no2(no1);  // 调用copy构造函数
 举个例子，假设 `NamedObject` 定义如下，其中 `nameValue` 是个 reference to `string`，`objectValue` 是个 constT:
 
 ```cpp
-template<class T>
+template <class T>
 class NamedObject {
 public:
-    // 以下构造函数如今不再接受一个 const 名称，因为 nameValue
-    // 如今是个 reference-to-non-const string。先前那个 char* 构造函数
-    // 已经过去了，因为必须有个 string 可供指涉。
-    NamedObject(std::string& name, const T& value);
-    ...                           // 如前，假设并未声明 operator=
+  // 以下构造函数如今不再接受一个 const 名称，因为 nameValue
+  // 如今是个 reference-to-non-const string。先前那个 char* 构造函数
+  // 已经过去了，因为必须有个 string 可供指涉。
+  NamedObject(std::string& name, const T& value);
+  ...  // 如前，假设并未声明 operator=
 private:
-    std::string& nameValue;       // 这如今是个 reference
-    const T objectValue;          // 这如今是个 const
+  std::string& nameValue;    // 这如今是个 reference
+  const T      objectValue;  // 这如今是个 const
 };
 ```
 
@@ -90,13 +94,13 @@ private:
 std::string newDog("Persephone");
 std::string oldDog("Satch");
 
-NamedObject<int> p(newDog, 2);   // 当初撰写至此，我们的狗Persephone
-                                 // 即将度过其第二个生日。
+NamedObject<int> p(newDog, 2);  // 当初撰写至此，我们的狗Persephone
+                                // 即将度过其第二个生日。
 
 NamedObject<int> s(oldDog, 36);  // 我小时候养的狗Satch则是36岁，
                                  // --如果她还活着。
 
-p = s;                           // 现在p的成员变量该发生什么事？
+p = s;  // 现在p的成员变量该发生什么事？
 ```
 
 赋值之前，不论 p.`nameValue` 和 s.`nameValue` 都指向 `string` 对象（当然不是同一个）。赋值动作该如何影响 p.`nameValue` 呢？赋值之后 p.`nameValue` 应该指向 s.`nameValue` 所指的那个 `string` 吗？也就是说 reference 自身可被改动吗？如果是，那可就开辟了新天地，因为 C++ 并不允许“让 reference 改指向不同对象”。换一个想法，p.`nameValue` 所指的那个 `string` 对象该被修改，进而影响“持有 pointers 或 references 而且指向该 `string`”的其他对象吗？也就是对象不被直接牵扯到赋值操作内？编译器生成的 copy assignment 操作符究竞该怎么做呢？

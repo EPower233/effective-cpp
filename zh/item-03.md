@@ -7,11 +7,11 @@ Use const whenever possible.
 关键字 `const` 多才多艺。你可以用它在 classes 外部修饰 global 或 `namespace`（见[条款 2](./item-02.md)）作用域中的常量，或修饰文件、函数、或区块作用域（block scope）中被声明为 `static` 的对象。你也可以用它修饰 classes 内部的 `static` 和 non-static 成员变量。面对指针，你也可以指出指针自身、指针所指物，或两者都（或都不）是 `const`：
 
 ```cpp
-char greeting[] = "Hello";
-char* p = greeting;               // non-const pointer, non-const data
-const char* p = greeting;         // non-const pointer, const data
-char* const p = greeting;         // const pointer, non-const data
-const char* const p = greeting;   // const pointer, const data
+char              greeting[] = "Hello";
+char*             p          = greeting;  // non-const pointer, non-const data
+const char*       p          = greeting;  // non-const pointer, const data
+char* const       p          = greeting;  // const pointer, non-const data
+const char* const p          = greeting;  // const pointer, const data
 ```
 
 `const` 语法虽然变化多端，但并不莫测高深。如果关键字 `const` 出现在星号左边，表示被指物是常量；如果出现在星号右边，表示指针自身是常量；如果出现在星号两边，表示被指物和指针两者都是常量。
@@ -19,10 +19,10 @@ const char* const p = greeting;   // const pointer, const data
 如果被指物是常量，有些程序员会将关键字 `const` 写在类型之前，有些人会把它写在类型之后、星号之前。两种写法的意义相同，所以下列两个函数接受的参数类型是一样的：
 
 ```cpp
-void f1(const Widget *pw);  // f1获得一个指针，指向一个
+void f1(const Widget* pw);  // f1获得一个指针，指向一个
                             // 常量的（不变的）Widget对象.
 
-void f2(Widget const *pw);  // f2也是
+void f2(Widget const* pw);  // f2也是
 ```
 
 两种形式都有人用，你应该试着习惯它们。
@@ -33,15 +33,15 @@ STL 迭代器系以指针为根据塑模出来，所以迭代器的作用就像�
 std::vector<int> vec;
 ...
 
-const std::vector<int>::iterator iter =   // iter的作用像个T*const
-  vec.begin();
-*iter = 10;                               // 没问题，改变iter所指物
-++iter;                                   // 错误！iter是const
+const std::vector<int>::iterator iter =  // iter的作用像个T*const
+    vec.begin();
+*iter = 10;  // 没问题，改变iter所指物
+++iter;      // 错误！iter是const
 
 std::vector<int>::const_iterator cIter =  // cIter的作用像个constT*
-  vec.begin();
-*cIter = 10;                              // 错误！*cIter是const
-++cIter;                                  // 没问题，改变cIter。
+    vec.begin();
+*cIter = 10;  // 错误！*cIter是const
+++cIter;      // 没问题，改变cIter。
 ```
 
 `const` 最具威力的用法是面对函数声明时的应用。在一个函数声明式内，`const` 可以和函数返回值、各参数、函数自身（如果是成员函数）产生关联。
@@ -49,8 +49,10 @@ std::vector<int>::const_iterator cIter =  // cIter的作用像个constT*
 令函数返回一个常量值，往往可以降低因客户错误而造成的意外，而又不至于放弃安全性和高效性。举个例子，考虑有理数（rational numbers，详见[条款 24](./item-24.md)）的 `operator`&#42;声明式：
 
 ```cpp
-class Rational { ... };
-const Rational operator* (const Rational& lhs, const Rational& rhs);
+class Rational {
+  ...
+};
+const Rational operator*(const Rational& lhs, const Rational& rhs);
 ```
 
 许多程序员第一次看到这个声明时不免斜着眼睛说，唔，为什么返回一个 `const` 对象？原因是如果不这样客户就能实现这样的暴行：
@@ -60,13 +62,13 @@ Rational a, b, c;
 
 ...
 
-(a * b) = c;  // 在a*b的成果上调用operator=
+(a* b) = c;  // 在a*b的成果上调用operator=
 ```
 
 我不知道为什么会有人想对两个数值的乘积再做一次赋值（assignment），但我知道许多程序员会在无意识中那么做，只因为单纯的打字错误（以及一个可被隐式转换为 `bool` 的类型）：
 
 ```cpp
-if (a * b = c) ...  // 喔欧，其实是想做一个比较（comparison）动作！
+if (a* b = c) ...  // 喔欧，其实是想做一个比较（comparison）动作！
 ```
 
 如果 a 和 b 都是内置类型，这样的代码直截了当就是不合法。而一个“良好的用户自定义类型”的特征是它们避免无端地与内置类型不兼容（见[条款 18](./item-18.md)），因此允许对两值乘积做赋值动作也就没什么意思了。将 `operator`&#42;的回传值声明为 `const` 可以预防那个“没意思的赋值动作”，这就是该那么做的原因。
@@ -85,13 +87,17 @@ public:
   ...
 
   const char& operator[](std::size_t position) const  // operator[]for
-  { return text[position]; }                          // const对象.
+  {
+    return text[position];
+  }  // const对象.
 
-  char& operator[](std::size_t position)              // operator[]for
-  { return text[position]; }                          // non-const对象.
+  char& operator[](std::size_t position)  // operator[]for
+  {
+    return text[position];
+  }  // non-const对象.
 
 private:
-   std::string text;
+  std::string text;
 };
 ```
 
@@ -99,7 +105,7 @@ private:
 
 ```cpp
 TextBlock tb("Hello");
-std::cout << tb[0];   // 调用non-constTextBlock::operator[]
+std::cout << tb[0];  // 调用non-constTextBlock::operator[]
 const TextBlock ctb("World");
 std::cout << ctb[0];  // 调用constTextBlock::operator[]
 ```
@@ -109,7 +115,7 @@ std::cout << ctb[0];  // 调用constTextBlock::operator[]
 ```cpp
 void print(const TextBlock& ctb)  // 此函数中ctb是const
 {
-  std::cout << ctb[0];            // 调用constTextBlock::operator[]
+  std::cout << ctb[0];  // 调用constTextBlock::operator[]
   ...
 }
 ```
@@ -117,13 +123,13 @@ void print(const TextBlock& ctb)  // 此函数中ctb是const
 只要重载 `operator`&#91;&#93;并对不同的版本给予不同的返回类型，就可以令 `const` 和 non-const TextBlocks 获得不同的处理：
 
 ```cpp
-std::cout << tb[0];   // 没问题—读一个non-constTextBlock
+std::cout << tb[0];  // 没问题—读一个non-constTextBlock
 
-tb[0] = 'x';          // 没问题—写一个non-constTextBlock
+tb[0] = 'x';  // 没问题—写一个non-constTextBlock
 
 std::cout << ctb[0];  // 没问题一读一个constTextBlock
 
-ctb[0] = 'x';         // 错误！一写一个constTextBlock
+ctb[0] = 'x';  // 错误！一写一个constTextBlock
 ```
 
 注意，上述错误只因 `operator`&#91;&#93;的返回类型以致，至于 `operator`&#91;&#93;调用动作自身没问题。错误起因于企图对一个“由 `const` 版之 `operator`&#91;&#93;返回”的 `const` `char`&施行赋值动作。
@@ -148,9 +154,11 @@ public:
   ...
 
   char& operator[](std::size_t position) const  // bitwise const声明,
-  { return pText[position]; }                   // 但其实不适当.
+  {
+    return pText[position];
+  }  // 但其实不适当.
 private:
-  char *pText;
+  char* pText;
 };
 ```
 
@@ -159,10 +167,10 @@ private:
 ```cpp
 const CTextBlock cctb("Hello");  // 声明一个常量对象。
 
-char *pc = &cctb[0];             // 调用constoperator[]取得一个指针，
-                                 // 指向cctb的数据。
+char* pc = &cctb[0];  // 调用constoperator[]取得一个指针，
+                      // 指向cctb的数据。
 
-*pc = 'J';                       // cctb现在有了"Jello”这样的内容。
+*pc = 'J';  // cctb现在有了"Jello”这样的内容。
 ```
 
 这其中当然不该有任何错误：你创建一个常量对象并设以某值，而且只对它调用 `const` 成员函数。但你终究还是改变了它的值。
@@ -177,17 +185,16 @@ public:
   std::size_t length() const;
 
 private:
-  char *pText;
-  std::size_t textLength;             // 最近一次计算的文本区块长度。
-  bool lengthIsValid;                 // 目前的长度是否有效。
+  char*       pText;
+  std::size_t textLength;     // 最近一次计算的文本区块长度。
+  bool        lengthIsValid;  // 目前的长度是否有效。
 };
 
-std::size_t CTextBlock::length() const
-{
+std::size_t CTextBlock::length() const {
   if (!lengthIsValid) {
-    textLength = std::strlen(pText);  // 错误！在const成员函数内
-    lengthIsValid = true;             // 不能赋值给textLength
-  }                                   // 和lengthIsValid。
+    textLength    = std::strlen(pText);  // 错误！在const成员函数内
+    lengthIsValid = true;                // 不能赋值给textLength
+  }  // 和lengthIsValid。
 
   return textLength;
 }
@@ -205,17 +212,16 @@ public:
   std::size_t length() const;
 
 private:
-  char *pText;
+  char* pText;
 
   mutable std::size_t textLength;     // 这些成员变量可能总是
-  mutable bool lengthIsValid;         // 会被更改，即使在
-};                                    // const成员函数内。
+  mutable bool        lengthIsValid;  // 会被更改，即使在
+};  // const成员函数内。
 
-std::size_t CTextBlock::length() const
-{
+std::size_t CTextBlock::length() const {
   if (!lengthIsValid) {
-    textLength = std::strlen(pText);  // 现在，可以这样，
-    lengthIsValid = true;             // 也可以这样。
+    textLength    = std::strlen(pText);  // 现在，可以这样，
+    lengthIsValid = true;                // 也可以这样。
   }
 
   return textLength;
@@ -231,9 +237,10 @@ class TextBlock {
 public:
   ...
 
-  const char& operator[](std::size_t position) const  // 边界检验（boundschecking）
-                                                      // 志记数据访问（logaccess data）
-                                                      // 检验数据完整性（verifydataintegrity）
+  const char& operator[](
+      std::size_t position) const  // 边界检验（boundschecking）
+                                   // 志记数据访问（logaccess data）
+                                   // 检验数据完整性（verifydataintegrity）
   {
     ...
     ...
@@ -241,9 +248,9 @@ public:
     return text[position];
   }
 
-  char& operator[](std::size_t position)              // 边界检验（boundschecking）
-                                                      // 志记数据访问（logaccessdata）
-                                                      // 检验数据完整性（verifydataintegrity）
+  char& operator[](std::size_t position)  // 边界检验（boundschecking）
+                                          // 志记数据访问（logaccessdata）
+  // 检验数据完整性（verifydataintegrity）
   {
     ...
     ...
@@ -252,7 +259,7 @@ public:
   }
 
 private:
-   std::string text;
+  std::string text;
 };
 ```
 
@@ -265,7 +272,6 @@ private:
 ```cpp
 class TextBlock {
 public:
-
   ...
 
   const char& operator[](std::size_t position) const  // -如既往
@@ -276,17 +282,15 @@ public:
     return text[position];
   }
 
-  char& operator[](std::size_t position)              // 现在只调用constop[]
+  char& operator[](std::size_t position)  // 现在只调用constop[]
   {
-    return
-      const_cast<char&>(                              // 将op[]返回值的const转除
-        static_cast<const TextBlock&>(*this)          // 为*this加上const
-          [position]                                  // 调用constop[]
-      );
+    return const_cast<char&>(                 // 将op[]返回值的const转除
+        static_cast<const TextBlock&>(*this)  // 为*this加上const
+            [position]                        // 调用constop[]
+    );
   }
 
-...
-
+  ...
 };
 ```
 

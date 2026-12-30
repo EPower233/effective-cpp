@@ -10,30 +10,36 @@ public:
   ...
 };
 
-class AtomicClock: public TimeKeeper { ... };
+class AtomicClock : public TimeKeeper {
+  ...
+};
 
-class WaterClock: public TimeKeeper { ... };
+class WaterClock : public TimeKeeper {
+  ...
+};
 
-class WristWatch: public TimeKeeper { ... };
+class WristWatch : public TimeKeeper {
+  ...
+};
 ```
 
 Many clients will want access to the time without worrying about the details of how it’s calculated, so a <em>factory function</em> — a function that returns a base class pointer to a newly-created derived class object — can be used to return a pointer to a timekeeping object:
 
 ```cpp
-TimeKeeper* getTimeKeeper();       // returns a pointer to a dynamic-
-                                   // ally allocated object of a class
-                                   // derived from TimeKeeper
+TimeKeeper* getTimeKeeper();  // returns a pointer to a dynamic-
+                              // ally allocated object of a class
+                              // derived from TimeKeeper
 ```
 
 In keeping with the conventions of factory functions, the objects returned by `getTimeKeeper` are on the heap, so to avoid leaking memory and other resources, it’s important that each returned object be properly `delete`d:
 
 ```cpp
-TimeKeeper *ptk = getTimeKeeper();  // get dynamically allocated object
+TimeKeeper* ptk = getTimeKeeper();  // get dynamically allocated object
                                     // from TimeKeeper hierarchy
 
-...                                 // use it
+...  // use it
 
-delete ptk;                         // release it to avoid resource leak
+delete ptk;  // release it to avoid resource leak
 ```
 
 [Item 13](./item-13.md) explains that relying on clients to perform the deletion is error-prone, and [Item 18](./item-18.md) explains how the interface to the factory function can be modified to prevent common client errors, but such concerns are secondary here, because in this Item we address a more fundamental weakness of the code above: even if clients do everything right, there is no way to know how the program will behave.
@@ -50,11 +56,11 @@ public:
   ...
 };
 
-TimeKeeper *ptk = getTimeKeeper();
+TimeKeeper* ptk = getTimeKeeper();
 
 ...
 
-delete ptk;                         // now behaves correctly
+delete ptk;  // now behaves correctly
 ```
 
 Base classes like `TimeKeeper` generally contain virtual functions other than the destructor, because the purpose of virtual functions is to allow customization of derived class implementations (see [Item 34](./item-34.md)). For example, `TimeKeeper` might have a virtual function, `getCurrentTime`, which would be implemented differently in the various derived classes. Any class with virtual functions should almost certainly have a virtual destructor.
@@ -62,7 +68,7 @@ Base classes like `TimeKeeper` generally contain virtual functions other than th
 If a class does <em>not</em> contain virtual functions, that often indicates it is not meant to be used as a base class. When a class is not intended to be a base class, making the destructor virtual is usually a bad idea. Consider a class for representing points in two-dimensional space:
 
 ```cpp
-class Point {                        // a 2D point
+class Point {  // a 2D point
 public:
   Point(int xCoord, int yCoord);
   ~Point();
@@ -83,29 +89,29 @@ The bottom line is that gratuitously declaring all destructors virtual is just a
 It is possible to get bitten by the non-virtual destructor problem even in the complete absence of virtual functions. For example, the standard `string` type contains no virtual functions, but misguided programmers sometimes use it as a base class anyway:
 
 ```cpp
-class SpecialString: public std::string {    // bad idea! std::string has a
-  ...                                        // non-virtual destructor
+class SpecialString : public std::string {  // bad idea! std::string has a
+  ...                                       // non-virtual destructor
 };
 ```
 
 At first glance, this may look innocuous, but if anywhere in an application you somehow convert a pointer-to-`SpecialString` into a pointer-to-`string` and you then use `delete` on the `string` pointer, you are instantly transported to the realm of undefined behavior:
 
 ```cpp
-SpecialString *pss =new SpecialString("Impending Doom");
+SpecialString* pss = new SpecialString("Impending Doom");
 
-std::string *ps;
-
-...
-
-ps = pss;                             // SpecialString* ⇒ std::string*
+std::string* ps;
 
 ...
 
-delete ps;                            // undefined! In practice,
-                                      // *ps's SpecialString resources
-                                      // will be leaked, because the
-                                      // SpecialString destructor won't
-                                      // be called.
+ps = pss;  // SpecialString* ⇒ std::string*
+
+...
+
+delete ps;  // undefined! In practice,
+            // *ps's SpecialString resources
+            // will be leaked, because the
+            // SpecialString destructor won't
+            // be called.
 ```
 
 The same analysis applies to any class lacking a virtual destructor, including all the STL container types (e.g., `vector`, `list`, `set`, `tr1::unordered_map` (see [Item 54](./item-54.md)), etc.). If you’re ever tempted to inherit from a standard container or any other class with a non-virtual destructor, resist the temptation! (Unfortunately, C++ offers no derivation-prevention mechanism akin to Java’s `final` classes or C&#35;’s `sealed` classes.)
@@ -113,16 +119,16 @@ The same analysis applies to any class lacking a virtual destructor, including a
 Occasionally it can be convenient to give a class a pure virtual destructor. Recall that pure virtual functions result in <em>abstract</em> classes — classes that can’t be instantiated (i.e., you can’t create objects of that type). Sometimes, however, you have a class that you’d like to be abstract, but you don’t have any pure virtual functions. What to do? Well, because an abstract class is intended to be used as a base class, and because a base class should have a virtual destructor, and because a pure virtual function yields an abstract class, the solution is simple: declare a pure virtual destructor in the class you want to be abstract. Here’s an example:
 
 ```cpp
-class AWOV {                         // AWOV = "Abstract w/o Virtuals"
+class AWOV {  // AWOV = "Abstract w/o Virtuals"
 public:
-  virtual ~AWOV() = 0;               // declare pure virtual destructor
+  virtual ~AWOV() = 0;  // declare pure virtual destructor
 };
 ```
 
 This class has a pure virtual function, so it’s abstract, and it has a virtual destructor, so you won’t have to worry about the destructor problem. There is one twist, however: you must provide a <em>definition</em> for the pure virtual destructor:
 
 ```cpp
-AWOV::~AWOV() {}                  // definition of pure virtual dtor
+AWOV::~AWOV() {}  // definition of pure virtual dtor
 ```
 
 The way destructors work is that the most derived class’s destructor is called first, then the destructor of each base class is called. Compilers will generate a call to `~AWOV` from its derived classes’ destructors, so you have to be sure to provide a body for the function. If you don’t, the linker will complain.

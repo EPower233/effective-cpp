@@ -3,9 +3,11 @@
 Question: what is the difference between `class` and `typename` in the following template declarations?
 
 ```cpp
-template<class T> class Widget;               // uses "class"
+template <class T>
+class Widget;  // uses "class"
 
-template<typename T> class Widget;            // uses "typename"
+template <typename T>
+class Widget;  // uses "typename"
 ```
 
 Answer: nothing. When declaring a template type parameter, `class` and `typename` mean exactly the same thing. Some programmers prefer `class` all the time, because it’s easier to type. Others (including me) prefer `typename`, because it suggests that the parameter need not be a class type. A few developers employ `typename` when any type is allowed and reserve `class` for when only user-defined types are acceptable. But from C++’s point of view, `class` and `typename` mean exactly the same thing when declaring a template parameter.
@@ -15,14 +17,14 @@ C++ doesn’t always view `class` and `typename` as equivalent, however. Sometim
 Suppose we have a template for a function that takes an STL-compatible container holding objects that can be assigned to `int`s. Further suppose that this function simply prints the value of its second element. It’s a silly function implemented in a silly way, and as I’ve written it below, it shouldn’t even compile, but please overlook those things — there’s a method to my madness:
 
 ```cpp
-template<typename C>                           // print 2nd element in
-void print2nd(const C& container)              // container;
-{                                              // this is not valid C++!
+template <typename C>              // print 2nd element in
+void print2nd(const C& container)  // container;
+{                                  // this is not valid C++!
   if (container.size() >= 2) {
-    C::const_iterator iter(container.begin()); // get iterator to 1st element
-    ++iter;                                    // move iter to 2nd element
-    int value = *iter;                         // copy that element to an int
-    std::cout << value;                        // print the int
+    C::const_iterator iter(container.begin());  // get iterator to 1st element
+    ++iter;                                     // move iter to 2nd element
+    int value = *iter;                          // copy that element to an int
+    std::cout << value;                         // print the int
   }
 }
 ```
@@ -34,12 +36,10 @@ The other local variable in `print2nd`, `value`, has type `int`. `int` is a name
 Nested dependent names can lead to parsing difficulties. For example, suppose we made `print2nd` even sillier by starting it this way:
 
 ```cpp
-template<typename C>
-void print2nd(const C& container)
-{
-  C::const_iterator * x;
+template <typename C>
+void print2nd(const C& container) {
+  C::const_iterator* x;
   ...
-
 }
 ```
 
@@ -50,25 +50,22 @@ Until `C` is known, there’s no way to know whether `C::const_iterator` is a ty
 With that in mind, look again at the beginning of `print2nd`:
 
 ```cpp
-template<typename C>
-void print2nd(const C& container)
-{
+template <typename C>
+void print2nd(const C& container) {
   if (container.size() >= 2) {
-    C::const_iterator iter(container.begin());   // this name is assumed to
-    ...                                          // not be a type
+    C::const_iterator iter(container.begin());  // this name is assumed to
+    ...                                         // not be a type
 ```
 
 Now it should be clear why this isn’t valid C++. The declaration of `iter` makes sense only if `C::const_iterator` is a type, but we haven’t told C++ that it is, and C++ assumes that it’s not. To rectify the situation, we have to tell C++ that `C::const_iterator` is a type. We do that by putting `typename` immediately in front of it:
 
 ```cpp
-template<typename C>                    // this is valid C++
-void print2nd(const C& container)
-{
+template <typename C>  // this is valid C++
+void print2nd(const C& container) {
   if (container.size() >= 2) {
     typename C::const_iterator iter(container.begin());
 
     ...
-
   }
 }
 ```
@@ -78,9 +75,9 @@ The general rule is simple: anytime you refer to a nested dependent type name in
 `typename` should be used to identify only nested dependent type names; other names shouldn’t have it. For example, here’s a function template that takes both a container and an iterator into that container:
 
 ```cpp
-template<typename C>                    // typename allowed (as is "class")
-void f(const C& container,              // typename not allowed
-      typename C::iterator iter);       // typename required
+template <typename C>                   // typename allowed (as is "class")
+void f(const C&             container,  // typename not allowed
+       typename C::iterator iter);      // typename required
 ```
 
 `C` is not a nested dependent type name (it’s not nested inside anything dependent on a template parameter), so it must not be preceded by `typename` when declaring `container`, but `C::iterator` is a nested dependent type name, so it’s required to be preceded by `typename`.
@@ -88,18 +85,18 @@ void f(const C& container,              // typename not allowed
 The exception to the “`typename` must precede nested dependent type names” rule is that `typename` must not precede nested dependent type names in a list of base classes or as a base class identifier in a member initialization list. For example:
 
 ```cpp
-template<typename T>
-class Derived: public Base<T>::Nested { // base class list: typename not
-public:                                 // allowed
+template <typename T>
+class Derived : public Base<T>::Nested {  // base class list: typename not
+public:                                   // allowed
   explicit Derived(int x)
-  : Base<T>::Nested(x)                  // base class identifier in mem.
-  {                                     // init. list: typename not allowed
+      : Base<T>::Nested(x)  // base class identifier in mem.
+  {                         // init. list: typename not allowed
 
-    typename Base<T>::Nested temp;      // use of nested dependent type
-    ...                                 // name not in a base class list or
-  }                                     // as a base class identifier in a
-  ...                                   // mem. init. list: typename
-required
+    typename Base<T>::Nested temp;  // use of nested dependent type
+    ...                             // name not in a base class list or
+  }  // as a base class identifier in a
+  ...  // mem. init. list: typename
+  required
 };
 ```
 
@@ -108,9 +105,8 @@ Such inconsistency is irksome, but once you have a bit of experience under your 
 Let’s look at one last `typename` example, because it’s representative of something you’re going to see in real code. Suppose we’re writing a function template that takes an iterator, and we want to make a local copy, `temp`, of the object the iterator points to. We can do it like this:
 
 ```cpp
-template<typename IterT>
-void workWithIterator(IterT iter)
-{
+template <typename IterT>
+void workWithIterator(IterT iter) {
   typename std::iterator_traits<IterT>::value_type temp(*iter);
   ...
 }
@@ -121,9 +117,8 @@ Don’t let the `std::iterator_traits<IterT>::value_type` startle you. That’s 
 If you think reading `std::iterator_traits<IterT>::value_type` is unpleasant, imagine what it’s like to type it. If you’re like most programmers, the thought of typing it more than once is ghastly, so you’ll want to create a typedef. For traits member names like `value_type` (again, see [Item 47](./item-47.md) for information on traits), a common convention is for the typedef name to be the same as the traits member name, so such a local typedef is often defined like this:
 
 ```cpp
-template<typename IterT>
-void workWithIterator(IterT iter)
-{
+template <typename IterT>
+void workWithIterator(IterT iter) {
   typedef typename std::iterator_traits<IterT>::value_type value_type;
 
   value_type temp(*iter);

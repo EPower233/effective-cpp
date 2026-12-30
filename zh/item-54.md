@@ -29,20 +29,23 @@ TR1 详细叙述了 14 个新组件（components，也就是程序库机能单�
 - tr1::`function`，此物得以表示任何 callable entity（可调用物，也就是任何函数或函数对象），只要其签名符合目标。假设我们想注册一个 callback 函数，该函数接受一个 `int` 并返回一个 `string`，我们可以这么写：
 
 ```cpp
-  void registerCallback(std::string func(int));  // 参数类型是函数，该函数接受一个int并返回一个string
+void registerCallback(std::string func(
+    int));  // 参数类型是函数，该函数接受一个int并返回一个string
 ```
 
 其中参数名称 `func` 可有可无，所以上述的 `registerCallback` 也可以这样声明：
 
 ```cpp
-  void registerCallback(std::string (int));  // 与上同；参数名称略而未写
+void registerCallback(std::string(int));  // 与上同；参数名称略而未写
 ```
 
 注意这里的"`std::string`（`int`）”是个函数签名。tr1::`function` 使上述的 `registerCallback` 有可能更富弹性地接受任何可调用物（callable entity），只要这个可调用物接受一个 `int` 或任何可被转换为 `int` 的东西，并返回一个 `string` 或任何可被转换为 `string` 的东西。tr1::`function` 是个 `template`，以其目标函数的签名（target `function` signature）为参数：
 
 ```cpp
-  void registerCallback(std::tr1::function<std::string (int)> func);  // 参数“func”接受任何可调用物（callableentity）
-                                                                      // 只要该“可调用物”的签名与"std::string（int）”一致
+void registerCallback(
+    std::tr1::function<std::string(int)>
+        func);  // 参数“func”接受任何可调用物（callableentity）
+                // 只要该“可调用物”的签名与"std::string（int）”一致
 ```
 
 这种弹性真令人惊讶，我尽最大的努力在[条款 35](./item-35.md) 示范了它的用法。
@@ -81,8 +84,8 @@ TR1 自身只是一份文档 1。为了取得它所规范的那些机能，你�
 
 ```cpp
 namespace std {
-  namespace tr1 = ::boost;  // namespace std::tr1是
-                            // namespaceboost的一个别名
+namespace tr1 = ::boost;  // namespace std::tr1是
+                          // namespaceboost的一个别名
 }
 ```
 

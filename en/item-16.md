@@ -3,7 +3,7 @@
 What’s wrong with this picture?
 
 ```cpp
-std::string *stringArray = new std::string[100];
+std::string* stringArray = new std::string[100];
 
 ...
 
@@ -27,15 +27,15 @@ This is just an example, of course. Compilers aren’t required to implement thi
 When you use `delete` on a pointer, the only way for `delete` to know whether the array size information is there is for you to tell it. If you use brackets in your use of `delete`, `delete` assumes an array is pointed to. Otherwise, it assumes that a single object is pointed to:
 
 ```cpp
-std::string *stringPtr1 = new std::string;
+std::string* stringPtr1 = new std::string;
 
-std::string *stringPtr2 = new std::string[100];
+std::string* stringPtr2 = new std::string[100];
 
 ...
 
-delete stringPtr1;                    // delete an object
+delete stringPtr1;  // delete an object
 
-delete [] stringPtr2;                 // delete an array of objects
+delete[] stringPtr2;  // delete an array of objects
 ```
 
 What would happen if you used the “`[]`” form on `stringPtr1`? The result is undefined, but it’s unlikely to be pretty. Assuming the layout above, `delete` would read some memory and interpret what it read as an array size, then start invoking that many destructors, oblivious to the fact that the memory it’s working on not only isn’t in the array, it’s also probably not holding objects of the type it’s busy destructing.
@@ -49,24 +49,24 @@ This is a particularly important rule to bear in mind when you are writing a cla
 This rule is also noteworthy for the `typedef`-inclined, because it means that a `typedef`’s author must document which form of `delete` should be employed when `new` is used to conjure up objects of the `typedef` type. For example, consider this `typedef`:
 
 ```cpp
-typedef std::string AddressLines[4];    // a person's address has 4 lines,
-                                        // each of which is a string
+typedef std::string AddressLines[4];  // a person's address has 4 lines,
+                                      // each of which is a string
 ```
 
 Because `AddressLines` is an array, this use of `new`,
 
 ```cpp
-std::string *pal = new AddressLines;   // note that "new AddressLines"
-                                       // returns a string*, just like
-                                       // "new string[4]" would
+std::string* pal = new AddressLines;  // note that "new AddressLines"
+                                      // returns a string*, just like
+                                      // "new string[4]" would
 ```
 
 must be matched with the <em>array</em> form of `delete`:
 
 ```cpp
-delete pal;                          // undefined!
+delete pal;  // undefined!
 
-delete [] pal;                       // fine
+delete[] pal;  // fine
 ```
 
 To avoid such confusion, abstain from `typedef`s for array types. That’s easy, because the standard C++ library (see [Item 54](./item-54.md)) includes `string` and `vector`, and those templates reduce the need for dynamically allocated arrays to nearly zero. Here, for example, `AddressLines` could be defined to be a `vector` of `string`s, i.e., the type `vector<string>`.

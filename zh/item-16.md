@@ -5,7 +5,7 @@ Use the same form in corresponding uses of new and delete.
 以下动作有什么错？
 
 ```cpp
-std::string *stringArray = new std::string[100];
+std::string* stringArray = new std::string[100];
 
 ...
 
@@ -29,15 +29,15 @@ delete stringArray;
 当你对着一个指针使用 `delete`，唯一能够让 `delete` 知道内存中是否存在一个“数组大小记录”的办法就是：由你来告诉它。如果你使用 `delete` 时加上中括号（方括号），`delete` 便认定指针指向一个数组，否则它便认定指针指向单一对象：
 
 ```cpp
-std::string *stringPtr1 = new std::string;
+std::string* stringPtr1 = new std::string;
 
-std::string *stringPtr2 = new std::string[100];
+std::string* stringPtr2 = new std::string[100];
 
 ...
 
-delete stringPtr1;     // 删除一个对象
+delete stringPtr1;  // 删除一个对象
 
-delete [] stringPtr2;  // 删除一个由对象组成的数组
+delete[] stringPtr2;  // 删除一个由对象组成的数组
 ```
 
 如果你对 `stringPtr1` 使用“`delete[]`”形式，会发生什么事？结果未有定义，但不太可能让人愉快。假设内存布局如上，`delete` 会读取若干内存并将它解释为“数组大小”，然后开始多次调用析构函数，浑然不知它所处理的那块内存不但不是个数组，也或许并未持有它正忙着销毁的那种类型的对象。
@@ -58,7 +58,7 @@ typedef std::string AddressLines[4];  // 每个人的地址有4行，
 由于 `AddressLines` 是个数组，如果这样使用 `new`：
 
 ```cpp
-std::string *pal = new AddressLines;  // 注意，"newAddressLines”返回
+std::string* pal = new AddressLines;  // 注意，"newAddressLines”返回
                                       // 一个string*，就像
                                       // "new string[4]"一样。
 ```
@@ -66,9 +66,9 @@ std::string *pal = new AddressLines;  // 注意，"newAddressLines”返回
 那就必须匹配“数组形式”的 `delete`：
 
 ```cpp
-delete pal;     // 行为未有定义！
+delete pal;  // 行为未有定义！
 
-delete [] pal;  // 很好。
+delete[] pal;  // 很好。
 ```
 
 为避免诸如此类的错误，最好尽量不要对数组形式做 typedefs 动作。这很容易达成，因为 C++ 标准程序库（[条款 54](./item-54.md)）含有 `string`，`vector` 等 templates，可将数组的需求降至几乎为零。例如你可以将本例的 `AddressLines` 定义为“由 strings 组成的一个 `vector`”，也就是其类型为 `vector`&lt;`string`&gt;。

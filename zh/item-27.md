@@ -25,11 +25,11 @@ C++ 还提供四种新式转型（常常被称为 `new`-style 或 C++-style cast
 ```cpp
 const_cast<T>(expression)
 
-dynamic_cast<T>(expression)
+    dynamic_cast<T>(expression)
 
-reinterpret_cast<T>(expression)
+        reinterpret_cast<T>(expression)
 
-static_cast<T>(expression)
+            static_cast<T>(expression)
 ```
 
 各有不同的目的：
@@ -51,8 +51,8 @@ public:
 
 void doSomeWork(const Widget& w);
 
-doSomeWork(Widget(15));               // 以一个int加上“函数风格”的
-                                      // 转型动作创建一个widget。
+doSomeWork(Widget(15));  // 以一个int加上“函数风格”的
+                         // 转型动作创建一个widget。
 
 doSomeWork(static_cast<Widget>(15));  // 以-个int加上“C++风格”的
                                       // 转型动作创建一个Widget。
@@ -65,19 +65,23 @@ doSomeWork(static_cast<Widget>(15));  // 以-个int加上“C++风格”的
 ```cpp
 int x, y;
 ...
-double d = static_cast<double>(x)/y;  // x除以y，使用浮点数除法
+double d = static_cast<double>(x) / y;  // x除以y，使用浮点数除法
 ```
 
 将 intx 转型为 `double` 几乎肯定会产生一些代码，因为在大部分计算器体系结构中，`int` 的底层表述不同于 `double` 的底层表述。这或许不会让你惊讶，但下面这个例子就有可能让你稍微睁大眼睛了：
 
 ```cpp
-class Base { ... };
+class Base {
+  ...
+};
 
-class Derived: public Base { ... };
+class Derived : public Base {
+  ...
+};
 
 Derived d;
 
-Base *pb = &d;  // 隐喻地将Derived*转换为Base*
+Base* pb = &d;  // 隐喻地将Derived*转换为Base*
 ```
 
 这里我们不过是建立一个 base `class` 指针指向一个 derived `class` 对象，但有时候上述的两个指针值并不相同。这种情况下会有个偏移量（offset）在运行期被施行于 `Derived`&#42;指针身上，用以取得正确的 `Base`&#42;指针值。
@@ -89,24 +93,23 @@ Base *pb = &d;  // 隐喻地将Derived*转换为Base*
 另一件关于转型的有趣事情是：我们很容易写出某些似是而非的代码（在其他语言中也许真是对的）。例如许多应用框架（application frameworks）都要求 derived classes 内的 `virtual` 函数代码的第一个动作就先调用 base `class` 的对应函数。假设我们有个 `Window` base `class` 和一个 `SpecialWindow` derived `class`，两者都定义了 `virtual` 函数 `onResize`。进一步假设 `SpecialWindow` 的 `onResize` 函数被要求首先调用 `Window` 的 `onResize`。下面是实现方式之一，它看起来对，但实际上错：
 
 ```cpp
-class Window {                              // baseclass
+class Window {  // baseclass
 public:
-  virtual void onResize() { ... }           // baseonResize实现代码
+  virtual void onResize(){...}  // baseonResize实现代码
   ...
 };
 
-class SpecialWindow: public Window {        // derivedclass
+class SpecialWindow : public Window {  // derivedclass
 public:
   virtual void onResize() {                 // derivedonResize实现代码
     static_cast<Window>(*this).onResize();  // 将*this转型为Window，
                                             // 然后调用其onResize；
                                             // 这不可行！
 
-    ...                                     // 这里进行Specialwindow专属行为。
+    ...  // 这里进行Specialwindow专属行为。
   }
 
   ...
-
 };
 ```
 
@@ -115,7 +118,7 @@ public:
 解决之道是拿掉转型动作，代之以你真正想说的话。你并不想哄骗编译器将&#42;`this` 视为一个 base `class` 对象，你只是想调用 base `class` 版本的 `onResize` 函数，令它作用于当前对象身上。所以请这么写：
 
 ```cpp
-class SpecialWindow: public Window {
+class SpecialWindow : public Window {
 public:
   virtual void onResize() {
     Window::onResize();  // 调用window：:onResize作用于*this身上
@@ -123,7 +126,6 @@ public:
   }
 
   ...
-
 };
 ```
 
@@ -136,25 +138,28 @@ public:
 第一，使用容器并在其中存储直接指向 derived `class` 对象的指针（通常是智能指针，见[条款 13](./item-13.md)），如此便消除了“通过 base `class` 接口处理对象”的需要。假设先前的 `Window`/`SpecialWindow` 继承体系中只有 SpecialWindows 才支持闪烁效果，试着不要这样做：
 
 ```cpp
-class Window { ... };
+class Window {
+  ...
+};
 
-class SpecialWindow: public Window {
+class SpecialWindow : public Window {
 public:
   void blink();
   ...
 };
 
-typedef                                            // 关于tr1::shared_ptr
-  std::vector<std::tr1::shared_ptr<Window> > VPW;  // 见条款13.
+typedef  // 关于tr1::shared_ptr
+    std::vector<std::tr1::shared_ptr<Window> >
+        VPW;  // 见条款13.
 
 VPW winPtrs;
 
 ...
 
-for (VPW::iterator iter = winPtrs.begin();         // 不希望使用
-    iter != winPtrs.end();
-    ++iter) {                                      // dynamic_cast.
-  if (SpecialWindow *psw = dynamic_cast<SpecialWindow*>(iter->get()))
+for (VPW::iterator iter = winPtrs.begin();  // 不希望使用
+     iter != winPtrs.end();
+     ++iter) {  // dynamic_cast.
+  if (SpecialWindow* psw = dynamic_cast<SpecialWindow*>(iter->get()))
     psw->blink();
 }
 ```
@@ -169,8 +174,8 @@ VPSW winPtrs;
 ...
 
 for (VPSW::iterator iter = winPtrs.begin();  // 这样写比较好，
-    iter != winPtrs.end();                   // 不使用dynamic_cast
-    ++iter)
+     iter != winPtrs.end();                  // 不使用dynamic_cast
+     ++iter)
   (*iter)->blink();
 ```
 
@@ -181,28 +186,27 @@ for (VPSW::iterator iter = winPtrs.begin();  // 这样写比较好，
 ```cpp
 class Window {
 public:
-  virtual void blink() {}       // 缺省实现代码“什么也没做”；
-                                // 条款34告诉你为什么
-  ...                           // 缺省实现代码可能是个饿主意。
+  virtual void blink() {}  // 缺省实现代码“什么也没做”；
+                           // 条款34告诉你为什么
+  ...                      // 缺省实现代码可能是个饿主意。
 };
 
-class SpecialWindow: public Window {
+class SpecialWindow : public Window {
 public:
-  virtual void blink() { ... }  // 在此class内，
-                                // blink做某些事。
+  virtual void blink(){...}  // 在此class内，
+                             // blink做某些事。
   ...
 };
 
 typedef std::vector<std::tr1::shared_ptr<Window> > VPW;
 
-VPW winPtrs;                    // 容器，内含指针，指向
-                                // 所有可能的Window类型。
+VPW winPtrs;  // 容器，内含指针，指向
+              // 所有可能的Window类型。
 ...
 
-for (VPW::iterator iter = winPtrs.begin();
-    iter != winPtrs.end();
-    ++iter)                     // 注意，这里没有
-  (*iter)->blink();             // dynamic_cast。
+for (VPW::iterator iter = winPtrs.begin(); iter != winPtrs.end();
+     ++iter)         // 注意，这里没有
+  (*iter)->blink();  // dynamic_cast。
 ```
 
 不论哪一种写法一“使用类型安全容器”或“将 `virtual` 函数往继承体系上方移动”—都并非放之四海皆准，但在许多情况下它们都提供一个可行的 `dynamic_cast` 替代方案。当它们有此功效时，你应该欣然拥抱它们。
@@ -210,20 +214,23 @@ for (VPW::iterator iter = winPtrs.begin();
 绝对必须避免的一件事是所谓的“连串（cascading）dynamic&#95;casts”，也就是看起来像这样的东西：
 
 ```cpp
-class Window { ... };
-...                                        // derived classes 定义在这里
+class Window {
+  ...
+};
+...  // derived classes 定义在这里
 typedef std::vector<std::tr1::shared_ptr<Window> > VPW;
-VPW winPtrs;
+VPW                                                winPtrs;
 ...
-for (VPW::iterator iter = winPtrs.begin();
-     iter != winPtrs.end(); ++iter)
-{
-  if (SpecialWindow1 * psw1 =
-        dynamic_cast<SpecialWindow1*>(iter->get())) { ... }
-  else if (SpecialWindow2 * psw2 =
-             dynamic_cast<SpecialWindow2*>(iter->get())) { ... }
-  else if (SpecialWindow3 * psw3 =
-             dynamic_cast<SpecialWindow3*>(iter->get())) { ... }
+for (VPW::iterator iter = winPtrs.begin(); iter != winPtrs.end(); ++iter) {
+  if (SpecialWindow1* psw1 = dynamic_cast<SpecialWindow1*>(iter->get())) {
+    ...
+  } else if (SpecialWindow2* psw2
+             = dynamic_cast<SpecialWindow2*>(iter->get())) {
+    ...
+  } else if (SpecialWindow3* psw3
+             = dynamic_cast<SpecialWindow3*>(iter->get())) {
+    ...
+  }
   ...
 }
 ```

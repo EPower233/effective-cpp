@@ -29,15 +29,15 @@ There is a small C++ vocabulary that every programmer should understand. The fol
 A <strong>declaration</strong> tells compilers about the name and type of something, but it omits certain details. These are declarations:
 
 ```cpp
-extern int x;                                 // object declaration
+extern int x;  // object declaration
 
-std::size_t numDigits(int number);            // function declaration
+std::size_t numDigits(int number);  // function declaration
 
-class Widget;                                 // class declaration
+class Widget;  // class declaration
 
-template<typename T>                          // template declaration
-class GraphNode;                              // (see Item 42 for info on
-                                              // the use of "typename")
+template <typename T>  // template declaration
+class GraphNode;       // (see Item 42 for info on
+                       // the use of "typename")
 ```
 
 Note that I refer to the integer `x` as an “object,” even though it’s of built-in type. Some people reserve the name “object” for variables of user-defined type, but I’m not one of them. Also note that the function `numDigits`’ return type is `std::size_t`, i.e., the type `size_t` in namespace `std`. That namespace is where virtually everything in C++’s standard library is located. However, because C’s standard library (the one from C89, to be precise) can also be used in C++, symbols inherited from C (such as `size_t`) may exist at global scope, inside `std`, or both, depending on which headers have been `#include`d. In this book, I assume that C++ headers have been `#include`d, and that’s why I refer to `std::size_t` instead of just `size_t`. When referring to components of the standard library in prose, I typically omit references to `std`, relying on you to recognize that things like `size_t`, `vector`, and `cout` are in `std`. In example code, I always include `std`, because real code won’t compile without it.
@@ -49,25 +49,25 @@ Each function’s declaration reveals its <strong>signature</strong>, i.e., its 
 A <strong>definition</strong> provides compilers with the details a declaration omits. For an object, the definition is where compilers set aside memory for the object. For a function or a function template, the definition provides the code body. For a class or a class template, the definition lists the members of the class or template:
 
 ```cpp
-int x;                                           // object definition
+int x;  // object definition
 
-std::size_t numDigits(int number)                // function definition.
-{                                                // (This function returns
-  std::size_t digitsSoFar = 1;                   // the number of digits
-                                                 // in its parameter.)
+std::size_t numDigits(int number)  // function definition.
+{                                  // (This function returns
+  std::size_t digitsSoFar = 1;     // the number of digits
+                                   // in its parameter.)
   while ((number /= 10) != 0) ++digitsSoFar;
 
   return digitsSoFar;
 }
 
-class Widget {                                   // class definition
+class Widget {  // class definition
 public:
   Widget();
   ~Widget();
   ...
 };
 
-template<typename T>                             // template definition
+template <typename T>  // template definition
 class GraphNode {
 public:
   GraphNode();
@@ -81,40 +81,40 @@ public:
 ```cpp
 class A {
 public:
-  A();                                     // default constructor
+  A();  // default constructor
 };
 
 class B {
 public:
-  explicit B(int x = 0, bool b = true);    // default constructor; see below
-};                                         // for info on "explicit"
+  explicit B(int x = 0, bool b = true);  // default constructor; see below
+};  // for info on "explicit"
 class C {
 public:
-  explicit C(int x);                       // not a default constructor
+  explicit C(int x);  // not a default constructor
 };
 ```
 
 The constructors for classes `B` and `C` are declared `explicit` here. That prevents them from being used to perform implicit type conversions, though they may still be used for explicit type conversions:
 
 ```cpp
-void doSomething(B bObject);        // a function taking an object of
-                                    // type B
+void doSomething(B bObject);  // a function taking an object of
+                              // type B
 
-B bObj1;                            // an object of type B
+B bObj1;  // an object of type B
 
-doSomething(bObj1);                 // fine, passes a B to doSomething
+doSomething(bObj1);  // fine, passes a B to doSomething
 
-B bObj2(28);                        // fine, creates a B from the int 28
-                                    // (the bool defaults to true)
+B bObj2(28);  // fine, creates a B from the int 28
+              // (the bool defaults to true)
 
-doSomething(28);                    // error! doSomething takes a B,
-                                    // not an int, and there is no
-                                    // implicit conversion from int to B
+doSomething(28);  // error! doSomething takes a B,
+                  // not an int, and there is no
+                  // implicit conversion from int to B
 
-doSomething(B(28));                 // fine, uses the B constructor to
-                                    // explicitly convert (i.e., cast) the
-                                    // int to a B for this call. (See
-                                    // Item 27 for info on casting.)
+doSomething(B(28));  // fine, uses the B constructor to
+                     // explicitly convert (i.e., cast) the
+                     // int to a B for this call. (See
+                     // Item 27 for info on casting.)
 ```
 
 Constructors declared `explicit` are usually preferable to non-`explicit` ones, because they prevent compilers from performing unexpected (often unintended) type conversions. Unless I have a good reason for allowing a constructor to be used for implicit type conversions, I declare it `explicit`. I encourage you to follow the same policy.
@@ -126,24 +126,24 @@ The <strong>copy constructor</strong> is used to initialize an object with a dif
 ```cpp
 class Widget {
 public:
-  Widget();                               // default constructor
-  Widget(const Widget& rhs);              // copy constructor
-  Widget& operator=(const Widget& rhs);   // copy assignment operator
+  Widget();                              // default constructor
+  Widget(const Widget& rhs);             // copy constructor
+  Widget& operator=(const Widget& rhs);  // copy assignment operator
   ...
 };
 
-Widget w1;                                // invoke default constructor
+Widget w1;  // invoke default constructor
 
-Widget w2(w1);                            // invoke copy constructor
+Widget w2(w1);  // invoke copy constructor
 
-w1 = w2;                                  // invoke copy
-                                          // assignment operator
+w1 = w2;  // invoke copy
+          // assignment operator
 ```
 
 Read carefully when you see what appears to be an assignment, because the “`=`” syntax can also be used to call the copy constructor:
 
 ```cpp
-Widget w3 = w2;                         // invoke copy constructor!
+Widget w3 = w2;  // invoke copy constructor!
 ```
 
 Fortunately, copy construction is easy to distinguish from copy assignment. If a new object is being defined (such as `w3` in the statement above), a constructor has to be called; it can’t be an assignment. If no new object is being defined (such as in the “`w1 = w2`” statement above), no constructor can be involved, so it’s an assignment.
@@ -167,15 +167,15 @@ The <strong>STL</strong> is the Standard Template Library, the part of C++’s s
 Programmers coming to C++ from languages like Java or C&#35; may be surprised at the notion of <strong>undefined behavior</strong>. For a variety of reasons, the behavior of some constructs in C++ is literally not defined: you can’t reliably predict what will happen at runtime. Here are two examples of code with undefined behavior:
 
 ```cpp
-int *p = 0;                        // p is a null pointer
+int* p = 0;  // p is a null pointer
 
-std::cout << *p;                   // dereferencing a null pointer
-                                   // yields undefined behavior
-char name[] = "Darla";             // name is an array of size 6 (don't
-                                   // forget the trailing null!)
+std::cout << *p;        // dereferencing a null pointer
+                        // yields undefined behavior
+char name[] = "Darla";  // name is an array of size 6 (don't
+                        // forget the trailing null!)
 
-char c = name[10];                 // referring to an invalid array index
-                                   // yields undefined behavior
+char c = name[10];  // referring to an invalid array index
+                    // yields undefined behavior
 ```
 
 To emphasize that the results of undefined behavior are not predictable and may be very unpleasant, experienced C++ programmers often say that programs with undefined behavior can erase your hard drive. It’s true: a program with undefined behavior <em>could</em> erase your hard drive. But it’s not probable. More likely is that the program will behave erratically, sometimes running normally, other times crashing, still other times producing incorrect results. Effective C++ programmers do their best to steer clear of undefined behavior. In this book, I point out a number of places where you need to be on the lookout for it.
@@ -195,7 +195,7 @@ When referring to constructors and destructors in code comments, I sometimes use
 I have tried to select meaningful names for objects, classes, functions, templates, etc., but the meanings behind some of my names may not be immediately apparent. Two of my favorite parameter names, for example, are `lhs` and `rhs`. They stand for “left-hand side” and “right-hand side,” respectively. I often use them as parameter names for functions implementing binary operators, e.g., `operator==` and `operator*`. For example, if `a` and `b` are objects representing rational numbers, and if `Rational` objects can be multiplied via a non-member `operator*` function (as [Item 24](./item-24.md) explains is likely to be the case), the expression
 
 ```cpp
-a * b
+a* b
 ```
 
 is equivalent to the function call
@@ -217,12 +217,12 @@ For member functions, the left-hand argument is represented by the `this` pointe
 I often name pointers following the rule that a pointer to an object of type `T` is called `pt`, “pointer to T.” Here are some examples:
 
 ```cpp
-Widget *pw;                         // pw = ptr to Widget
+Widget* pw;  // pw = ptr to Widget
 
 class Airplane;
-Airplane *pa;                       // pa = ptr to Airplane
+Airplane* pa;  // pa = ptr to Airplane
 class GameCharacter;
-GameCharacter *pgc;                 // pgc = ptr to GameCharacter
+GameCharacter* pgc;  // pgc = ptr to GameCharacter
 ```
 
 I use a similar convention for references: `rw` might be a reference to a `Widget` and `ra` a reference to an `Airplane`.

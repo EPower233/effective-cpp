@@ -27,13 +27,13 @@ Now, there are rules that describe when object initialization is guaranteed to t
 The best way to deal with this seemingly indeterminate state of affairs is to <em>always</em> initialize your objects before you use them. For non-member objects of built-in types, you’ll need to do this manually. For example:
 
 ```cpp
-int x = 0;                                // manual initialization of an int
+int x = 0;  // manual initialization of an int
 
-const char * text = "A C-style string";   // manual initialization of a
-                                          // pointer (see also Item 3)
+const char* text = "A C-style string";  // manual initialization of a
+                                        // pointer (see also Item 3)
 
-double d;                                 // "initialization" by reading from
-std::cin >> d;                            // an input stream
+double d;       // "initialization" by reading from
+std::cin >> d;  // an input stream
 ```
 
 For almost everything else, the responsibility for initialization falls on constructors. The rule there is simple: make sure that all constructors initialize everything in the object.
@@ -41,25 +41,29 @@ For almost everything else, the responsibility for initialization falls on const
 The rule is easy to follow, but it’s important not to confuse assignment with initialization. Consider a constructor for a class representing entries in an address book:
 
 ```cpp
-class PhoneNumber { ... };
-
-class ABEntry {                       // ABEntry = "Address Book Entry"
-public:
-  ABEntry(const std::string& name, const std::string& address,
-           const std::list<PhoneNumber>& phones);
-private:
-  std::string theName;
-  std::string theAddress;
-  std::list<PhoneNumber> thePhones;
-  int numTimesConsulted;
+class PhoneNumber {
+  ...
 };
 
-ABEntry::ABEntry(const std::string& name, const std::string& address,
-                 const std::list<PhoneNumber>& phones)
-{
-  theName = name;                     // these are all assignments,
-  theAddress = address;               // not initializations
-  thePhones = phones;
+class ABEntry {  // ABEntry = "Address Book Entry"
+public:
+  ABEntry(const std::string&            name,
+          const std::string&            address,
+          const std::list<PhoneNumber>& phones);
+
+private:
+  std::string            theName;
+  std::string            theAddress;
+  std::list<PhoneNumber> thePhones;
+  int                    numTimesConsulted;
+};
+
+ABEntry::ABEntry(const std::string&            name,
+                 const std::string&            address,
+                 const std::list<PhoneNumber>& phones) {
+  theName           = name;     // these are all assignments,
+  theAddress        = address;  // not initializations
+  thePhones         = phones;
   numTimesConsulted = 0;
 }
 ```
@@ -69,13 +73,13 @@ This will yield `ABEntry` objects with the values you expect, but it’s still n
 A better way to write the `ABEntry` constructor is to use the member initialization list instead of assignments:
 
 ```cpp
-ABEntry::ABEntry(const std::string& name, const std::string& address,
+ABEntry::ABEntry(const std::string&            name,
+                 const std::string&            address,
                  const std::list<PhoneNumber>& phones)
-: theName(name),
- theAddress(address),                 // these are now all initializations
- thePhones(phones),
- numTimesConsulted(0)
-{}                                    // the ctor body is now empty
+    : theName(name),
+      theAddress(address),  // these are now all initializations
+      thePhones(phones),
+      numTimesConsulted(0) {}  // the ctor body is now empty
 ```
 
 This constructor yields the same end result as the one above, but it will often be more efficient. The assignment-based version first called default constructors to initialize `theName`, `theAddress`, and `thePhones`, then promptly assigned new values on top of the default-constructed ones. All the work performed in those default constructions was therefore wasted. The member initialization list approach avoids that problem, because the arguments in the initialization list are used as constructor arguments for the various data members. In this case, `theName` is copy-constructed from `name`, `theAddress` is copy-constructed from `address`, and `thePhones` is copy-constructed from `phones`. For most types, a single call to a copy constructor is more efficient — sometimes <em>much</em> more efficient — than a call to the default constructor followed by a call to the copy assignment operator.
@@ -84,11 +88,11 @@ For objects of built-in type like `numTimesConsulted`, there is no difference in
 
 ```cpp
 ABEntry::ABEntry()
-: theName(),                         // call theName's default ctor;
- theAddress(),                       // do the same for theAddress;
- thePhones(),                        // and for thePhones;
- numTimesConsulted(0)                // but explicitly initialize
-{}                                   // numTimesConsulted to zero
+    : theName(),            // call theName's default ctor;
+      theAddress(),         // do the same for theAddress;
+      thePhones(),          // and for thePhones;
+      numTimesConsulted(0)  // but explicitly initialize
+{}                          // numTimesConsulted to zero
 ```
 
 Because compilers will automatically call default constructors for data members of user-defined types when those data members have no initializers on the member initialization list, some programmers consider the above approach overkill. That’s understandable, but having a policy of always listing every data member on the initialization list avoids having to remember which data members may go uninitialized if they are omitted. Because `numTimesConsulted` is of a built-in type, for example, leaving it off a member initialization list could open the door to undefined behavior.
@@ -112,16 +116,16 @@ The problem we’re concerned with, then, involves at least two separately compi
 An example will help. Suppose you have a `FileSystem` class that makes files on the Internet look like they’re local. Since your class makes the world look like a single file system, you might create a special object at global or namespace scope representing the single file system:
 
 ```cpp
-class FileSystem {                 // from your library's header file
+class FileSystem {  // from your library's header file
 public:
   ...
-  std::size_t numDisks() const;    // one of many member functions
+  std::size_t numDisks() const;  // one of many member functions
   ...
 };
 
-extern FileSystem tfs;             // declare object for clients to use
-                                   // ("tfs" = "the file system" ); definition
-                                   // is in some .cpp file in your library
+extern FileSystem tfs;  // declare object for clients to use
+                        // ("tfs" = "the file system" ); definition
+                        // is in some .cpp file in your library
 ```
 
 A `FileSystem` object is decidedly non-trivial, so use of the `tfs` object before it has been constructed would be disastrous.
@@ -129,16 +133,15 @@ A `FileSystem` object is decidedly non-trivial, so use of the `tfs` object befor
 Now suppose some client creates a class for directories in a file system. Naturally, their class uses the `tfs` object:
 
 ```cpp
-class Directory {                        // created by library client
+class Directory {  // created by library client
 public:
-   Directory( params );
+  Directory(params);
   ...
 };
 
-Directory::Directory( params )
-{
+Directory::Directory(params) {
   ...
-  std::size_t disks = tfs.numDisks();    // use the tfs object
+  std::size_t disks = tfs.numDisks();  // use the tfs object
   ...
 }
 ```
@@ -146,7 +149,7 @@ Directory::Directory( params )
 Further suppose this client decides to create a single `Directory` object for temporary files:
 
 ```cpp
-Directory tempDir( params );         // directory for temporary files
+Directory tempDir(params);  // directory for temporary files
 ```
 
 Now the importance of initialization order becomes apparent: unless `tfs` is initialized before `tempDir`, `tempDir`’s constructor will attempt to use `tfs` before it’s been initialized. But `tfs` and `tempDir` were created by different people at different times in different source files — they’re non-local static objects defined in different translation units. How can you be sure that `tfs` will be initialized before `tempDir`?
