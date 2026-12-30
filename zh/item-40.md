@@ -117,10 +117,10 @@ public:
 `IPerson` 的客户必须以 `IPerson` 的 pointers 和 references 来编写程序，因为抽象 classes 无法被实体化创建对象。为了创建一些可被当做 `IPerson` 来使用的对象，`IPerson` 的客户使用 factory functions（工厂函数，见[条款 31](./item-31.md)）将“派生自 `IPerson` 的具象 classes”实体化：
 
 ```cpp
-// factoryfunction（工厂函数），根据一个独一无二的数据库D创建一个Person对象。
+// 工厂函数，根据唯一的数据库 ID 创建一个 Person 对象。
 // 条款18告诉你为什么返回类型不是原始指针。
 std::tr1::shared_ptr<IPerson> makePerson(
-    DatabaseID personIdentifier);  // 这个函数从使用者手上取得一个数据库ID
+    DatabaseID personIdentifier);  // 这个函数从使用者手上取得一个数据库 ID
 
 DatabaseID askUserForDatabaseID();
 
@@ -234,8 +234,8 @@ public:
 
 private:                                              // 重新定义
   const char* valueDelimOpen() const { return ""; }   // 继承而来的
-  const char* valueDelimClose() const { return ""; }  // virtual
-                                                      // "界限函数“
+  const char* valueDelimClose() const { return ""; }  // 虚函数
+                                                      // （界限函数）
 };
 ```
 

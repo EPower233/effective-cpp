@@ -52,7 +52,7 @@ public:
 如果 `operator` `new` 接受的参数除了一定会有的那个 `size_t` 之外还有其他，这便是个所谓的 placement `new`。因此，上述的 `operator` `new` 是个 placement 版本。众多 placement `new` 版本中特别有用的一个是“接受一个指针指向对象该被构造之处”，那样的 `operator` `new` 长相如下：
 
 ```cpp
-void* operator new(std::size_t, void* pMemory) throw();  // placement new
+void* operator new(std::size_t, void* pMemory) throw();  // 定位 new（placement new）
 ```
 
 这个版本的 `new` 已被纳入 C++ 标准程序库，你只要 #include&lt;`new`&gt; 就可以取用它。这个 `new` 的用途之一是负责在 `vector` 的未使用空间上创建对象。它同时也是最早的 placement `new` 版本。实际上它正是这个函数的命名根据：一个特定位置上的 `new`。以上说明意味术语 placement `new` 有多重定义。当人们谈到 placement `new`，大多数时候他们谈的是此一特定版本，也就是“唯一额外实参是个 `void`&#42;”，少数时候才是指接受任意额外实参之 `operator` `new`。上下文语境往往也能够使意义不明确的含糊话语清晰起来，但了解这一点相当重要：一般性术语“placement `new`”意味带任意额外参数的 `new`，因为另一个术语“placement `delete`”直接派生自它。稍后我们即将遭遇后者。
@@ -60,7 +60,7 @@ void* operator new(std::size_t, void* pMemory) throw();  // placement new
 现在让我们回到 widgetclass 的声明式，也就是先前我说设计有问题的那个。这里的技术困难在于，那个 `class` 将引起微妙的内存泄漏。考虑以下客户代码，它在动态创建一个 widget 时将相关的分配信息志记（logs）于 `cerr`：
 
 ```cpp
-Widget* pw = new (std::cerr) Widget;  // 调用operatornew并传递cerr为其
+Widget* pw = new (std::cerr) Widget;  // 调用 operator new 并传递 cerr 为其
                                       // ostream实参；这个动作会在widget
                                       // 构造函数抛出异常时泄漏内存
 ```
@@ -100,7 +100,7 @@ Widget* pw = new (std::cerr) Widget;  // 一如以往，但这次不再泄漏
 然而如果没有抛出异常（通常如此），而客户代码中有个对应的 `delete`，会发生什么事：
 
 ```cpp
-delete pw;  // 调用正常的operatordelete
+delete pw;  // 调用正常的 operator delete
 ```
 
 就如上一行注释所言，调用的是正常形式的 `operator` `delete`，而非其 placement 版本。placement `delete` 只有在“伴随 placement `new` 调用而触发的构造函数”出现异常时才会被调用。对着一个指针（例如上述的 `pw`）施行 `delete` 绝不会导致调用 placement `delete`。不，绝对不会。
@@ -121,9 +121,9 @@ public:
   ...
 };
 
-Base* pb = new Base;  // 错误！因为正常形式的operatornew被掩盖.
+Base* pb = new Base;  // 错误！因为正常形式的 operator new 被掩盖.
 
-Base* pb = new (std::cerr) Base;  // 正确，调用Base的placementnew.
+Base* pb = new (std::cerr) Base;  // 正确，调用 Base 的定位 new.
 ```
 
 同样道理，derived classes 中的 `operator` news 会掩盖 global 版本和继承而得的 `operator` `new` 版本：
@@ -140,7 +140,7 @@ public:
 };
 
 Derived* pd = new (std::clog) Derived;  // 错误！因为Base的
-                                        // placementnew被掩盖了。
+                                        // 定位 new 被掩盖了。
 
 Derived* pd = new Derived;  // 没问题，调用Derived的
                             // operator new.
@@ -149,11 +149,11 @@ Derived* pd = new Derived;  // 没问题，调用Derived的
 [条款 33](./item-33.md) 更详细地讨论了这种名称遮掩问题。对于撰写内存分配函数，你需要记住的是，缺省情况下 C++ 在 global 作用域内提供以下形式的 `operator` `new`：
 
 ```cpp
-void* operator new(std::size_t) throw(std::bad_alloc);  // normalnew.
+void* operator new(std::size_t) throw(std::bad_alloc);  // 普通 new
 
-void* operator new(std::size_t, void*) throw();  // placementnew.
+void* operator new(std::size_t, void*) throw();  // 定位 new
 
-void* operator new(std::size_t,                     // nothrownew,
+void* operator new(std::size_t,                     // 不抛异常的 new，
                    const std::nothrow_t&) throw();  // 见条款49。
 ```
 
@@ -164,7 +164,7 @@ void* operator new(std::size_t,                     // nothrownew,
 ```cpp
 class StandardNewDeleteForms {
 public:
-  // normal new/delete
+  // 普通 new/delete
   static void* operator new(std::size_t size) throw(std::bad_alloc) {
     return ::operator new(size);
   }
@@ -172,7 +172,7 @@ public:
   static void operator delete(void* pMemory) throw() {
     ::operator delete(pMemory);
   }
-  // placement new/delete
+  // 定位 new/delete
   static void* operator new(std::size_t size, void* ptr) throw() {
     return ::operator new(size, ptr);
   }
@@ -181,7 +181,7 @@ public:
     return ::operator delete(pMemory, ptr);
   }
 
-  // nothrow new/delete
+  // 不抛异常的 new/delete
   static void* operator new(std::size_t           size,
                             const std::nothrow_t& nt) throw() {
     return ::operator new(size, nt);
@@ -202,11 +202,11 @@ public:
   using StandardNewDeleteForms::operator delete;
 
   static void* operator new(std::size_t   size,       // 添加一个自定的
-                            std::ostream& logStream)  // placement new
+                            std::ostream& logStream)  // 定位 new
       throw(std::bad_alloc);
 
   static void operator delete(void*         pMemory,    // 添加一个对应的
-                              std::ostream& logStream)  // placementdelete
+                              std::ostream& logStream)  // 定位 delete
       throw();
   ...
 };

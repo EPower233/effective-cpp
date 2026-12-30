@@ -49,12 +49,12 @@ public:
   ...
 };
 
-class Derived : public Base  // 假设Derived未声明operatornew
+class Derived : public Base  // 假设 Derived 未声明 operator new
 {
   ...
 };
 
-Derived* p = new Derived;  // 这里调用的是Base::operatornew
+Derived* p = new Derived;  // 这里调用的是 Base::operator new
 ```
 
 如果 `Base` `class` 专属的 `operator` `new` 并非被设计用来对付上述情况（实际上往往如此），处理此情势的最佳做法是将“内存申请量错误”的调用行为改采标准 `operator` `new`，像这样：
@@ -62,7 +62,7 @@ Derived* p = new Derived;  // 这里调用的是Base::operatornew
 ```cpp
 void* Base::operator new(std::size_t size) throw(std::bad_alloc) {
   if (size != sizeof(Base))       // 如果大小错误，
-    return ::operator new(size);  // 令标准的operatornew起而处理。
+    return ::operator new(size);  // 令标准的 operator new 起而处理。
                                   // 否则在这里处理。
 
   ...
@@ -86,7 +86,7 @@ void operator delete(void * rawMemory) throw()
 }
 ```
 
-这个函数的 member 版本也很简单，只需要多加一个动作检查删除数量。万一你的 `class` 专属的 `operator` `new` 将大小有误的分配行为转交`::operator new` 执行，你也必须将大小有误的删除行为转交：:`operator` `delete` 执行：
+这个函数的 member 版本也很简单，只需要多加一个动作检查删除数量。万一你的 `class` 专属的 `operator` `new` 将大小有误的分配行为转交`::operator new` 执行，你也必须将大小有误的删除行为转交 `::operator delete` 执行：
 
 ```cpp
 class Base {             // 一如以往，但此刻重点在 operator delete

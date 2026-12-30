@@ -16,8 +16,8 @@ public:
 };
 
 struct RectData {  // 这些“点”数据用来表现一个矩形
-  Point ulhc;      // ulhc="upperleft-handcomer”（左上角）
-  Point lrhc;      // lrhc="lowerright-handcomer"（右下角）
+  Point ulhc;      // ulhc 表示左上角（upper left-hand corner）
+  Point lrhc;      // lrhc 表示右下角（lower right-hand corner）
 };
 
 class Rectangle {
@@ -97,7 +97,7 @@ const Point* pUpperLeft =  // 取得一个指针指向外框左上点
 
 对 `boundingBox` 的调用获得一个新的、暂时的 `Rectangle` 对象。这个对象没有名称，所以我们权且称它为 `temp`。随后 `upperLeft` 作用于 `temp` 身上，返回一个 reference 指向 `temp` 的一个内部成分，更具体地说是指向一个用以标示 `temp` 的 Points。于是 `pUpperLeft` 指向那个 `Point` 对象。目前为止一切还好，但故事尚未结束，因为在那个语句结束之后，`boundingBox` 的返回值，也就是我们所说的 `temp`，将被销毁，而那间接导致 `temp` 内的 Points 析构。最终导致 `pUpperLeft` 指向一个不再存在的对象；也就是说一旦产出 `pUpperLeft` 的那个语句结束，`pUpperLeft` 也就变成空悬、虚吊（dangling）！
 
-这就是为什么函数如果“返回一个 handle 代表对象内部成分”总是危险的原因。不论这所谓的 handle 是个指针或迭代器或 reference，也不论这个 handle 是否为 `const`，也不论那个返回 handle 的成员函数是否为 `const`。这里的唯一关键是，有个 handle 被传出去了，一旦如此你就是暴露在“handle 比其所指对象更长寿”的风险下。这并不意味你绝对不可以让成员函数返回 handle。有时候你必须那么做。例如 `operator`&#91;&#93;就允许你“摘采”strings 和 vectors 的个别元素，而这些 `operator`&#91;&#93;s 就是返回 references 指向“容器内的数据”（见[条款 3](./item-03.md)），那些数据会随着容器被销毁而销毁。尽管如此，这样的函数毕竟是例外，不是常态。
+这就是为什么函数如果“返回一个 handle 代表对象内部成分”总是危险的原因。不论这所谓的 handle 是个指针或迭代器或 reference，也不论这个 handle 是否为 `const`，也不论那个返回 handle 的成员函数是否为 `const`。这里的唯一关键是，有个 handle 被传出去了，一旦如此你就是暴露在“handle 比其所指对象更长寿”的风险下。这并不意味你绝对不可以让成员函数返回 handle。有时候你必须那么做。例如 `operator[]`就允许你“摘采”strings 和 vectors 的个别元素，而这些 `operator[]` 就是返回 references 指向“容器内的数据”（见[条款 3](./item-03.md)），那些数据会随着容器被销毁而销毁。尽管如此，这样的函数毕竟是例外，不是常态。
 
 ## 请记住
 

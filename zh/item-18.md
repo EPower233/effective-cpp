@@ -125,7 +125,7 @@ std::tr1::shared_ptr<Investment> createInvestment();
 `tr1`::`shared_ptr` 提供的某个构造函数接受两个实参：一个是被管理的指针，另一个是引用次数变成 0 时将被调用的“删除器”。这启发我们创建一个 null `tr1`::`shared_ptr` 并以 `getRidOfInvestment` 作为其删除器，像这样：
 
 ```cpp
-std::tr1::shared_ptr<Investment>  // 企图创建一个nullsharedptr
+std::tr1::shared_ptr<Investment>  // 企图创建一个空的 shared_ptr
     pInv(0, getRidOfInvestment);  // 并携带一个自定的删除器。
                                   // 此式无法通过编译。
 ```
@@ -133,7 +133,7 @@ std::tr1::shared_ptr<Investment>  // 企图创建一个nullsharedptr
 啊呀，这不是有效的 C++。`tr1`::`shared_ptr` 构造函数坚持其第一参数必须是个指针，而 0 不是指针，是个 `int`。是的，它可被转换为指针，但在此情况下并不够好，因为 `tr1`::`shared_ptr` 坚持要一个不折不扣的指针。转型（cast）可以解决这个问题：
 
 ```cpp
-std::tr1::shared_ptr<Investment>       // 建立一个null shared_ptr并以
+std::tr1::shared_ptr<Investment>       // 建立一个空的 shared_ptr 并以
     pInv(static_cast<Investment*>(0),  // getRidOfInvestment为删除器；
          getRidOfInvestment);          // 条款27提到static_cast
 ```

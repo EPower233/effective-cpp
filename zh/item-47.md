@@ -44,10 +44,10 @@ template<typename IterT, typename DistT>
 void advance(IterT& iter, DistT d)
 {
   if (iter is a random access iterator) {
-    iter += d;                           // 针对randomaccess选代器使用选代器算术运算
+    iter += d;                           // 针对随机访问迭代器使用迭代器算术运算
   }
   else {
-    if (d >= 0) { while (d--) ++iter; }  // 针对其他选代器分类
+    if (d >= 0) { while (d--) ++iter; }  // 针对其他迭代器分类
     else { while (d++) --iter; }         // 反复调用++或--
   }
 }
@@ -61,7 +61,7 @@ Traits 并不是 C++ 关键字或一个预先定义好的构件；它们是一�
 
 ```cpp
 template <typename IterT>  // template，用来处理
-struct iterator_traits;    // 选代器分类的相关信息
+struct iterator_traits;    // 迭代器分类的相关信息
 ```
 
 如你所见，`iterator_traits` 是个 `struct`。是的，习惯上 traits 总是被实现为 structs，但它们却又往往被称为 traits classes。
@@ -102,7 +102,7 @@ public:
 
 ```cpp
 // 类型IterT的iterator_category其实就是用来表现“IterT说它自己是什么”。
-// 关于“typedeftypename”的运用，见条款42。
+// 关于“typedef typename”的运用，见条款42。
 template <typename IterT>
 struct iterator_traits {
   typedef typename IterT::iterator_category iterator_category;
@@ -152,15 +152,15 @@ void advance(IterT& iter, DistT d)
 ```cpp
 template <typename IterT, typename DistT>  // 这份实现用于
 void doAdvance(IterT& iter,
-               DistT  d,                         // randomaccess
-               std::random_access_iterator_tag)  // 选代器
+               DistT  d,                         // 随机访问
+               std::random_access_iterator_tag)  // 迭代器
 {
   iter += d;
 }
 
 template <typename IterT, typename DistT>  // 这份实现用于
 void doAdvance(IterT& iter,
-               DistT  d,                         // bidirectional
+               DistT  d,                         // 双向
                std::bidirectional_iterator_tag)  // 迭代器
 {
   if (d >= 0) {
@@ -172,7 +172,7 @@ void doAdvance(IterT& iter,
 
 template <typename IterT, typename DistT>  // 这份实现用于
 void doAdvance(IterT& iter,
-               DistT  d,  // input选代器
+               DistT  d,  // 输入迭代器
                std::input_iterator_tag) {
   if (d < 0) {
     throw std::out_of_range("Negative distance");  // 详下
@@ -183,14 +183,14 @@ void doAdvance(IterT& iter,
 
 由于 `forward_iterator_tag` 继承自 `input_iterator_tag`，所以上述 `doAdvance` 的 `input_iterator_tag` 版本也能够处理 `forward` 迭代器。这是 `iterator_tag` structs 继承关系带来的一项红利。实际上这也是 `public` 继承带来的部分好处：针对 base `class` 编写的代码用于 derived `class` 身上也行得通。
 
-`advance` 函数规范说，如果面对的是 random access 和 bidirectional 迭代器，则接受正距离和负距离；但如果面对的是 `forward` 或 input 迭代器，则移动负距离会导致不明确（未定义）行为。我所检验过的实现码都假设 d 不为负，于是直接进入一个长的循环选代，等待计数器降为 0。上述代码中我以抛出异常取而代之。两种做法都有根据，但“无法预言发生何事”是“不明确行为”之祸源所在。有了这些 `doAdvance` 重载版本，`advance` 需要做的只是调用它们并额外传递一个对象，后者必须带有适当的迭代器分类。于是编译器运用重载解析机制（overloading resolution）调用适当的实现代码：
+`advance` 函数规范说，如果面对的是 random access 和 bidirectional 迭代器，则接受正距离和负距离；但如果面对的是 `forward` 或 input 迭代器，则移动负距离会导致不明确（未定义）行为。我所检验过的实现码都假设 d 不为负，于是直接进入一个长的循环迭代，等待计数器降为 0。上述代码中我以抛出异常取而代之。两种做法都有根据，但“无法预言发生何事”是“不明确行为”之祸源所在。有了这些 `doAdvance` 重载版本，`advance` 需要做的只是调用它们并额外传递一个对象，后者必须带有适当的迭代器分类。于是编译器运用重载解析机制（overloading resolution）调用适当的实现代码：
 
 ```cpp
 template <typename IterT, typename DistT>
 void advance(IterT& iter, DistT d) {
   doAdvance(  // 调用的doAdvance版本
       iter,
-      d,        // 对iter之选代器分类而言
+      d,        // 对 iter 之迭代器分类而言
       typename  // 必须是适当的。
       std::iterator_traits<IterT>::iterator_category());
 }

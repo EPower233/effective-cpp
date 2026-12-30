@@ -44,7 +44,7 @@ void registerCallback(std::string(int));  // 与上同；参数名称略而未�
 ```cpp
 void registerCallback(
     std::tr1::function<std::string(int)>
-        func);  // 参数“func”接受任何可调用物（callableentity）
+        func);  // 参数“func”接受任何可调用物（callable entity）
                 // 只要该“可调用物”的签名与"std::string（int）”一致
 ```
 
@@ -85,7 +85,7 @@ TR1 自身只是一份文档 1。为了取得它所规范的那些机能，你�
 ```cpp
 namespace std {
 namespace tr1 = ::boost;  // namespace std::tr1是
-                          // namespaceboost的一个别名
+                          // 命名空间 boost 的一个别名
 }
 ```
 

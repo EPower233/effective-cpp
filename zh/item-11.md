@@ -70,7 +70,7 @@ Widget& Widget::operator=(const Widget& rhs)  // 一份不安全的operator=实�
 
 ```cpp
 Widget& Widget::operator=(const Widget& rhs) {
-  if (this == &rhs) return *this;  // 证同测试（identitytest）：
+  if (this == &rhs) return *this;  // 检查是否为同一个对象（identity test）：
                                    // 如果是自我赋值，就不做任何事。
   delete pb;
   pb = new Bitmap(*rhs.pb);
@@ -119,7 +119,7 @@ Widget& Widget::operator=(const Widget& rhs) {
 
 ```cpp
 Widget& Widget::operator=(Widget rhs)  // rhs是被传对象的一份复件（副本）
-                                       // 注意这里是passbyvalue.
+                                       // 注意这里按值传递。
 {
   swap(rhs);  // 将*this的数据和复件/副本的数据互换
   return *this;

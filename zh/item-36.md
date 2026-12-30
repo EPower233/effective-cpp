@@ -2,7 +2,7 @@
 
 Never redefine an inherited non-virtual function.
 
-假设我告诉你，classD 系由 classB 以 `public` 形式派生而来，classB 定义有一个 `public` 成员函数 `mf`。由于 `mf` 的参数和返回值都不重要，所以我假设两者皆为 `void`。换句话说我的意思是：
+假设我告诉你，`class D` 系由 `class B` 以 `public` 形式派生而来，`class B` 定义有一个 `public` 成员函数 `mf`。由于 `mf` 的参数和返回值都不重要，所以我假设两者皆为 `void`。换句话说我的意思是：
 
 ```cpp
 class B {
@@ -45,21 +45,21 @@ pD->mf();  // 经由该指针调用mf
 ```cpp
 class D : public B {
 public:
-  void mf();  // 遮掩（hides）了B：:mf；见条款33
+  void mf();  // 遮掩（hides）了 B::mf；见条款33
 
   ...
 };
 
-pB->mf();  // 调用B：：mf
+pB->mf();  // 调用 B::mf
 
-pD->mf();  // 调用D：：mf
+pD->mf();  // 调用 D::mf
 ```
 
 造成此一两面行为的原因是，non-virtual 函数如 B::`mf` 和 D::`mf` 都是静态绑定（statically bound，见[条款 37](./item-37.md)）。这意思是，由于 `pB` 被声明为一个 pointer-to-B，通过 `pB` 调用的 non-virtual 函数永远是 B 所定义的版本，即使 `pB` 指向一个类型为“B 派生之 `class`”的对象，一如本例。
 
 但另一方面，`virtual` 函数却是动态绑定（dynamically bound，见[条款 37](./item-37.md)），所以它们不受这个问题之苦。如果 `mf` 是个 `virtual` 函数，不论是通过 `pB` 或 `pD` 调用 `mf`，都会导致调用 D::`mf`，因为 `pB` 和 `pD` 真正指的都是一个类型为 D 的对象。
 
-如果你正在编写 classD 并重新定义继承自 classB 的 non-virtual 函数 `mf`，D 对象很可能展现出精神分裂的不一致行径。更明确地说，当 `mf` 被调用，任何一个 D 对象都可能表现出 B 或 D 的行为；决定因素不在对象自身，而在于“指向该对象之指针”当初的声明类型。References 也会展现和指针一样难以理解的行径。
+如果你正在编写 `class D` 并重新定义继承自 `class B` 的 non-virtual 函数 `mf`，D 对象很可能展现出精神分裂的不一致行径。更明确地说，当 `mf` 被调用，任何一个 D 对象都可能表现出 B 或 D 的行为；决定因素不在对象自身，而在于“指向该对象之指针”当初的声明类型。References 也会展现和指针一样难以理解的行径。
 
 但那只是实务面上的讨论。我知道你真正想要的是理论层面的理由（关于“绝不重新定义继承而来的 non-virtual 函数”这回事）。我很乐意为你服务。
 

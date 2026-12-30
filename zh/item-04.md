@@ -37,7 +37,7 @@ const char* text = "A C-style string";  // 对指针进行手工初始化
                                         // （亦见条款3）
 
 double d;
-std::cin >> d;  // 以读取inputstream的方式完成初始化.
+std::cin >> d;  // 通过读取输入流完成初始化。
 ```
 
 至于内置类型以外的任何其他东西，初始化责任落在构造函数（constructors）身上。规则很简单：确保每一个构造函数都将对象的每一个成员初始化。
@@ -49,7 +49,7 @@ class PhoneNumber {
   ...
 };
 
-class ABEntry {  // ABEntry="AddressBookEntry”
+class ABEntry {  // ABEntry 即 AddressBookEntry（通讯录条目）
 public:
   ABEntry(const std::string&            name,
           const std::string&            address,
@@ -128,7 +128,7 @@ public:
 };
 
 extern FileSystem tfs;  // 预备给客户使用的对象；
-                        // tfs代表"thefilesystem”
+                        // tfs 代表“文件系统”（the file system）
 ```
 
 `FileSystem` 对象绝不是一个稀松平常无关痛痒的（trivial）对象，因此你的客户如果在 the `FileSystem` 对象构造完成前就使用它，会得到惨重的灾情。

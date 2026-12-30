@@ -54,7 +54,7 @@ void doSomeWork(const Widget& w);
 doSomeWork(Widget(15));  // 以一个int加上“函数风格”的
                          // 转型动作创建一个widget。
 
-doSomeWork(static_cast<Widget>(15));  // 以-个int加上“C++风格”的
+doSomeWork(static_cast<Widget>(15));  // 用一个 int 加上“C++ 风格”的
                                       // 转型动作创建一个Widget。
 ```
 
@@ -93,20 +93,20 @@ Base* pb = &d;  // 隐喻地将Derived*转换为Base*
 另一件关于转型的有趣事情是：我们很容易写出某些似是而非的代码（在其他语言中也许真是对的）。例如许多应用框架（application frameworks）都要求 derived classes 内的 `virtual` 函数代码的第一个动作就先调用 base `class` 的对应函数。假设我们有个 `Window` base `class` 和一个 `SpecialWindow` derived `class`，两者都定义了 `virtual` 函数 `onResize`。进一步假设 `SpecialWindow` 的 `onResize` 函数被要求首先调用 `Window` 的 `onResize`。下面是实现方式之一，它看起来对，但实际上错：
 
 ```cpp
-class Window {  // baseclass
+class Window {  // 基类
 public:
-  virtual void onResize(){...}  // baseonResize实现代码
+  virtual void onResize(){...}  // 基类的 onResize 实现
   ...
 };
 
-class SpecialWindow : public Window {  // derivedclass
+class SpecialWindow : public Window {  // 派生类
 public:
-  virtual void onResize() {                 // derivedonResize实现代码
+  virtual void onResize() {                 // 派生类的 onResize 实现
     static_cast<Window>(*this).onResize();  // 将*this转型为Window，
                                             // 然后调用其onResize；
                                             // 这不可行！
 
-    ...  // 这里进行Specialwindow专属行为。
+    ...  // 这里执行 SpecialWindow 特有的操作。
   }
 
   ...
@@ -121,7 +121,7 @@ public:
 class SpecialWindow : public Window {
 public:
   virtual void onResize() {
-    Window::onResize();  // 调用window：:onResize作用于*this身上
+    Window::onResize();  // 调用 Window::onResize 作用于*this 身上
     ...
   }
 

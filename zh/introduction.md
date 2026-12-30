@@ -43,7 +43,7 @@ class GraphNode;       // "typename”的使用见条款42
 
 注意，我谈到整数 x 时称其为一个对象（object），即使它是个内置类型。某些人把“对象”一词保留给用户自定义类型（user-defined type）的变量，但我并不如此。也请注意，函数 numDigit 的返回类型是 `std::size_t`，这表示类型 `size_t` 位于命名空间 `std` 内。这个命名空间是几乎所有 C++ 标准程序库元素的栖身处。然而 C（正确说法是 C89）标准程序库也适用于 C++，而继承自 C 的符号（例如 `size_t`）有可能存在于 global 作用域或 `std` 内，甚或两者兼具，取决于哪个头文件被含入（#included）。本书之中我假设含入的都是 C++ 头文件，这也就是为什么我写 `std::size_t` 而不只是写 `size_t`。当我在文本中指称标准程序库内的组件时，往往略去前导的 `std`::，你得自己认清像 `size_t`，`vector`，`cout` 这类东西都在 `std` 内。但范例码中我总是会含入 `std`，因为真实程序编译时不能没有它。
 
-顺带一提，`size_t` 只是一个 `typedef`，是 C++ 计算个数（例如 `char`&#42;-based 字符串内的字符个数或 STL 容器内的元素个数等等）时用的某种不带正负号（`unsigned`）类型。它也是 `vector`,`deque` 和 `string` 内的 `operator`&#91;1 函数接受的参数类型。[条款 3](./item-03.md) 阐述当我们定义自己的 `operator`&#91;&#93;函数时应该遵循的协议。
+顺带一提，`size_t` 只是一个 `typedef`，是 C++ 计算个数（例如 `char`&#42;-based 字符串内的字符个数或 STL 容器内的元素个数等等）时用的某种不带正负号（`unsigned`）类型。它也是 `vector`,`deque` 和 `string` 内的 `operator`&#91;1 函数接受的参数类型。[条款 3](./item-03.md) 阐述当我们定义自己的 `operator[]`函数时应该遵循的协议。
 
 每个函数的声明揭示其签名式（signature），也就是参数和返回类型。一个函数的签名等同于该函数的类型。`numDigits` 函数的签名是 `std::size_t`（`int`），也就是说“这函数获得一个 `int` 并返回一个 `std::size_t`”。C++ 对签名式的官方定义并不包括函数的返回类型，不过本书把返回类型视为签名的一部分，这样比较有帮助。
 
@@ -127,22 +127,22 @@ copy 构造函数被用来“以同型对象初始化自我对象”，copy assi
 class Widget {
 public:
   Widget();                              // default构造函数
-  Widget(const Widget& rhs);             // copy构造函数
-  Widget& operator=(const Widget& rhs);  // copy assignment操作符
+  Widget(const Widget& rhs);             // 拷贝构造函数
+  Widget& operator=(const Widget& rhs);  // 拷贝赋值操作符
   ...
 };
 
 Widget w1;  // 调用default构造函数
 
-Widget w2(w1);  // 调用copy构造函数
+Widget w2(w1);  // 调用拷贝构造函数
 
-w1 = w2;  // 调用copyassignment操作符
+w1 = w2;  // 调用拷贝赋值操作符
 ```
 
 当你看到赋值符号时请小心，因为"=”语法也可用来调用 copy 构造函数：
 
 ```cpp
-Widget w3 = w2;  // 调用copy构造函数！
+Widget w3 = w2;  // 调用拷贝构造函数！
 ```
 
 幸运的是“copy 构造”很容易和“copy 赋值”有所区别。如果一个新对象被定义（例如以上语句中的 `w3`），一定会有个构造函数被调用，不可能调用赋值操作。如果没有新对象被定义（例如前述的"w1=w2"语句），就不会有构造函数被调用，那么当然就是赋值操作被调用。
@@ -215,12 +215,12 @@ const Rational operator*(const Rational& lhs, const Rational& rhs);
 我常将“指向一个 T 型对象”的指针命名为 pt，意思是"pointer to T"。下面是一些例子：
 
 ```cpp
-Widget* pw;  // pw = "ptr to Widget".
+Widget* pw;  // pw 表示“指向 Widget 的指针”
 
 class Airplane;
-Airplane* pa;  // pa = "ptr to Airplane".
+Airplane* pa;  // pa 表示“指向 Airplane 的指针”
 class GameCharacter;
-GameCharacter* pgc;  // pgc = "ptr to GameCharacter"
+GameCharacter* pgc;  // pgc 表示“指向 GameCharacter 的指针”
 ```
 
 对于 references 我使用类似习惯：`rw` 可能是个 referencetoWidget，`ra` 则是个 reference to `Airplane`。

@@ -22,7 +22,7 @@ new_handler set_new_handler(new_handler p) throw();
 你可以这样使用 `set_new_handler`：
 
 ```cpp
-// 以下是当operatornew无法分配足够内存时，该被调用的函数
+// 以下是当 operator new 无法分配足够内存时，该被调用的函数
 void outOfMem() {
   std::cerr << "Unable to satisfy request for memory\n";
   std::abort();
@@ -68,10 +68,10 @@ public:
 };
 
 X* p1 = new X;  // 如果分配不成功，
-                // 调用x：:outOfMemory
+                // 调用 X::outOfMemory
 
 Y* p2 = new Y;  // 如果分配不成功，
-                // 调用Y：:outOfMemory
+                // 调用 Y::outOfMemory
 ```
 
 C++ 并不支持 `class` 专属之 `new`-handlers，但其实也不需要。你可以自己实现出这种行为。只需令每一个 `class` 提供自己的 `set_new_handler` 和 `operator` `new` 即可。其中 `set_new_handler` 使客户得以指定 `class` 专属的 `new`-handler（就像标准的 `set_new_handler` 允许客户指定 global `new`-handler），至于 `operator` `new` 则确保在分配 `class` 对象内存的过程中以 `class` 专属之 `new`-handler 替换 global `new`-handler.
@@ -136,7 +136,7 @@ void* Widget::operator new(std::size_t size) throw(std::bad_alloc) {
 
   return ::operator new(size);  // 分配内存或抛出异常.
 
-}  // 恢复globalnew-handler.
+}  // 恢复全局 new-handler.
 ```
 
 `Widget` 的客户应该类似这样使用其 `new`- handling：
@@ -152,7 +152,7 @@ Widget* pw1 = new Widget;  // 如果内存分配失败，
                            // 调用outOfMem
 
 std::string* ps = new std::string;  // 如果内存分配失败，
-                                    // 调用globalnew-handling函数
+                                    // 调用全局 new-handler 函数
                                     // （如果有的话），
 
 Widget::set_new_handler(0);  // 设定Widget专属的
@@ -160,7 +160,7 @@ Widget::set_new_handler(0);  // 设定Widget专属的
 
 Widget* pw2 = new Widget;  // 如果内存分配失败，
                            // 立刻抛出异常.
-                           // （classWidget并没有专属的
+                           // （class Widget 并没有专属的
                            // new-handling函数）.
 ```
 
@@ -169,13 +169,13 @@ Widget* pw2 = new Widget;  // 如果内存分配失败，
 这个设计的 base `class` 部分让 derived classes 继承它们所需的 `set_new_handler` 和 `operator` `new`，而 `template` 部分则确保每一个 derived `class` 获得一个实体互异的 `currentHandler` 成员变量。听起来似乎有点复杂，但代码非常近似前个版本。实际上，唯一真正意义上的不同是，它现在可被任何有所需要的 `class` 使用：
 
 ```cpp
-template <typename T>      // "mixin”风格的baseclass，用以支持
+template <typename T>      // "mixin”风格的基类，用以支持
 class NewHandlerSupport {  // class专属的set_new_handler
 public:
   static std::new_handler set_new_handler(std::new_handler p) throw();
   static void*            operator new(std::size_t size) throw(std::bad_alloc);
 
-  ...  // 其他的operatornew版本—见条款52
+  ...  // 其他的 operator new 版本—见条款52
 private:
   static std::new_handler currentHandler;
 };
@@ -203,7 +203,7 @@ std::new_handler NewHandlerSupport<T>::currentHandler = 0;
 
 ```cpp
 class Widget : public NewHandlerSupport<Widget> {  // 和先前一样，但不必声明
-  // set_new_handler或operatornew
+  // set_new_handler 或 operator new
   ...
 };
 ```

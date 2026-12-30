@@ -59,7 +59,7 @@ private:
 一旦发生继承，可能会造成此一主题最暗中肆虐的一个潜藏危机。试考虑：
 
 ```cpp
-class PriorityCustomer : public Customer {  // -—个derivedclass
+class PriorityCustomer : public Customer {  // 一个派生类
 public:
   ...
   PriorityCustomer(const PriorityCustomer& rhs);
@@ -92,7 +92,7 @@ PriorityCustomer& PriorityCustomer::operator=(const PriorityCustomer& rhs) {
 
 ```cpp
 PriorityCustomer::PriorityCustomer(const PriorityCustomer& rhs)
-    : Customer(rhs),  // 调用baseclass的copy构造函数
+    : Customer(rhs),  // 调用基类的拷贝构造函数
       priority(rhs.priority) {
   logCall("PriorityCustomer copy constructor");
 }
@@ -100,7 +100,7 @@ PriorityCustomer::PriorityCustomer(const PriorityCustomer& rhs)
 PriorityCustomer& PriorityCustomer::operator=(const PriorityCustomer& rhs) {
   logCall("PriorityCustomer copy assignment operator");
 
-  Customer::operator=(rhs);  // 对baseclass成分进行赋值动作
+  Customer::operator=(rhs);  // 对基类成分进行赋值动作
   priority = rhs.priority;
 
   return *this;

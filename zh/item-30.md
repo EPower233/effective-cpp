@@ -96,7 +96,7 @@ Derived::Derived()  // “空白Derived构造函数”的观念性实现
     dm1.std::string::string();
   }                 // 试图构造dml。
   catch (...) {     // 如果抛出异常就
-    Base::~Base();  // 销毁baseclass成分，并
+    Base::~Base();  // 销毁基类成分，并
     throw;          // 传播该异常。
   }
 
@@ -105,7 +105,7 @@ Derived::Derived()  // “空白Derived构造函数”的观念性实现
   }                              // 试图构造dm2。
   catch (...) {                  // 如果抛出异常就
     dm1.std::string::~string();  // 销毁dml，
-    Base::~Base();               // 销毁baseclass成分，并
+    Base::~Base();               // 销毁基类成分，并
     throw;                       // 传播该异常。
   }
 
@@ -115,7 +115,7 @@ Derived::Derived()  // “空白Derived构造函数”的观念性实现
   catch (...) {                  // 如果抛出异常就
     dm2.std::string::~string();  // 销毁dm2，
     dm1.std::string::~string();  // 销毁dml，
-    Base::~Base();               // 销毁baseclass成分，并
+    Base::~Base();               // 销毁基类成分，并
     throw;                       // 传播该异常。
   }
 }

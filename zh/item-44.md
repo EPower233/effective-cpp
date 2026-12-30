@@ -31,11 +31,11 @@ public:
 ```cpp
 SquareMatrix<double, 5> sm1;
 ...
-sm1.invert();  // 调用SquareMatrix<double，5>:：invert
+sm1.invert();  // 调用 SquareMatrix<double, 5>::invert
 
 SquareMatrix<double, 10> sm2;
 ...
-sm2.invert();  // 调用SquareMatrix<double，10>::invert
+sm2.invert();  // 调用 SquareMatrix<double, 10>::invert
 ```
 
 这会具现化两份 `invert`。这些函数并非完完全全相同，因为其中一个操作的是 5&#42;5 矩阵而另一个操作的是 10&#42;10 矩阵，但除了常量 5 和 10，两个函数的其他部分完全相同。这是 `template` 引出代码膨胀的一个典型例子。
@@ -95,7 +95,7 @@ template <typename T, std::size_t n>
 class SquareMatrix : private SquareMatrixBase<T> {
 public:
   SquareMatrix()                         // 送出矩阵大小和
-      : SquareMatrixBase<T>(n, data) {}  // 数据指针给baseclass。
+      : SquareMatrixBase<T>(n, data) {}  // 数据指针给基类。
   ...
 
 private:
@@ -109,12 +109,12 @@ private:
 template <typename T, std::size_t n>
 class SquareMatrix : private SquareMatrixBase<T> {
 public:
-  SquareMatrix()                    // 将baseclass的数据指针设为null，
+  SquareMatrix()                    // 将基类的数据指针设为 null，
       : SquareMatrixBase<T>(n, 0),  // 为矩阵内容分配内存，
         pData(new T[n * n])         // 将指向该内存的指针存储起来，
   {
     this->setDataPtr(pData.get());
-  }  // 然后将它的一个副本交给baseclass
+  }  // 然后将它的一个副本交给基类
   ...
 
 private:

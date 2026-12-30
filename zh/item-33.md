@@ -111,12 +111,12 @@ int     x;
 
 ...
 
-d.mf1();   // 没问题，调用Derived：：mf1
-d.mf1(x);  // 错误！因为Derived：:mf1遮掩了Base：:mf1
-d.mf2();   // 没问题，调用Base：：mf2
+d.mf1();   // 没问题，调用 Derived::mf1
+d.mf1(x);  // 错误！因为 Derived::mf1遮掩了 Base::mf1
+d.mf2();   // 没问题，调用 Base::mf2
 
-d.mf3();   // 没问题，调用Derived：：mf3
-d.mf3(x);  // 错误！因为Derived：：mf3遮掩了Base：:mf3
+d.mf3();   // 没问题，调用 Derived::mf3
+d.mf3(x);  // 错误！因为 Derived::mf3遮掩了 Base::mf3
 ```
 
 如你所见，上述规则都适用，即使 base classes 和 derived classes 内的函数有不同的参数类型也适用，而且不论函数是 `virtual` 或 non-virtual 一体适用。这和本条款一开始展示的道理相同，当时函数 `someFunc` 内的 `double` x 遮掩了 global 作用域内的 intx，如今 `Derived` 内的函数 `mf3` 遮掩了一个名为 `mf3` 但类型不同的 `Base` 函数。
@@ -167,12 +167,12 @@ int     x;
 
 ...
 
-d.mf1();   // 仍然没问题，仍然调用Derived：：mf1
-d.mf1(x);  // 现在没问题了，调用Base：：mf1
-d.mf2();   // 仍然没问题，仍然调用Base：：mf2
+d.mf1();   // 仍然没问题，仍然调用 Derived::mf1
+d.mf1(x);  // 现在没问题了，调用 Base::mf1
+d.mf2();   // 仍然没问题，仍然调用 Base::mf2
 
-d.mf3();   // 没问题，调用Derived:：mf3
-d.mf3(x);  // 现在没问题了，调用Base：：mf3
+d.mf3();   // 没问题，调用 Derived::mf3
+d.mf3(x);  // 现在没问题了，调用 Base::mf3
 ```
 
 这意味如果你继承 base `class` 并加上重载函数，而你又希望重新定义或覆写（推翻）其中一部分，那么你必须为那些原本会被遮掩的每个名称引入一个 `using` 声明式，否则某些你希望继承的名称会被遮掩。

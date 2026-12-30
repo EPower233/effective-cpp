@@ -65,8 +65,8 @@ private:
 
 ```cpp
 class HomeForSale : private Uncopyable {  // class不再声明
-                                          // copy构造函数或
-                                          // copyassign.操作符
+                                          // 拷贝构造函数或
+                                          // 拷贝赋值操作符
   ...
 };
 ```

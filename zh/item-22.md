@@ -21,11 +21,11 @@ public:
 private:
   int noAccess;  // 对此int无任何访问动作
 
-  int readOnly;  // 对此int做只读访问（read-onlyaccess）
+  int readOnly;  // 只能读取这个 int
 
-  int readWrite;  // 对此int做读写访问（read-writeaccess）
+  int readWrite;  // 可以读写这个 int
 
-  int writeOnly;  // 对此int做惟写访问（write-onlyaccess）
+  int writeOnly;  // 只能写入这个 int
 };
 ```
 

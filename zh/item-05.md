@@ -16,14 +16,14 @@ public:
   Empty(){...}  // default构造函数
   Empty(const Empty& rhs) {
     ...
-  }  // copy构造函数
+  }  // 拷贝构造函数
 
   ~Empty(){...}  // 析构函数，是否该是
                  // virtual见稍后说明.
 
   Empty& operator=(const Empty& rhs) {
     ...
-  }  // copy assignment操作符.
+  }  // 拷贝赋值操作符.
 };
 ```
 
@@ -33,9 +33,9 @@ public:
 Empty e1;  // default构造函数
            // 析构函数
 
-Empty e2(e1);  // copy构造函数
+Empty e2(e1);  // 拷贝构造函数
 
-e2 = e1;  // copyassignment操作符
+e2 = e1;  // 拷贝赋值操作符
 ```
 
 好，我们知道了，编译器为你写函数，但这些函数做了什么呢？唔，`default` 构造函数和析构函数主要是给编译器一个地方用来放置“藏身幕后”的代码，像是调用 base classes 和 non-static 成员变量的构造函数和析构函数。注意，编译器产出的析构函数是个 non-virtual（见[条款 7](./item-07.md)），除非这个 `class` 的 base `class` 自身声明有 `virtual` 析构函数（这种情况下这个函数的虚属性；virtualness；主要来自 base `class`）。
@@ -64,14 +64,14 @@ private:
 ```cpp
 NamedObject<int> no1("Smallest Prime Number", 2);
 
-NamedObject<int> no2(no1);  // 调用copy构造函数
+NamedObject<int> no2(no1);  // 调用拷贝构造函数
 ```
 
 编译器生成的 copy 构造函数必须以 nol.`nameValue` 和 nol.`objectValue` 为初值设定 no2.`nameValue` 和 no2.`objectValue`。两者之中，`nameValue` 的类型是 `string`，而标准 `string` 有个 copy 构造函数，所以 no2.`nameValue` 的初始化方式是调用 `string` 的 copy 构造函数并以 nol.`nameValue` 为实参。另一个成员 `NamedObject`&lt;`int`&gt;::`objectValue` 的类型是 `int`（因为对此 `template` 具现体而言 T 是 `int`），那是个内置类型，所以 no2.`objectValue` 会以“拷贝 nol.`objectValue` 内的每一个 bits”来完成初始化。
 
 编译器为 `NamedObject`&lt;`int`&gt; 所生的 copy assignment 操作符，其行为基本上与 copy 构造函数如出一辙，但一般而言只有当生出的代码合法且有适当机会证明它有意义（见下页），其表现才会如我先前所说。万一两个条件有一个不符合，编译器会拒绝为 `class` 生出 `operator`=。
 
-举个例子，假设 `NamedObject` 定义如下，其中 `nameValue` 是个 reference to `string`，`objectValue` 是个 constT:
+举个例子，假设 `NamedObject` 定义如下，其中 `nameValue` 是个 reference to `string`，`objectValue` 是个 `const T`：
 
 ```cpp
 template <class T>

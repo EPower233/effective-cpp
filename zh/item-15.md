@@ -61,8 +61,8 @@ bool taxable2 = !((*pi2).isTaxFree());  // 经由operator*访问资源。
 
 ```cpp
 FontHandle getFont();                   // 这是个CAPI。为求简化暂略参数。
-void       releaseFont(FontHandle fh);  // 来自同一组CAPI
-class Font {                            // RAIIclass
+void       releaseFont(FontHandle fh);  // 来自同一组 C 语言接口
+class Font {                            // 用 RAII 管理资源的类
 public:
   explicit Font(FontHandle fh)  // 获得资源；
       : f(fh)                   // 采用pass-by-value,
@@ -91,7 +91,7 @@ public:
 不幸的是这使得客户每当想要使用 API 时就必须调用 `get`：
 
 ```cpp
-void changeFontSize(FontHandle f, int newSize);  // CAPI
+void changeFontSize(FontHandle f, int newSize);  // C 语言接口
 
 Font f(getFont());
 int  newFontSize;

@@ -39,7 +39,7 @@ SmartPtr<Top> pt2 =                // 将SmartPtr<Bottom>转换为
     SmartPtr<Bottom>(new Bottom);  // SmartPtr<Top>
 
 SmartPtr<const Top> pct2 = pt1;  // 将SmartPtr<Top>转换为
-                                 // SmartPtr<constTop>
+                                 // SmartPtr<const Top>
 ```
 
 但是，同一个 `template` 的不同具现体（instantiations）之间并不存在什么与生俱来的固有关系（译注：这里意指如果以带有 base-derived 关系的 B，D 两类型分别具现化某个 `template`，产生出来的两个具现体并不带有 base-derived 关系），所以编译器视 `SmartPtr`&lt;Middle&gt; 和 `SmartPtr`&lt;Top&gt; 为完全不同的 classes，它们之间的关系并不比...唔……并不比 `vector`&lt;`float`&gt; 和 widget 更密切，呵呵。为了获得我们希望获得的 `SmartPtr` classes 之间的转换能力，我们必须将它们明确地编写出来。Templates 和泛型编程（Generic Programming）
@@ -60,8 +60,8 @@ class BelowBottom : public Bottom {
 template <typename T>
 class SmartPtr {
 public:
-  template <typename U>                // membertemplate,
-  SmartPtr(const SmartPtr<U>& other);  // 为了生成copy构造函数
+  template <typename U>                // 成员模板，
+  SmartPtr(const SmartPtr<U>& other);  // 用于定义泛化拷贝构造函数
   ...
 };
 ```
@@ -127,12 +127,12 @@ member `function` templates（成员函数模板）是个奇妙的东西，但�
 template <class T>
 class shared_ptr {
 public:
-  shared_ptr(shared_ptr const& r);  // copy构造函数.
-  template <class Y>                // 泛化copy构造函数.
+  shared_ptr(shared_ptr const& r);  // 拷贝构造函数.
+  template <class Y>                // 泛化拷贝构造函数.
   shared_ptr(shared_ptr<Y> const& r);
 
-  shared_ptr& operator=(shared_ptr const& r);  // copy assignment.
-  template <class Y>                           // 泛化copyassignment.
+  shared_ptr& operator=(shared_ptr const& r);  // 拷贝赋值。
+  template <class Y>                           // 泛化的拷贝赋值。
   shared_ptr& operator=(shared_ptr<Y> const& r);
   ...
 };

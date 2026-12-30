@@ -7,7 +7,7 @@ Never call virtual functions during construction or destruction.
 假设你有个 `class` 继承体系，用来塑模股市交易如买进、卖出的订单等等。这样的交易一定要经过审计，所以每当创建一个交易对象，在审计日志（audit log）中也需要创建一笔适当记录。下面是一个看起来颇为合理的做法：
 
 ```cpp
-class Transaction {  // 所有交易的baseclass
+class Transaction {  // 所有交易的基类
 public:
   Transaction();
 
@@ -16,19 +16,19 @@ public:
   ...
 };
 
-Transaction::Transaction()  // baseclass构造函数之实现
+Transaction::Transaction()  // 基类构造函数之实现
 {
   ...
   logTransaction();  // 最后动作是志记这笔交易
 }
 
-class BuyTransaction : public Transaction {  // derivedclass
+class BuyTransaction : public Transaction {  // 派生类
 public:
   virtual void logTransaction() const;  // 志记（log）此型交易
   ...
 };
 
-class SellTransaction : public Transaction {  // derivedclass
+class SellTransaction : public Transaction {  // 派生类
 public:
   virtual void logTransaction() const;  // 志记（log）此型交易
   ...
@@ -95,7 +95,7 @@ class BuyTransaction : public Transaction {
 public:
   BuyTransaction(parameters)
       : Transaction(createLogString(parameters))  // 将log信息
-        {...}                                     // 传给baseclass构造函数
+        {...}                                     // 传给基类构造函数
         ...
 
 private:

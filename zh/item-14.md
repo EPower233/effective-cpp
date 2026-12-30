@@ -29,13 +29,13 @@ private:
 
 ```cpp
 Mutex m;  // 定义你需要的互斥器
-          // 建立一个区块用来定义criticalsection
+          // 建立一个区块用来定义临界区
 
 ...
 
 {
   Lock ml(&m);  // 锁定互斥器.
-                // 执行criticalsection内的操作
+                // 执行临界区内的操作
                 // 在区块最末尾，自动解除互斥器锁定.
 
   ...
@@ -70,7 +70,7 @@ public:                            // 如前
 ```cpp
 class Lock {
 public:
-  explicit Lock(Mutex* pm)    // 以某个Mutex初始化sharedptr
+  explicit Lock(Mutex* pm)    // 用某个 Mutex 初始化 shared_ptr
       : mutexPtr(pm, unlock)  // 并以unlock函数为删除器.
   {
     lock(mutexPtr.get());  // 条款15谈到"get"
@@ -78,7 +78,7 @@ public:
 
 private:
   std::tr1::shared_ptr<Mutex> mutexPtr;  // 使用shared_ptr
-                                         // 替换rawpointer
+                                         // 替换原始指针
 };
 ```
 

@@ -58,12 +58,12 @@ const int GamePlayer::NumTurns;  // NumTurns的定义;
 ```cpp
 class CostEstimate {
 private:
-  static const double FudgeFactor;  // staticclass常量声明
+  static const double FudgeFactor;  // 类静态常量声明
                                     // 位于头文件内
   ...
 };
 
-const double                           // staticclass常量定义
+const double                           // 类静态常量定义
     CostEstimate::FudgeFactor = 1.35;  // 位于实现文件内
 ```
 
@@ -72,7 +72,7 @@ const double                           // staticclass常量定义
 ```cpp
 class GamePlayer {
 private:
-  enum { NumTurns = 5 };  // "theenum hack"—令NumTurns
+  enum { NumTurns = 5 };  // “枚举技巧”（the enum hack）—令 NumTurns
                           // 成为5的一个记号名称
 
   int scores[NumTurns];  // 这就没问题了.
@@ -110,7 +110,7 @@ CALL_WITH_MAX(++a, b + 10);  // a被累加一次
 ```cpp
 template <typename T>                            // 由于我们不知道
 inline void callWithMax(const T& a, const T& b)  // T是什么，所以采用
-                                                 // pass by reference-to-const.
+                                                 // 以 const 引用传递参数的方式。
 {
   f(a > b ? a : b);  // 见条款20.
 }

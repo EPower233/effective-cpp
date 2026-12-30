@@ -91,7 +91,7 @@ public:
 
 namespace std {
 
-template <>  // 修订后的std：：swap特化版本
+template <>  // 修订后的 std::swap 特化版本
 void swap<Widget>(Widget& a, Widget& b) {
   a.swap(b);  // 若要置换widgets，调用其
               // swap成员函数。

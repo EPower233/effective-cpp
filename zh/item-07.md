@@ -103,7 +103,7 @@ std::string* ps;
 
 ...
 
-ps = pss;  // SpecialString*=>std::string*
+ps = pss;  // 从 SpecialString* 转换为 std::string*
 
 ...
 
@@ -116,9 +116,9 @@ delete ps;  // 未有定义！现实中*ps的SpecialString资源会泄漏，
 有时候令 `class` 带一个 pure `virtual` 析构函数，可能颇为便利。还记得吗，pure `virtual` 函数导致 abstract（抽象）classes 一一也就是不能被实体化（instantiated）的 `class`。也就是说，你不能为那种类型创建对象。然而有时候你希望拥有抽象 `class`，但手上没有任何 pure `virtual` 函数，怎么办？唔，由于抽象 `class` 总是企图被当作一个 base `class` 来用，而又由于 base `class` 应该有个 `virtual` 析构函数，并且由于 pure `virtual` 函数会导致抽象 `class`，因此解法很简单：为你希望它成为抽象的那个 `class` 声明一个 pure `virtual` 析构函数。下面是个例子：
 
 ```cpp
-class AWOV {  // AwOV="Abstractw/oVirtuals"
+class AWOV {  // AWOV 即 Abstract w/o Virtuals（没有虚函数的抽象类）
 public:
-  virtual ~AWOV() = 0;  // 声明purevirtual析构函数
+  virtual ~AWOV() = 0;  // 声明纯虚析构函数
 };
 ```
 

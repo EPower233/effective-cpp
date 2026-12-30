@@ -85,7 +85,7 @@ int main() {
 ```cpp
 #include <string>                          // 标准程序库组件不该被前置声明。
 
-#include <memory>                          // 此乃为了tr1：:shared_ptr而含入；详后。
+#include <memory>                          // 此乃为了 tr1::shared_ptr 而含入；详后。
 
 class PersonImpl;  // Person实现类的前置声明。
 
@@ -129,7 +129,7 @@ void clearAppointments(Date d);  // Date 的定义式。
 - 为声明式和定义式提供不同的头文件。为了促进严守上述准则，需要两个头文件，一个用于声明式，一个用于定义式。当然，这些文件必须保持一致性，如果有个声明式被改变了，两个文件都得改变。因此程序库客户应该总是 #include 一个声明文件而非前置声明若干函数，程序库作者也应该提供这两个头文件。举个例子，`Date` 的客户如果希望声明 `today` 和 `clearAppointments`，他们不该像先前那样以手工方式前置声明 `Date`，而是应该 #include 适当的、内含声明式的头文件：
 
 ```cpp
-  #include "datefwd.h"  // 这个头文件内声明（但未定义）classDate。
+  #include "datefwd.h"  // 这个头文件内声明（但未定义）class Date。
 
 Date today();  // 同前。
 void clearAppointments(Date d);
@@ -144,9 +144,9 @@ C++ 也提供关键字 `export`，允许将 `template` 声明式和 `template` �
 像 `Person` 这样使用 pimpl idiom 的 classes，往往被称为 Handle classes。也许你会纳闷，这样的 classes 如何真正做点事情。办法之一是将它们的所有函数转交给相应的实现类（implementation classes）并由后者完成实际工作。例如下面是 `Person` 两个成员函数的实现：
 
 ```cpp
-#include "Person.h"  // 我们正在实现Personclass，
+#include "Person.h"  // 我们正在实现 Person 类，
                          // 所以必须#include其class定义式。
-#include "PersonImpl.h"  // 我们也必须#includePersonImpl的
+#include "PersonImpl.h"  // 我们也必须用 #include 引入 PersonImpl 的
                          // class定义式，否则无法调用其成员函数；
                          // 注意，PersonImpl有着和Person
                          // 完全相同的成员函数，两者接口完全相同。
@@ -193,7 +193,7 @@ public:
   static std::tr1::shared_ptr<Person>  // 返回一个tr1::shared_ptr，指向
   create(const std::string& name,      // 一个新的Person，并以给定之参数
          const Date&        birthday,  // 初始化。条款18告诉你
-         const Address&     addr);     // 为什么返回的是trl：：sharedptr
+         const Address&     addr);     // 为什么返回的是 std::tr1::shared_ptr
   ...
 };
 ```

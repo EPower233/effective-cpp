@@ -37,7 +37,7 @@ public:
     c.sendCleartext(msg);
   }
 
-  void sendSecret(const MsgInfo& info)  // 类似sendclear，唯一不同是
+  void sendSecret(const MsgInfo& info)  // 类似 sendClear，唯一不同是
   { ... }                               // 这里调用c.sendEncrypted
 
 };
@@ -68,7 +68,7 @@ public:
 
 ```cpp
 class CompanyZ {  // 这个class不提供
-public:           // sendcleartext函数
+public:           // sendCleartext 函数
   ...
   void sendEncrypted(const std::string& msg);
   ...
@@ -130,7 +130,7 @@ template <typename Company>
 class LoggingMsgSender : public MsgSender<Company> {
 public:
   using MsgSender<Company>::sendClear;  // 告诉编译器，请它假设
-                                        // sendclear位于baseclass内。
+                                        // sendClear 位于基类内。
   ...
   void sendClearMsg(const MsgInfo& info) {
     ...

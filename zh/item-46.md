@@ -9,10 +9,10 @@ template <typename T>
 class Rational {
 public:
   Rational(const T& numerator   = 0,   // 条款20告诉你为什么参数以
-           const T& denominator = 1);  // passedbyreference方式传递。
+           const T& denominator = 1);  // 引用方式传递。
 
   const T numerator() const;    // 条款28告诉你为什么返回值
-  const T denominator() const;  // 以passedbyvalue方式传递。
+  const T denominator() const;  // 按值传递。
   ...                           // 条款3告诉你为什么它们是const.
 };
 
@@ -102,8 +102,8 @@ public:
 
 ```cpp
 template <typename T>
-class Rational;        // 声明Rationaltemplate
-template <typename T>  // 声明helpertemplate
+class Rational;        // 声明 Rational 模板
+template <typename T>  // 声明辅助模板
 const Rational<T> doMultiply(const Rational<T>& lhs, const Rational<T>& rhs);
 
 template <typename T>
@@ -124,7 +124,7 @@ public:
 ```cpp
 template <typename T>                                 // 若有必要，
 const Rational<T> doMultiply(const Rational<T>& lhs,  // 在头文件内定义
-                             const Rational<T>& rhs)  // helper template
+                             const Rational<T>& rhs)  // 辅助模板
 {
   return Rational<T>(lhs.numerator() * rhs.numerator(),
                      lhs.denominator() * rhs.denominator());

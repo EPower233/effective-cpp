@@ -68,7 +68,7 @@ void PrettyMenu::changeBackground(std::istream& imgSrc) {
 
 ```cpp
 int doSomething() throw();  // 注意“空白的异常明细”
-                            // （emptyexceptionspec)
+                            // （empty exception specification）
 ```
 
 这并不是说 `doSomething` 绝不会抛出异常，而是说如果 `doSomething` 抛出异常，将是严重错误，会有你意想不到的函数被调用 1。实际上 `doSomething` 也许完全没有提供任何异常保证。函数的声明式（包括其异常明细一如果有的话）并不能够告诉你是否它是正确的、可移植的或高效的，也不能够告诉你它是否提供任何异常安全性保证。所有那些性质都由函数的实现决定，无关乎声明。
@@ -110,7 +110,7 @@ void PrettyMenu::changeBackground(std::istream& imgSrc) {
 实现上通常是将所有“隶属对象的数据”从原对象放进另一个对象内，然后赋予原对象一个指针，指向那个所谓的实现对象（implementation object，即副本）。这种手法常被称为 pimpl idiom，[条款 31](./item-31.md) 详细描述了它。对 `PrettyMenu` 而言，典型写法如下：
 
 ```cpp
-struct PMImpl {                         // PMIrmpl ="PrettyMenu Impl";
+struct PMImpl {                         // PMImpl 是 PrettyMenu 的实现类
   std::tr1::shared_ptr<Image> bgImage;  // 稍后说明为什么它是个struct
   int                         imageChanges;
 };

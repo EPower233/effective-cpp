@@ -53,14 +53,14 @@ pure `virtual` 函数有两个最突出的特性：它们必须被任何“继�
 Shape* ps = new Shape;  // 错误！Shape是抽象的
 
 Shape* ps1 = new Rectangle;  // 没问题
-ps1->draw();                 // 调用Rectangle：：draw
+ps1->draw();                 // 调用 Rectangle::draw
 
 Shape* ps2 = new Ellipse;  // 没问题
-ps2->draw();               // 调用Ellipse：:draw
+ps2->draw();               // 调用 Ellipse::draw
 
-ps1->Shape::draw();  // 调用shape：:draw
+ps1->Shape::draw();  // 调用 Shape::draw
 
-ps2->Shape::draw();  // 调用shape：:draw
+ps2->Shape::draw();  // 调用 Shape::draw
 ```
 
 除了能够帮助你在鸡尾酒派对上留给大师级程序员一个深刻的印象，一般而言这项性质用途有限。但是一如稍后你将看到，它可以实现一种机制，为简朴的（非纯）impurevirtual 函数提供更平常更安全的缺省实现。

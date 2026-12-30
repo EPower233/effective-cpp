@@ -18,7 +18,7 @@ public:
   ...
 
 private:
-  std::string name;         // 合成成分物（composedobject）
+  std::string name;         // 合成成分物（composed object）
   Address     address;      // 同上
   PhoneNumber voiceNumber;  // 同上
   PhoneNumber faxNumber;    // 同上

@@ -37,7 +37,7 @@ Boost 程序库对付的主题非常繁多，区分数十个类目，包括：
 - 函数对象和高级编程，覆盖若干被用来作为 TR1 机能基础的程序库。其中一个有趣的程序库是 Lambda，它让我们得以轻松地随时随地创建函数对象，但是你颇有可能不太了解你正在做什么：
 
 ```cpp
-using namespace boost::lambda;  // 让boost：：lambda的机能曝光
+using namespace boost::lambda;  // 让 boost::lambda 的机能曝光
 
 std::vector<int> v;
 
@@ -57,7 +57,7 @@ std::for_each(v.begin(),
 
 ```cpp
 // 创建一个list-like编译期容器，其中收纳三个类型：
-// （float,double,longdouble），并将此容器命名为“floats"
+// （float, double, long double），并将此容器命名为“floats”
 typedef boost::mpl::list<float, double, long double>
     floats;  // 再创建一个编译期间用以收纳类型的list，以“floats”内的类型为基础，
              // 最前面再加上“int"。新容器取名为“types"。

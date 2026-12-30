@@ -25,7 +25,7 @@ eat(s);  // 错误！吓，难道学生不是人?!
 
 “哇喔！”你说，“在我们探讨其意义之前，可否先搞清楚其行为。到底 `private` 继承的行为如何呢？”唔，统御 `private` 继承的首要规则你刚才已经见过了：如果 classes 之间的继承关系是 `private`，编译器不会自动将一个 derived `class` 对象（例如 `Student`）转换为一个 base `class` 对象（例如 `Person`）。这和 `public` 继承的情况不同。这也就是为什么通过 s 调用 `eat` 会失败的原因。第二条规则是，由 `private` base `class` 继承而来的所有成员，在 derived `class` 中都会变成 `private` 属性，纵使它们在 base `class` 中原本是 `protected` 或 `public` 属性。
 
-够了，现在让我们开始讨论其意义。Private 继承意味 implemented-in-terms-of（根据某物实现出）。如果你让 classD 以 `private` 形式继承 `class B`，你的用意是为了采用 `class B` 内已经备妥的某些特性，不是因为 B 对象和 D 对象存在有任何观念上的关系。`private` 继承纯粹只是一种实现技术（这就是为什么继承自一个 `private` base `class` 的每样东西在你的 `class` 内都是 `private`：因为它们都只是实现枝节而已）。借用[条款 34](./item-34.md) 提出的术语，`private` 继承意味只有实现部分被继承，接口部分应略去。如果 D 以 `private` 形式继承 B，意思是 D 对象根据 B 对象实现而得，再没有其他意涵了。Private 继承在软件“设计”层面上没有意义，其意义只及于软件实现层面。
+够了，现在让我们开始讨论其意义。Private 继承意味 implemented-in-terms-of（根据某物实现出）。如果你让 `class D` 以 `private` 形式继承 `class B`，你的用意是为了采用 `class B` 内已经备妥的某些特性，不是因为 B 对象和 D 对象存在有任何观念上的关系。`private` 继承纯粹只是一种实现技术（这就是为什么继承自一个 `private` base `class` 的每样东西在你的 `class` 内都是 `private`：因为它们都只是实现枝节而已）。借用[条款 34](./item-34.md) 提出的术语，`private` 继承意味只有实现部分被继承，接口部分应略去。如果 D 以 `private` 形式继承 B，意思是 D 对象根据 B 对象实现而得，再没有其他意涵了。Private 继承在软件“设计”层面上没有意义，其意义只及于软件实现层面。
 
 Private 继承意味 is-implemented-in-terms-of（根据某物实现出），这个事实有点令人不安，因为[条款 38](./item-38.md) 才刚指出复合（composition）的意义也是这样。你如何在两者之间取舍？答案很简单：尽可能使用复合，必要时才使用 `private` 继承。何时才是必要？主要是当 `protected` 成员和/或 `virtual` 函数牵扯进来的时候。其实还有一种激进情况，那是当空间方面的利害关系足以踢翻 `private` 继承的支柱时。稍后我们再来操这个心，毕竟它只是一种激进情况。
 

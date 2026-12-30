@@ -11,7 +11,7 @@ public:
            int denominator = 1);  // 允许int-to-Rational隐式转换。
 
   int numerator() const;    // 分子（numerator）和分母（denominator）
-  int denominator() const;  // 的访问函数（accessors）一见条款22。
+  int denominator() const;  // 的访问函数（accessors），见条款 22。
 
 private:
   ...

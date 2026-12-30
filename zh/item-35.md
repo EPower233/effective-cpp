@@ -8,7 +8,7 @@ Consider alternatives to virtual functions.
 class GameCharacter {
 public:
   virtual int healthValue() const;  // 返回人物的健康指数；
-                                    // derivedclasses可重新定义它。
+                                    // 派生类可重新定义它。
   ...
 };
 ```
@@ -24,7 +24,7 @@ public:
 ```cpp
 class GameCharacter {
 public:
-  int healthValue() const  // derivedclasses不重新定义它，
+  int healthValue() const  // 派生类不重新定义它，
                            // 见条款36。
                            // 做一些事前工作，详下。
   {
@@ -40,7 +40,7 @@ public:
   ...
 
 private:
-  virtual int doHealthValue() const  // derivedclasses可重新定义它。
+  virtual int doHealthValue() const  // 派生类可重新定义它。
   {                                  // 缺省算法，计算健康指数。
     ...
   }
@@ -62,7 +62,7 @@ NVI 手法的一个优点隐身在上述代码注释“做一些事前工作”�
 NVI 手法对 `public` `virtual` 函数而言是一个有趣的替代方案，但从某种设计角度观之，它只比窗饰花样更强一些而已。毕竟我们还是使用 `virtual` 函数来计算每个人物的健康指数。另一个更戏剧性的设计主张“人物健康指数的计算与人物类型无关”，这样的计算完全不需要“人物”这个成分。例如我们可能会要求每个人物的构造函数接受一个指针，指向一个健康计算函数，而我们可以调用该函数进行实际计算：
 
 ```cpp
-class GameCharacter;  // 前置声明（forwarddeclaration）
+class GameCharacter;  // 前置声明（forward declaration）
                       // 以下函数是计算健康指数的缺省算法。
 
 int defaultHealthCalc(const GameCharacter& gc);
@@ -209,7 +209,7 @@ EvilBadGuy ebg2(                        // 人物3，使用某个
 下面是对应的代码骨干：
 
 ```cpp
-class GameCharacter;  // 前置声明（forwarddeclaration）
+class GameCharacter;  // 前置声明（forward declaration）
 
 class HealthCalcFunc {
 public:

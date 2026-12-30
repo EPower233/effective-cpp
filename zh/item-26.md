@@ -58,7 +58,7 @@ void encrypt(std::string& s);  // 在其中的适当地点对s加密
 // 但此函数仍然有着不该有的效率低落。
 std::string encryptPassword(const std::string& password) {
   ...                     // 检查 length，如前。
-  std::string encrypted;  // default-construct encrypted
+  std::string encrypted;  // 默认构造 encrypted
   encrypted = password;   // 赋值给 encrypted
   encrypt(encrypted);
   return encrypted;
